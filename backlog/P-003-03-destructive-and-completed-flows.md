@@ -1,6 +1,6 @@
 # P-003-03 — Protect destructive actions and finish clearly
 
-**Status:** Proposed  
+**Status:** Ready
 **Parent:** [P-003](P-003-core-workout-experience.md)  
 **Depends on:** P-003-02
 

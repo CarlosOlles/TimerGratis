@@ -1,4 +1,5 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { ReactNode } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import {
   ActivePhase,
@@ -12,6 +13,11 @@ type TimerScreenProps = {
   configuration: Readonly<TabataConfiguration>;
   state: TimerState;
   nowMs: number;
+  onStart?: () => void;
+  onPause?: () => void;
+  onResume?: () => void;
+  onSkip?: () => void;
+  idleContent?: ReactNode;
 };
 
 const phaseNames: Record<ActivePhase['kind'], string> = {
@@ -81,7 +87,16 @@ function statePresentation(state: TimerState): {
   }
 }
 
-export function TimerScreen({ configuration, state, nowMs }: TimerScreenProps) {
+export function TimerScreen({
+  configuration,
+  state,
+  nowMs,
+  onStart,
+  onPause,
+  onResume,
+  onSkip,
+  idleContent,
+}: TimerScreenProps) {
   const presentation = statePresentation(state);
   const seconds = displaySeconds(state, configuration, nowMs);
   const progress = progressText(presentation.phase, configuration);
@@ -114,7 +129,42 @@ export function TimerScreen({ configuration, state, nowMs }: TimerScreenProps) {
           <Text style={styles.progress}>{progress.set}</Text>
         </View>
       )}
+      <View style={styles.controls}>
+        {state.status === 'idle' && onStart ? (
+          <TimerButton label="Start workout" onPress={onStart} primary />
+        ) : null}
+        {state.status === 'running' && onPause ? (
+          <TimerButton label="Pause workout" onPress={onPause} primary />
+        ) : null}
+        {state.status === 'paused' && onResume ? (
+          <TimerButton label="Resume workout" onPress={onResume} primary />
+        ) : null}
+        {(state.status === 'running' || state.status === 'paused') && onSkip ? (
+          <TimerButton label="Skip phase" onPress={onSkip} />
+        ) : null}
+      </View>
+      {state.status === 'idle' ? idleContent : null}
     </View>
+  );
+}
+
+function TimerButton({
+  label,
+  onPress,
+  primary = false,
+}: {
+  label: string;
+  onPress: () => void;
+  primary?: boolean;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      style={[styles.button, primary && styles.primaryButton]}
+    >
+      <Text style={styles.buttonLabel}>{label}</Text>
+    </Pressable>
   );
 }
 
@@ -153,4 +203,15 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     textAlign: 'center',
   },
+  controls: { gap: spacing.sm },
+  button: {
+    minHeight: 56,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 2,
+    borderColor: colors.border,
+    paddingHorizontal: spacing.md,
+  },
+  primaryButton: { backgroundColor: colors.work, borderColor: colors.work },
+  buttonLabel: { color: colors.text, fontSize: 20, fontWeight: '800' },
 });

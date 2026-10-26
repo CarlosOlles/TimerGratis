@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import { TimerScreen } from './timer-screen';
 import { CLASSIC_CONFIGURATION } from './timer-screen.constants';
@@ -22,6 +22,70 @@ describe('<TimerScreen /> presentation', () => {
     );
     expect(screen.getByText('Round 1 of 8')).toBeOnTheScreen();
     expect(screen.getByText('Set 1 of 1')).toBeOnTheScreen();
+  });
+
+  it('offers the control appropriate to each interactive state', async () => {
+    const onStart = jest.fn();
+    const onPause = jest.fn();
+    const onResume = jest.fn();
+    const onSkip = jest.fn();
+    const { rerender } = await render(
+      <TimerScreen
+        configuration={CLASSIC_CONFIGURATION}
+        state={{ status: 'idle' }}
+        nowMs={0}
+        onStart={onStart}
+        onPause={onPause}
+        onResume={onResume}
+        onSkip={onSkip}
+      />,
+    );
+
+    await fireEvent.press(
+      screen.getByRole('button', { name: 'Start workout' }),
+    );
+    expect(onStart).toHaveBeenCalledTimes(1);
+
+    await rerender(
+      <TimerScreen
+        configuration={CLASSIC_CONFIGURATION}
+        state={{
+          status: 'running',
+          phase: { kind: 'work', round: 1, set: 1 },
+          phaseEndsAtMs: 20_000,
+        }}
+        nowMs={0}
+        onPause={onPause}
+        onSkip={onSkip}
+      />,
+    );
+    await fireEvent.press(
+      screen.getByRole('button', { name: 'Pause workout' }),
+    );
+    await fireEvent.press(screen.getByRole('button', { name: 'Skip phase' }));
+    expect(onPause).toHaveBeenCalledTimes(1);
+    expect(onSkip).toHaveBeenCalledTimes(1);
+
+    await rerender(
+      <TimerScreen
+        configuration={CLASSIC_CONFIGURATION}
+        state={{
+          status: 'paused',
+          phase: { kind: 'work', round: 1, set: 1 },
+          remainingMs: 12_000,
+        }}
+        nowMs={8_000}
+        onResume={onResume}
+        onSkip={onSkip}
+      />,
+    );
+    await fireEvent.press(
+      screen.getByRole('button', { name: 'Resume workout' }),
+    );
+    expect(onResume).toHaveBeenCalledTimes(1);
+    expect(
+      screen.getByRole('button', { name: 'Skip phase' }),
+    ).toBeOnTheScreen();
   });
 
   it.each([

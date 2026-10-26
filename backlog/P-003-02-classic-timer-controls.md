@@ -1,6 +1,6 @@
 # P-003-02 — Control the Classic workout
 
-**Status:** Ready  
+**Status:** Done
 **Parent:** [P-003](P-003-core-workout-experience.md)  
 **Depends on:** P-003-01
 
@@ -18,4 +18,6 @@ Connect the timer screen to the deterministic domain so a user can start, pause,
 
 - Fake-clock component tests cover controls, exact deadlines, and a complete Classic flow.
 - Run the required repository quality gates and a production web export.
+
+Completed 2026-10-26. The home route now runs the Classic configuration through the deterministic engine. Fake-clock tests cover start, pause, resume, skip, delayed reconciliation, and full completion; all quality gates and the web export pass.
 
