@@ -4,19 +4,30 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors, spacing } from '@/design/tokens';
 import { TabataConfiguration } from '@/domain/timer/model';
 import { CLASSIC_CONFIGURATION } from '@/domain/timer/validation';
+import {
+  ActiveSessionRepository,
+  RecoverableTimerSession,
+} from '@/services/persistence/active-session-repository';
 import { PresetRepository } from '@/services/persistence/preset-repository';
 
+import { reconcileRecoveredSession } from './reconcile-recovered-session';
 import { TimerExperience } from './timer-experience';
 
 type SelectedTimerExperienceProps = {
   repository: PresetRepository;
+  recoveryRepository?: ActiveSessionRepository;
   idleContent?: ReactNode;
 };
 
 type SelectionState =
   | { status: 'loading' }
   | { status: 'error'; message: string }
-  | { status: 'ready'; configuration: TabataConfiguration };
+  | {
+      status: 'ready';
+      configuration: TabataConfiguration;
+      recoveredSession: RecoverableTimerSession | null;
+      recoveredAtMs: number;
+    };
 
 async function loadSelection(
   repository: PresetRepository,
@@ -35,6 +46,7 @@ async function loadSelection(
 
 export function SelectedTimerExperience({
   repository,
+  recoveryRepository,
   idleContent,
 }: SelectedTimerExperienceProps) {
   const [selection, setSelection] = useState<SelectionState>({
@@ -46,6 +58,8 @@ export function SelectedTimerExperience({
       setSelection({
         status: 'ready',
         configuration: await loadSelection(repository),
+        recoveredSession: null,
+        recoveredAtMs: 0,
       });
     } catch (error) {
       setSelection({
@@ -58,9 +72,25 @@ export function SelectedTimerExperience({
 
   useEffect(() => {
     let active = true;
-    void loadSelection(repository)
-      .then((configuration) => {
-        if (active) setSelection({ status: 'ready', configuration });
+    void Promise.all([
+      loadSelection(repository),
+      recoveryRepository?.load() ?? Promise.resolve(null),
+    ])
+      .then(([configuration, storedSession]) => {
+        if (!active) return;
+        const recoveredAtMs = Date.now();
+        const recovered = storedSession
+          ? reconcileRecoveredSession(storedSession, recoveredAtMs)
+          : null;
+        if (recovered?.completed) {
+          void recoveryRepository?.clear().catch(() => undefined);
+        }
+        setSelection({
+          status: 'ready',
+          configuration,
+          recoveredSession: recovered?.session ?? null,
+          recoveredAtMs,
+        });
       })
       .catch((error: unknown) => {
         if (active) {
@@ -76,7 +106,7 @@ export function SelectedTimerExperience({
     return () => {
       active = false;
     };
-  }, [repository]);
+  }, [recoveryRepository, repository]);
 
   if (selection.status === 'loading') {
     return (
@@ -109,6 +139,9 @@ export function SelectedTimerExperience({
   return (
     <TimerExperience
       configuration={selection.configuration}
+      recoveryRepository={recoveryRepository}
+      initialSession={selection.recoveredSession}
+      initialNowMs={selection.recoveredAtMs}
       idleContent={idleContent}
     />
   );

@@ -1,14 +1,20 @@
-import { ReactNode, useEffect, useState } from 'react';
-import { Alert } from 'react-native';
+import { randomUUID } from 'expo-crypto';
+import { ReactNode, useCallback, useEffect, useRef, useState } from 'react';
+import { Alert, AppState } from 'react-native';
 
 import { TimerMachine, TimerMachineState } from '@/domain/timer/engine';
 import { TabataConfiguration } from '@/domain/timer/model';
+import {
+  ActiveSessionRepository,
+  RecoverableTimerSession,
+} from '@/services/persistence/active-session-repository';
 
+import { reconcileRecoveredSession } from './reconcile-recovered-session';
 import { TimerScreen } from './timer-screen';
 import { CLASSIC_CONFIGURATION } from './timer-screen.constants';
 
 type ControllerState = {
-  machine: TimerMachineState | null;
+  session: RecoverableTimerSession | null;
   nowMs: number;
 };
 
@@ -16,18 +22,46 @@ type TimerExperienceProps = {
   refreshIntervalMs?: number;
   idleContent?: ReactNode;
   configuration?: Readonly<TabataConfiguration>;
+  recoveryRepository?: ActiveSessionRepository;
+  initialSession?: RecoverableTimerSession | null;
+  initialNowMs?: number;
+  createSessionId?: () => string;
 };
 
 export function TimerExperience({
   refreshIntervalMs = 250,
   idleContent,
   configuration = CLASSIC_CONFIGURATION,
+  recoveryRepository,
+  initialSession = null,
+  initialNowMs = 0,
+  createSessionId = randomUUID,
 }: TimerExperienceProps) {
   const [controller, setController] = useState<ControllerState>({
-    machine: null,
-    nowMs: 0,
+    session: initialSession,
+    nowMs: initialNowMs,
   });
-  const status = controller.machine?.state.status ?? 'idle';
+  const controllerRef = useRef(controller);
+  const machine = controller.session?.machine ?? null;
+  const status = machine?.state.status ?? 'idle';
+
+  useEffect(() => {
+    controllerRef.current = controller;
+  }, [controller]);
+
+  const save = useCallback(
+    (session: RecoverableTimerSession) => {
+      if (
+        session.machine.state.status === 'running' ||
+        session.machine.state.status === 'paused'
+      ) {
+        void recoveryRepository?.save(session).catch(() => undefined);
+      } else {
+        void recoveryRepository?.clear().catch(() => undefined);
+      }
+    },
+    [recoveryRepository],
+  );
 
   useEffect(() => {
     if (status !== 'running') return;
@@ -35,34 +69,72 @@ export function TimerExperience({
     const interval = setInterval(() => {
       const nowMs = Date.now();
       setController((current) => {
-        if (!current.machine) return current;
-        return {
-          machine: TimerMachine.tick(current.machine, nowMs).machine,
+        if (!current.session) return current;
+        const update = TimerMachine.tick(current.session.machine, nowMs);
+        const next = {
+          session: { ...current.session, machine: update.machine },
           nowMs,
         };
+        if (update.machine !== current.session.machine) save(next.session);
+        return next;
       });
     }, refreshIntervalMs);
 
     return () => clearInterval(interval);
-  }, [refreshIntervalMs, status]);
+  }, [refreshIntervalMs, save, status]);
+
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (nextState) => {
+      const current = controllerRef.current;
+      if (!current.session) return;
+
+      if (nextState !== 'active') {
+        save(current.session);
+        return;
+      }
+
+      const nowMs = Date.now();
+      const recovered = reconcileRecoveredSession(current.session, nowMs);
+      const next = { session: recovered.session, nowMs };
+      controllerRef.current = next;
+      setController(next);
+      save(recovered.session);
+    });
+    return () => subscription.remove();
+  }, [save]);
 
   const updateMachine = (
     update: (machine: TimerMachineState, nowMs: number) => TimerMachineState,
   ) => {
     const nowMs = Date.now();
-    setController((current) =>
-      current.machine
-        ? { machine: update(current.machine, nowMs), nowMs }
-        : current,
-    );
+    setController((current) => {
+      if (!current.session) return current;
+      const next = {
+        session: {
+          ...current.session,
+          machine: update(current.session.machine, nowMs),
+        },
+        nowMs,
+      };
+      save(next.session);
+      return next;
+    });
   };
 
   const start = () => {
     const nowMs = Date.now();
-    setController({
+    const session = {
+      id: createSessionId(),
+      startedAt: new Date(nowMs).toISOString(),
       machine: TimerMachine.start({ ...configuration }, nowMs).machine,
-      nowMs,
-    });
+    };
+    save(session);
+    setController({ session, nowMs });
+  };
+
+  const clear = () => {
+    void recoveryRepository?.clear().catch(() => undefined);
+    setController({ session: null, nowMs: Date.now() });
   };
 
   const reset = () => {
@@ -71,19 +143,7 @@ export function TimerExperience({
       'Your current progress will be cleared and the timer will return to ready.',
       [
         { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Reset',
-          style: 'destructive',
-          onPress: () =>
-            setController((current) =>
-              current.machine
-                ? {
-                    machine: TimerMachine.reset(current.machine).machine,
-                    nowMs: Date.now(),
-                  }
-                : current,
-            ),
-        },
+        { text: 'Reset', style: 'destructive', onPress: clear },
       ],
     );
   };
@@ -94,39 +154,35 @@ export function TimerExperience({
       'This workout will end before all planned rounds are complete.',
       [
         { text: 'Keep going', style: 'cancel' },
-        {
-          text: 'End workout',
-          style: 'destructive',
-          onPress: () => setController({ machine: null, nowMs: Date.now() }),
-        },
+        { text: 'End workout', style: 'destructive', onPress: clear },
       ],
     );
   };
 
   return (
     <TimerScreen
-      configuration={controller.machine?.configuration ?? configuration}
-      state={controller.machine?.state ?? { status: 'idle' }}
+      configuration={machine?.configuration ?? configuration}
+      state={machine?.state ?? { status: 'idle' }}
       nowMs={controller.nowMs}
       onStart={start}
       onPause={() =>
         updateMachine(
-          (machine, nowMs) => TimerMachine.pause(machine, nowMs).machine,
+          (current, nowMs) => TimerMachine.pause(current, nowMs).machine,
         )
       }
       onResume={() =>
         updateMachine(
-          (machine, nowMs) => TimerMachine.resume(machine, nowMs).machine,
+          (current, nowMs) => TimerMachine.resume(current, nowMs).machine,
         )
       }
       onSkip={() =>
         updateMachine(
-          (machine, nowMs) => TimerMachine.skip(machine, nowMs).machine,
+          (current, nowMs) => TimerMachine.skip(current, nowMs).machine,
         )
       }
       onReset={reset}
       onAbandon={abandon}
-      onDone={() => setController({ machine: null, nowMs: Date.now() })}
+      onDone={clear}
       idleContent={idleContent}
     />
   );

@@ -1,5 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { Alert } from 'react-native';
+import { Alert, AppState, AppStateStatus } from 'react-native';
+
+import { ActiveSessionRepository } from '@/services/persistence/active-session-repository';
 
 import { TimerExperience } from './timer-experience';
 import { CLASSIC_CONFIGURATION } from './timer-screen.constants';
@@ -139,5 +141,39 @@ describe('<TimerExperience />', () => {
     expect(screen.getByText('Selected sprints')).toBeOnTheScreen();
     expect(screen.getByLabelText('45 seconds remaining')).toBeOnTheScreen();
     expect(screen.queryByText('Edited later')).not.toBeOnTheScreen();
+  });
+
+  it('persists transitions and reconciles immediately on foreground', async () => {
+    let onAppStateChange: ((status: AppStateStatus) => void) | undefined;
+    const appStateSpy = jest
+      .spyOn(AppState, 'addEventListener')
+      .mockImplementation((_type, listener) => {
+        onAppStateChange = listener;
+        return { remove: jest.fn() };
+      });
+    const recoveryRepository = {
+      load: jest.fn(),
+      save: jest.fn().mockResolvedValue(undefined),
+      clear: jest.fn().mockResolvedValue(undefined),
+    } as unknown as ActiveSessionRepository;
+
+    await render(
+      <TimerExperience
+        recoveryRepository={recoveryRepository}
+        createSessionId={() => '018f70e5-2de9-7b35-8b34-5f773e4bc61a'}
+      />,
+    );
+    await fireEvent.press(
+      screen.getByRole('button', { name: 'Start workout' }),
+    );
+    expect(recoveryRepository.save).toHaveBeenCalledTimes(1);
+
+    jest.setSystemTime(1_065_000);
+    await act(() => onAppStateChange?.('active'));
+
+    expect(screen.getByText('Rest')).toBeOnTheScreen();
+    expect(screen.getByText('Round 2 of 8')).toBeOnTheScreen();
+    expect(recoveryRepository.save).toHaveBeenCalledTimes(2);
+    appStateSpy.mockRestore();
   });
 });

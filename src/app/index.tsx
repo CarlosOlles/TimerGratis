@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { colors, spacing } from '@/design/tokens';
 import { SelectedTimerExperience } from '@/features/timer/selected-timer-experience';
+import { createDeviceActiveSessionRepository } from '@/services/persistence/device-active-session-repository';
 import { createDevicePresetRepository } from '@/services/persistence/device-preset-repository';
 
 const destinations = [
@@ -14,6 +15,7 @@ const destinations = [
 ];
 
 const presetRepository = createDevicePresetRepository();
+const recoveryRepository = createDeviceActiveSessionRepository();
 
 export default function HomeScreen() {
   const [selectionVersion, setSelectionVersion] = useState(0);
@@ -29,6 +31,7 @@ export default function HomeScreen() {
       <SelectedTimerExperience
         key={selectionVersion}
         repository={presetRepository}
+        recoveryRepository={recoveryRepository}
         idleContent={
           <View style={styles.actions}>
             {destinations.map((destination) => (

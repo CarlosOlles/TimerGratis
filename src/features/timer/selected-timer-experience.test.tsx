@@ -1,6 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
+import { TimerMachine } from '@/domain/timer/engine';
 import { CLASSIC_CONFIGURATION } from '@/domain/timer/validation';
+import { createActiveSessionRepository } from '@/services/persistence/active-session-repository';
 import {
   createPresetRepository,
   StorageAdapter,
@@ -17,6 +19,10 @@ class MemoryStorage implements StorageAdapter {
 
   async setItem(key: string, value: string) {
     this.values.set(key, value);
+  }
+
+  async removeItem(key: string) {
+    this.values.delete(key);
   }
 }
 
@@ -55,5 +61,29 @@ describe('<SelectedTimerExperience />', () => {
 
     expect(await screen.findByText('Renamed Classic')).toBeOnTheScreen();
     expect(screen.getByLabelText('10 seconds remaining')).toBeOnTheScreen();
+  });
+
+  it('reconciles and restores an active session before rendering', async () => {
+    jest.useFakeTimers();
+    jest.setSystemTime(1_015_000);
+    const storage = new MemoryStorage();
+    const repository = createPresetRepository(storage);
+    const recoveryRepository = createActiveSessionRepository(storage);
+    await recoveryRepository.save({
+      id: '018f70e5-2de9-7b35-8b34-5f773e4bc61a',
+      startedAt: new Date(1_000_000).toISOString(),
+      machine: TimerMachine.start(CLASSIC_CONFIGURATION, 1_000_000).machine,
+    });
+
+    await render(
+      <SelectedTimerExperience
+        repository={repository}
+        recoveryRepository={recoveryRepository}
+      />,
+    );
+
+    expect(await screen.findByText('Work')).toBeOnTheScreen();
+    expect(screen.getByLabelText('15 seconds remaining')).toBeOnTheScreen();
+    jest.useRealTimers();
   });
 });
