@@ -1,6 +1,6 @@
 # P-003 — Deliver the core workout timer experience
 
-**Status:** Proposed  
+**Status:** In progress
 **Depends on:** P-001, P-002; full configuration-driven acceptance also needs P-006  
 **Enables:** P-004, P-005, P-008
 
@@ -44,3 +44,9 @@ Deliver the primary gym workflow: a user can start a workout, understand its sta
 
 Decide whether skip remains directly visible while running or moves into an overflow control.
 User decision: skip remains directly visible while running.
+
+## Child tickets
+
+- [P-003-01 — Present the timer state](P-003-01-timer-presentation.md)
+- [P-003-02 — Control the Classic workout](P-003-02-classic-timer-controls.md)
+- [P-003-03 — Protect destructive actions and finish clearly](P-003-03-destructive-and-completed-flows.md)

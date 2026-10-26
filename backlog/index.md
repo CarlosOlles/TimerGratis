@@ -20,7 +20,7 @@ Last reviewed: 2026-10-26
 | --- | --- | --- | --- | --- |
 | P-001 | [Bootstrap the Expo application and quality foundation](P-001-bootstrap-application.md) | Done | — | P-002, P-003, P-004, P-005, P-006, P-007 |
 | P-002 | [Build the deterministic timer domain](P-002-deterministic-timer-domain.md) | Done | P-001 | P-003, P-004, P-005, P-007 |
-| P-003 | [Deliver the core workout timer experience](P-003-core-workout-experience.md) | Proposed | P-001, P-002 | P-004, P-005, P-008 |
+| P-003 | [Deliver the core workout timer experience](P-003-core-workout-experience.md) | In progress | P-001, P-002 | P-004, P-005, P-008 |
 | P-004 | [Recover active workouts across app lifecycle changes](P-004-lifecycle-recovery.md) | Proposed | P-002, P-003 | P-007, P-008, P-009 |
 | P-005 | [Provide reliable audio, haptic, and keep-awake behavior](P-005-cues-and-keep-awake.md) | Proposed | P-002, P-003 | P-008, P-009 |
 | P-006 | [Support configuration editing and reusable presets](P-006-configuration-and-presets.md) | Proposed | P-001, P-002 | P-003, P-007, P-008 |
@@ -48,6 +48,12 @@ P-009 iOS delivery validation
 ```
 
 P-003 may begin with the Classic preset before P-006 is complete. Full configuration-driven acceptance for P-003 remains dependent on P-006.
+
+### P-003 child tickets
+
+1. [P-003-01 — Present the timer state](P-003-01-timer-presentation.md) — Done
+2. [P-003-02 — Control the Classic workout](P-003-02-classic-timer-controls.md) — Ready
+3. [P-003-03 — Protect destructive actions and finish clearly](P-003-03-destructive-and-completed-flows.md) — Proposed; depends on P-003-02
 
 ## Suggested delivery sequence
 
