@@ -1,0 +1,531 @@
+# Tabata Gym Timer — Project Memory
+
+## Purpose of this document
+
+This file is the durable project context for humans and coding agents. Read it before planning or changing the application. Keep it current when product requirements, architecture, tooling, or important constraints change.
+
+Last updated: 2026-10-26
+
+Implementation status: P-001 is complete on Expo SDK 58 (`expo` 58.0.19), React 19.3, React Native 0.88, and TypeScript 6.0. The repository provides strict type checking, Expo ESLint with Prettier, Jest through `jest-expo`, React Native Testing Library, and placeholder routes for timer, configuration, presets, and history.
+
+## Product vision
+
+Build an iPhone-first Tabata and interval-training app for gym use. It should be faster and more reliable than a browser timer, remain readable at a distance, provide unmistakable audio and haptic cues, and record completed workouts.
+
+The product is inspired by the behavior of [timertabata.com](https://timertabata.com/), but it is not intended to reproduce the site's branding, source code, artwork, affiliate content, analytics, or implementation defects.
+
+Working name: **Tabata Gym Timer**. The final product name, bundle identifier, icon, and brand system are undecided.
+
+## Primary user and context
+
+The primary user is exercising in a gym and may:
+
+- Put the phone several feet away.
+- Look at the display only briefly.
+- Wear headphones or have the device muted.
+- Lock the screen or move the app to the background.
+- Pause because equipment is occupied or a set is interrupted.
+- Want to repeat a saved routine without configuring it again.
+
+This context makes visibility, reliable timing, background recovery, and redundant cues more important than dense settings or decorative animation.
+
+## Development constraint: Windows and VS Code
+
+The primary development machine is Windows, and VS Code is the editor.
+
+Apple's native iOS build and simulator toolchain depends on macOS and Xcode. Therefore, a purely local SwiftUI/Xcode workflow is not available on the primary machine. The initial implementation will use **React Native, Expo, and TypeScript**, with **Expo Application Services (EAS)** performing iOS builds in the cloud.
+
+The expected workflow is:
+
+1. Write and test TypeScript on Windows in VS Code.
+2. Run the Metro development server on Windows.
+3. Test UI and JavaScript behavior on a physical iPhone.
+4. Begin with Expo Go only for early, dependency-compatible prototypes.
+5. Move to a custom Expo development build once native capabilities are added.
+6. Produce signed iOS builds with EAS Build.
+7. Distribute test releases through internal distribution or TestFlight.
+8. Submit with EAS Submit from Windows.
+
+An active Apple Developer Program membership is required for signed development builds on a physical iPhone and App Store distribution. An Expo account is required for EAS. An actual iPhone is strongly recommended because an iOS Simulator cannot run locally on Windows.
+
+Official references:
+
+- [Expo FAQ: developing iOS apps on Windows](https://docs.expo.dev/faq/)
+- [Expo development build setup](https://docs.expo.dev/get-started/set-up-your-environment/?device=physical&mode=development-build&platform=ios)
+- [EAS iOS development builds](https://docs.expo.dev/tutorial/eas/ios-development-build-for-devices/)
+- [EAS Submit for iOS](https://docs.expo.dev/submit/ios/)
+
+## Initial technical decision
+
+### Chosen stack
+
+- React Native through Expo
+- TypeScript with strict type checking
+- Expo Router for navigation
+- EAS Build and EAS Submit for the iOS pipeline
+- Physical iPhone for device testing
+- Jest for domain/unit tests
+- React Native Testing Library for component behavior
+- Lightweight persisted storage for settings and presets
+- SQLite or another structured local store only when workout history requires it
+
+Use the current stable Expo SDK selected by `create-expo-app`; do not copy a stale version number from this file. Install Expo-compatible packages with `npx expo install` so package versions match the selected SDK.
+
+### Why this stack
+
+- It supports daily development from Windows and VS Code.
+- EAS can compile and sign iOS builds without a locally owned Mac.
+- TypeScript is sufficient for a deterministic timer domain model.
+- React Native provides a path to Android later without making Android part of the first release.
+- Expo development builds allow native modules when the app outgrows Expo Go.
+
+### Consequences
+
+- Native-only features such as HealthKit, ActivityKit/Live Activities, and specialized audio behavior may require an Expo config plugin, a custom native module, or generated native projects.
+- Such changes cannot be fully diagnosed locally on Windows; they require EAS logs, a physical device, and occasionally access to a Mac/Xcode for difficult native debugging.
+- The timer domain must not depend on React rendering, navigation, or a one-second interval being perfectly scheduled.
+- Cloud-build latency means native dependencies should be added deliberately and in batches.
+
+### Revisit this decision if
+
+- ActivityKit or HealthKit becomes the central product feature and available Expo modules cannot meet requirements.
+- Native debugging turnaround becomes unacceptable.
+- A reliable remote or physical Mac becomes available and the project deliberately moves to SwiftUI.
+
+## Reference application findings
+
+REA inspected the public production site and its JavaScript bundle.
+
+Observed defaults:
+
+| Setting | Value |
+| --- | ---: |
+| Preparation | 10 seconds, fixed |
+| Work | 20 seconds |
+| Rest | 10 seconds |
+| Rounds | 8 |
+| Tabata sets | 1 |
+| Sound | Enabled |
+
+Observed state flow:
+
+```text
+Idle
+  -> 10-second preparation
+  -> Work 1
+  -> Rest 1
+  -> Work 2
+  -> ...
+  -> Work N
+  -> next Tabata set, if configured
+  -> Finished
+```
+
+Observed controls and capabilities:
+
+- Start, pause, and reset
+- Configurable work duration, rest duration, rounds, and Tabata sets
+- Audible warnings during the last three seconds
+- Transition and completion sounds
+- Full-screen display
+- Progress background associated with the active phase
+- Spanish interface labels
+
+Relevant REA evidence:
+
+- Controlled browser replay: `ev_13270934106a10baea61063856316287fefb73e4ad868f9b3403c1a2a22c85ee`
+- Static JavaScript parent evidence: `ev_8e50b7bd449bda4a7cb23a680530bd077846d5a8ce867ac0a0c77535d387db87`
+- Static summary view: `ev_3a76352aa53c7543ed18497770a5272cd17f79e3eeab6edb61c8a5ce4012f0ea`
+
+The static semantic pass exhausted its configured heap while parsing the minified bundle. Exact timer transitions were subsequently checked directly in the formatted bundle at `main.b0025a05.js`. Treat the REA whole-bundle graph as partial, not as proof of complete source coverage.
+
+## Problems in the reference implementation to avoid
+
+- It subtracts one from state each second, which can drift when callbacks are delayed.
+- Multiple Boolean flags encode the phase and permit invalid combinations.
+- Preparation is fixed rather than configured.
+- Numeric configuration is not adequately validated.
+- Audio objects are created during render.
+- Preparation progress and the displayed primary time appear to use different values.
+- It has no durable presets, workout history, background recovery, or health integration.
+- Its analytics and affiliate requests have no place in the initial app.
+
+## MVP scope
+
+### Required for the first usable release
+
+- Create and edit a Tabata configuration.
+- Configurable preparation, work, rest, rounds, and sets.
+- Classic preset: 10-second preparation, 20-second work, 10-second rest, 8 rounds, 1 set.
+- Start, pause, resume, skip phase, reset, and finish.
+- Large remaining-time display.
+- Clear phase name, current round, total rounds, current set, and total sets.
+- Distinct preparation, work, rest, paused, and completed visual states.
+- Audio and haptic cues that can be enabled independently.
+- Three-second countdown cues before a phase transition.
+- Correct recovery after the app is backgrounded or the screen is locked.
+- Save reusable presets locally.
+- Record completed and abandoned workout sessions locally.
+- Accessible labels, sufficient contrast, and Dynamic Type behavior where practical.
+- English and Spanish localization from the beginning.
+
+### Desirable after the core is reliable
+
+- Exercise name for each interval or round.
+- Voice cues.
+- Live Activity and Dynamic Island display.
+- HealthKit workout recording.
+- Apple Watch companion.
+- Import/export of presets.
+- Statistics such as total sessions, active time, and completion rate.
+
+### Explicitly out of scope for the first release
+
+- Accounts or cloud synchronization
+- Social features
+- Advertising or affiliate links
+- Subscription billing
+- Android release
+- Web application
+- Remote workout marketplace
+
+## Domain model
+
+Durations are stored as whole seconds. Identifiers are UUID strings. Timestamps are ISO-8601 UTC strings at persistence boundaries.
+
+```ts
+type TabataConfiguration = {
+  id: string;
+  name: string;
+  preparationSeconds: number;
+  workSeconds: number;
+  restSeconds: number;
+  roundsPerSet: number;
+  setCount: number;
+  restBetweenSetsSeconds: number;
+  soundEnabled: boolean;
+  hapticsEnabled: boolean;
+};
+
+type ActivePhase =
+  | { kind: 'preparation' }
+  | { kind: 'work'; round: number; set: number }
+  | { kind: 'rest'; round: number; set: number }
+  | { kind: 'betweenSets'; completedSet: number };
+
+type TimerState =
+  | { status: 'idle' }
+  | { status: 'running'; phase: ActivePhase; phaseEndsAtMs: number }
+  | { status: 'paused'; phase: ActivePhase; remainingMs: number }
+  | { status: 'completed'; completedAtMs: number };
+
+type WorkoutSession = {
+  id: string;
+  configurationSnapshot: TabataConfiguration;
+  startedAt: string;
+  endedAt: string;
+  outcome: 'completed' | 'abandoned';
+  completedWorkIntervals: number;
+  plannedWorkIntervals: number;
+  activeSeconds: number;
+};
+```
+
+Clarify before implementation whether a rest interval occurs after the final round of a set. The recommended behavior is no rest after the final round unless a configurable between-set rest follows it.
+
+## Timer-engine rules
+
+The timer engine is pure domain logic. It must not import React, React Native, navigation, audio, haptics, storage, or wall-clock APIs directly.
+
+Rules:
+
+1. Represent the current phase with a discriminated union, not independent Boolean flags.
+2. When running, store an absolute phase deadline.
+3. Derive remaining time from `phaseEndsAtMs - nowMs`.
+4. Use UI ticks only to refresh the display; never treat tick count as elapsed time.
+5. Advance through every expired phase when the app resumes after a long delay.
+6. Pause by capturing exact remaining milliseconds.
+7. Resume by creating a new deadline from the captured remaining duration.
+8. Keep configuration immutable during an active workout. Use a snapshot.
+9. Emit domain events for cues and persistence; do not play sounds inside the reducer.
+10. Make reset and abandon separate concepts. Reset returns to idle; abandon may persist an incomplete session after user confirmation.
+11. Prevent duplicate transitions and duplicate completion records.
+
+Expected events include:
+
+```ts
+type TimerEvent =
+  | { type: 'phaseStarted'; phase: ActivePhase }
+  | { type: 'countdown'; secondsRemaining: 3 | 2 | 1 }
+  | { type: 'paused' }
+  | { type: 'resumed' }
+  | { type: 'workoutCompleted' };
+```
+
+## Validation rules
+
+Initial proposed limits:
+
+| Field | Minimum | Maximum |
+| --- | ---: | ---: |
+| Preparation | 0 s | 300 s |
+| Work | 1 s | 3,600 s |
+| Rest | 0 s | 3,600 s |
+| Rounds per set | 1 | 100 |
+| Sets | 1 | 20 |
+| Rest between sets | 0 s | 3,600 s |
+
+These are product decisions, not facts inherited from the reference site. Revisit them after real gym use.
+
+## Proposed application structure
+
+```text
+app/
+  _layout.tsx
+  index.tsx                 # Timer/home screen
+  configure.tsx
+  presets.tsx
+  history.tsx
+src/
+  domain/
+    timer/
+      model.ts
+      reducer.ts
+      transitions.ts
+      selectors.ts
+      events.ts
+      validation.ts
+      *.test.ts
+  features/
+    timer/
+    configuration/
+    presets/
+    history/
+  services/
+    audio/
+    haptics/
+    persistence/
+    lifecycle/
+  components/
+  design/
+  localization/
+assets/
+  audio/
+  images/
+docs/
+  decisions/
+```
+
+Keep domain code platform-independent so it can be tested on Windows without an emulator or device.
+
+## User interface direction
+
+The active timer screen should prioritize, in order:
+
+1. Remaining time
+2. Phase: Prepare, Work, Rest, Paused, or Complete
+3. Round and set progress
+4. Primary control
+5. Secondary controls
+
+Design principles:
+
+- Operable with sweaty hands and minimal precision.
+- Large touch targets and minimal controls while running.
+- Do not use color as the only phase indicator.
+- Keep the screen awake during an active workout when the platform permits it.
+- Avoid scrolling on the active timer screen.
+- Confirm destructive reset or abandonment when progress exists.
+- Prefer a dark gym-friendly appearance, while supporting system appearance if inexpensive.
+- Respect reduced-motion settings.
+
+Proposed phase colors are a design starting point, not a fixed brand decision:
+
+- Preparation: amber
+- Work: green
+- Rest: blue
+- Paused: neutral gray
+- Completion: purple or celebratory accent
+
+## Audio, haptics, and background behavior
+
+- Preload sound assets before the first workout.
+- Use short, original or properly licensed sounds. Do not copy the reference site's bundled audio.
+- Sound and haptic settings must be independent.
+- A cue failure must not stop or alter the timer state.
+- Define behavior for silent mode, headphones, audio ducking, and other active audio before release.
+- Test lock-screen and background behavior on a real iPhone.
+- Schedule platform notifications only if needed for long background intervals; do not assume JavaScript timers will run continuously in the background.
+- On foreground/resume, reconcile state from timestamps before rendering or emitting new cues.
+- Do not replay every missed countdown sound after a long suspension.
+
+Live Activities and HealthKit are separate milestones because they introduce native capabilities, entitlements, privacy text, and additional cloud builds.
+
+## Persistence
+
+Persist:
+
+- User preferences
+- Saved presets
+- Last selected preset
+- Active-session recovery snapshot
+- Workout history
+
+Do not persist a running `setInterval` concept. Persist enough state to reconstruct the session from its phase, deadline, configuration snapshot, and progress indices.
+
+Version stored data from the first implementation. Migrations must preserve history or explicitly document why a destructive development-only reset is safe.
+
+No cloud storage or personal account is required for the MVP. Health data must never be collected before the user explicitly enables the relevant integration.
+
+## Testing strategy
+
+### Domain tests required before UI polish
+
+- Classic 20/10 × 8 flow completes correctly.
+- Zero-second preparation starts work immediately.
+- Zero-second rest skips directly to the next work phase.
+- Multiple sets transition correctly.
+- No unwanted rest follows the final work interval.
+- Pause and resume preserve remaining time.
+- Skip advances exactly one phase.
+- Reset returns to a clean idle state.
+- Large time jumps advance across multiple phases.
+- Relaunch recovery derives the same state as uninterrupted execution.
+- Completion is emitted once.
+- Countdown events occur once for 3, 2, and 1 seconds.
+- Invalid configuration is rejected.
+
+Use a fake clock. Tests must not wait in real time.
+
+### Component and integration tests
+
+- Correct labels and controls for every timer state.
+- Disabled and confirmation states.
+- English and Spanish strings fit key layouts.
+- Settings change subsequent workouts but not the active configuration snapshot.
+- Persistence round trips and schema migration.
+
+### Physical iPhone checks
+
+- Screen lock and unlock
+- Background and foreground
+- Silent mode
+- Bluetooth headphones
+- Incoming audio interruption
+- Rotation policy
+- Low Power Mode
+- Dynamic Type and VoiceOver
+- Long session without visible drift
+- Development, preview/TestFlight, and production builds
+
+## Quality gates
+
+Before merging a change:
+
+- TypeScript passes with no errors.
+- Linting and formatting pass.
+- Domain unit tests pass.
+- New behavior has tests at the lowest practical layer.
+- No secrets, Apple credentials, certificates, or provisioning profiles are committed.
+- Native dependency changes are verified in an EAS development build.
+- Documentation is updated when a decision or invariant changes.
+
+Before the first public release:
+
+- Timer accuracy and lifecycle recovery pass physical-device testing.
+- Audio and haptic behavior is documented and tested.
+- Privacy manifest and App Store privacy answers are reviewed.
+- All sound, icon, font, and image licenses are recorded.
+- Crash reporting and analytics are either deliberately configured with disclosure or deliberately absent.
+- TestFlight feedback has been incorporated.
+- App Store screenshots, description, support URL, and privacy policy exist.
+
+## Bootstrap plan
+
+Do not run these commands automatically without confirming that the workspace is ready to become the application root.
+
+Prerequisites on Windows:
+
+- Current Node.js LTS
+- Git
+- VS Code
+- A physical iPhone for meaningful iOS testing
+- Expo account
+- Apple Developer Program membership before signed device builds
+
+Suggested initialization:
+
+```powershell
+npx create-expo-app@latest .
+npx expo install expo-dev-client expo-haptics expo-keep-awake
+npx eas-cli@latest login
+npx eas-cli@latest build:configure
+```
+
+Then:
+
+```powershell
+npm test
+npx expo start
+```
+
+For a custom iOS development build:
+
+```powershell
+npx eas-cli@latest device:create
+npx eas-cli@latest build --platform ios --profile development
+```
+
+Production/TestFlight pipeline:
+
+```powershell
+npx eas-cli@latest build --platform ios --profile production
+npx eas-cli@latest submit --platform ios
+```
+
+Prefer `npx eas-cli@latest` over a global installation so developer machines do not silently use different global CLI versions. Commit the lockfile created by the selected package manager.
+
+## Implementation order
+
+1. Bootstrap Expo/TypeScript and establish formatting, linting, and tests.
+2. Implement the pure configuration model, validation, timer state machine, and fake-clock tests.
+3. Build the active timer screen with temporary cues.
+4. Add lifecycle reconciliation and active-session recovery.
+5. Add audio, haptics, and keep-awake behavior.
+6. Add configuration editing and local presets.
+7. Add workout-history persistence.
+8. Produce and test an EAS iOS development build on a physical iPhone.
+9. Complete accessibility, localization, and visual polish.
+10. Decide whether Live Activities and HealthKit belong before or after the first public release.
+
+## Open decisions
+
+Resolve these with explicit product decisions rather than silently guessing:
+
+- Final app name and bundle identifier
+- Minimum supported iOS version
+- Whether the first public release includes HealthKit
+- Whether the first public release includes Live Activities
+- Exact behavior between multiple Tabata sets
+- Whether skip is always visible or placed in an overflow control
+- Whether abandoned sessions appear in history
+- Audio behavior in silent mode and alongside music
+- Whether exercise names are part of the MVP
+- Local persistence library and schema
+- Analytics and crash-reporting policy
+- Privacy policy and support-site location
+- Monetization, if any
+
+## Working agreements for future agents
+
+- Read this file before changing architecture or timer behavior.
+- Distinguish observed reference-site behavior from product choices.
+- Do not copy proprietary branding, assets, text, or audio from the reference site.
+- Do not introduce a backend unless a requirement demands it.
+- Do not encode phase state as multiple independent Boolean flags.
+- Do not implement elapsed time by counting interval callbacks.
+- Do not add native dependencies casually; each one increases EAS build and Windows debugging cost.
+- Keep the timer engine deterministic and independently testable.
+- Record expensive-to-reverse decisions under `docs/decisions/` once that directory exists.
+- Update this file when constraints, scope, or settled decisions change.
+

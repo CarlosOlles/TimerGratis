@@ -1,0 +1,81 @@
+# Tabata Gym Timer — Backlog
+
+This backlog tracks high-level parent tickets derived from [`../memory.md`](../memory.md). These tickets define implementation outcomes and dependency boundaries; they are intentionally too large to implement directly. A later planning iteration should split each parent into small, independently verifiable implementation tickets.
+
+Last reviewed: 2026-10-26
+
+## Status legend
+
+| Status | Meaning |
+| --- | --- |
+| Proposed | Scope captured but not yet approved for implementation |
+| Ready | Dependencies and blocking decisions are resolved |
+| In progress | At least one child implementation ticket is underway |
+| Blocked | Work cannot proceed until the listed blocker is resolved |
+| Done | All acceptance criteria and child tickets are complete |
+
+## Parent tickets
+
+| ID | Parent ticket | Status | Depends on | Enables |
+| --- | --- | --- | --- | --- |
+| P-001 | [Bootstrap the Expo application and quality foundation](P-001-bootstrap-application.md) | Done | — | P-002, P-003, P-004, P-005, P-006, P-007 |
+| P-002 | [Build the deterministic timer domain](P-002-deterministic-timer-domain.md) | Proposed | P-001 | P-003, P-004, P-005, P-007 |
+| P-003 | [Deliver the core workout timer experience](P-003-core-workout-experience.md) | Proposed | P-001, P-002 | P-004, P-005, P-008 |
+| P-004 | [Recover active workouts across app lifecycle changes](P-004-lifecycle-recovery.md) | Proposed | P-002, P-003 | P-007, P-008, P-009 |
+| P-005 | [Provide reliable audio, haptic, and keep-awake behavior](P-005-cues-and-keep-awake.md) | Proposed | P-002, P-003 | P-008, P-009 |
+| P-006 | [Support configuration editing and reusable presets](P-006-configuration-and-presets.md) | Proposed | P-001, P-002 | P-003, P-007, P-008 |
+| P-007 | [Persist workout history and session outcomes](P-007-workout-history.md) | Proposed | P-002, P-004, P-006 | P-008, P-009 |
+| P-008 | [Complete accessibility, localization, and visual polish](P-008-accessibility-localization-polish.md) | Proposed | P-003, P-005, P-006, P-007 | P-009 |
+| P-009 | [Establish and validate the iOS delivery pipeline](P-009-ios-delivery-pipeline.md) | Proposed | P-001, P-004, P-005, P-007, P-008 | P-010 |
+| P-010 | [Prepare the first public release](P-010-public-release-readiness.md) | Proposed | P-009 | — |
+
+## Dependency overview
+
+```text
+P-001 Application foundation
+├── P-002 Deterministic timer domain
+│   ├── P-003 Core workout experience
+│   │   ├── P-004 Lifecycle recovery
+│   │   └── P-005 Cues and keep-awake
+│   ├── P-006 Configuration and presets
+│   └── P-007 Workout history ── requires P-004 and P-006
+└── P-008 Accessibility/localization/polish
+    └── requires the user-facing feature parents P-003, P-005, P-006, and P-007
+
+P-009 iOS delivery validation
+└── requires the MVP behavior needed for meaningful physical-device testing
+    └── P-010 Public release readiness
+```
+
+P-003 may begin with the Classic preset before P-006 is complete. Full configuration-driven acceptance for P-003 remains dependent on P-006.
+
+## Suggested delivery sequence
+
+1. Foundation: P-001.
+2. Core logic: P-002.
+3. First usable vertical slice: P-003 with the built-in Classic preset.
+4. Data entry and reuse: P-006.
+5. Reliability capabilities: P-004 and P-005; these can progress in parallel after P-003.
+6. Durable outcomes: P-007.
+7. Cross-cutting product quality: P-008.
+8. Physical-device and cloud-build validation: P-009.
+9. Store and operational readiness: P-010.
+
+## Cross-cutting decisions to resolve
+
+These decisions are recorded in the relevant parent ticket and should become dedicated decision or implementation tickets during decomposition:
+
+- Exact behavior between sets and whether a final-round rest ever occurs (P-002).
+- Persistence library and versioned schema approach (P-004, P-006, P-007).
+- Skip-control placement and abandoned-session history behavior (P-003, P-007).
+- Silent-mode, headphones, music-ducking, and interruption behavior (P-005).
+- Final product name, bundle identifier, and minimum iOS version (P-009).
+- HealthKit, Live Activities, analytics, crash reporting, monetization, privacy policy, and support-site decisions (P-010).
+
+## Backlog maintenance rules
+
+- Update this index whenever a ticket is added, removed, renamed, or changes status.
+- Keep parent tickets outcome-oriented; add child implementation tickets in the next iteration.
+- Child tickets should link to one parent and list concrete dependencies, acceptance criteria, and verification steps.
+- Do not mark a parent `Done` until all of its acceptance criteria and child tickets are complete.
+- Reflect settled product or architecture decisions in `memory.md` and, where expensive to reverse, in `docs/decisions/`.

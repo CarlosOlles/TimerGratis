@@ -1,0 +1,44 @@
+# P-006 — Support configuration editing and reusable presets
+
+**Status:** Proposed  
+**Depends on:** P-001, P-002  
+**Enables:** P-003, P-007, P-008
+
+## Outcome
+
+Allow users to create, validate, save, edit, select, and reuse local Tabata configurations, including the built-in Classic preset.
+
+## Scope
+
+- Create an accessible editor for preparation, work, rest, rounds, sets, between-set rest, sound, and haptics.
+- Surface validation errors using the domain validation rules.
+- Store versioned presets and remember the last selected preset.
+- Preserve the Classic preset defaults while defining how built-in presets may be copied or edited.
+- Pass an immutable configuration snapshot into every new workout.
+
+## Acceptance criteria
+
+- Users can create, rename, edit, select, and remove user-owned presets locally.
+- The Classic 10/20/10 × 8 × 1 preset is available with sound enabled and valid defaults for all other fields.
+- Invalid values cannot start or save a workout configuration and receive clear field-level feedback.
+- The last selected preset is restored after relaunch.
+- Editing a preset during or after workout start cannot mutate that active workout's snapshot.
+
+## Verification
+
+- Component tests cover field boundaries, validation messages, and destructive confirmations.
+- Persistence tests cover create/update/delete, last selection, round trips, and schema migration.
+- Integration tests confirm a selected preset drives the correct timer flow.
+
+## Child-ticket themes for the next iteration
+
+- Configuration editor form.
+- Validation presentation.
+- Preset repository and versioned schema.
+- Preset list, selection, and destructive actions.
+- Built-in Classic preset policy.
+- Workout snapshot integration.
+
+## Product/architecture decision
+
+Select the local persistence library and decide whether the Classic preset is immutable, directly editable, or copied before editing.

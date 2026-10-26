@@ -1,0 +1,10 @@
+node_modules/
+.expo/
+dist/
+coverage/
+main.b0025a05.js
+package-lock.json
+assets/
+backlog/
+memory.md
+scripts/
