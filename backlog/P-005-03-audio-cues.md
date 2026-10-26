@@ -1,6 +1,6 @@
 # P-005-03 — Add licensed audio cues
 
-**Status:** Proposed  
+**Status:** Ready
 **Parent:** [P-005](P-005-cues-and-keep-awake.md)  
 **Depends on:** P-005-01
 

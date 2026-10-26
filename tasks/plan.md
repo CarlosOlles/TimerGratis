@@ -13,7 +13,7 @@ Deliver cue behavior in isolated, testable slices. Start with a platform-neutral
 ## Task list
 
 1. [x] `P-005-01` — Dispatch timer events safely with independent preferences.
-2. [ ] `P-005-02` — Add Expo Haptics and active-workout keep-awake behavior.
+2. [x] `P-005-02` — Add Expo Haptics and active-workout keep-awake behavior.
 3. [ ] `P-005-03` — Add original/licensed audio assets and non-intrusive playback.
 4. [ ] `P-005-04` — Complete the physical-iPhone cue matrix under P-009.
 

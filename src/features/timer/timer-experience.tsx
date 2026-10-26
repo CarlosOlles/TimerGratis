@@ -1,5 +1,12 @@
 import { randomUUID } from 'expo-crypto';
-import { ReactNode, useCallback, useEffect, useRef, useState } from 'react';
+import {
+  Fragment,
+  ReactNode,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import { Alert, AppState } from 'react-native';
 
 import { TimerMachine, TimerUpdate } from '@/domain/timer/engine';
@@ -14,6 +21,7 @@ import {
 } from '@/services/cues/cue-dispatcher';
 
 import { reconcileRecoveredSession } from './reconcile-recovered-session';
+import { ActiveWorkoutKeepAwake } from './active-workout-keep-awake';
 import { TimerScreen } from './timer-screen';
 import { CLASSIC_CONFIGURATION } from './timer-screen.constants';
 
@@ -194,24 +202,29 @@ export function TimerExperience({
   };
 
   return (
-    <TimerScreen
-      configuration={machine?.configuration ?? configuration}
-      state={machine?.state ?? { status: 'idle' }}
-      nowMs={controller.nowMs}
-      onStart={start}
-      onPause={() =>
-        updateMachine((current, nowMs) => TimerMachine.pause(current, nowMs))
-      }
-      onResume={() =>
-        updateMachine((current, nowMs) => TimerMachine.resume(current, nowMs))
-      }
-      onSkip={() =>
-        updateMachine((current, nowMs) => TimerMachine.skip(current, nowMs))
-      }
-      onReset={reset}
-      onAbandon={abandon}
-      onDone={clear}
-      idleContent={idleContent}
-    />
+    <Fragment>
+      {(status === 'running' || status === 'paused') && (
+        <ActiveWorkoutKeepAwake />
+      )}
+      <TimerScreen
+        configuration={machine?.configuration ?? configuration}
+        state={machine?.state ?? { status: 'idle' }}
+        nowMs={controller.nowMs}
+        onStart={start}
+        onPause={() =>
+          updateMachine((current, nowMs) => TimerMachine.pause(current, nowMs))
+        }
+        onResume={() =>
+          updateMachine((current, nowMs) => TimerMachine.resume(current, nowMs))
+        }
+        onSkip={() =>
+          updateMachine((current, nowMs) => TimerMachine.skip(current, nowMs))
+        }
+        onReset={reset}
+        onAbandon={abandon}
+        onDone={clear}
+        idleContent={idleContent}
+      />
+    </Fragment>
   );
 }

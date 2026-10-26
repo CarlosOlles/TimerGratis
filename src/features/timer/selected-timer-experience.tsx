@@ -9,6 +9,7 @@ import {
   RecoverableTimerSession,
 } from '@/services/persistence/active-session-repository';
 import { PresetRepository } from '@/services/persistence/preset-repository';
+import { TimerCueServices } from '@/services/cues/cue-dispatcher';
 
 import { reconcileRecoveredSession } from './reconcile-recovered-session';
 import { TimerExperience } from './timer-experience';
@@ -16,6 +17,7 @@ import { TimerExperience } from './timer-experience';
 type SelectedTimerExperienceProps = {
   repository: PresetRepository;
   recoveryRepository?: ActiveSessionRepository;
+  cueServices?: TimerCueServices;
   idleContent?: ReactNode;
 };
 
@@ -47,6 +49,7 @@ async function loadSelection(
 export function SelectedTimerExperience({
   repository,
   recoveryRepository,
+  cueServices,
   idleContent,
 }: SelectedTimerExperienceProps) {
   const [selection, setSelection] = useState<SelectionState>({
@@ -142,6 +145,7 @@ export function SelectedTimerExperience({
       recoveryRepository={recoveryRepository}
       initialSession={selection.recoveredSession}
       initialNowMs={selection.recoveredAtMs}
+      cueServices={cueServices}
       idleContent={idleContent}
     />
   );

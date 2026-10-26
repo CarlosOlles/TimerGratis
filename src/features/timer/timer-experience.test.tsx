@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { useKeepAwake } from 'expo-keep-awake';
 import { Alert, AppState, AppStateStatus } from 'react-native';
 
 import { ActiveSessionRepository } from '@/services/persistence/active-session-repository';
@@ -7,12 +8,15 @@ import { TimerCueService } from '@/services/cues/cue-dispatcher';
 import { TimerExperience } from './timer-experience';
 import { CLASSIC_CONFIGURATION } from './timer-screen.constants';
 
+jest.mock('expo-keep-awake', () => ({ useKeepAwake: jest.fn() }));
+
 describe('<TimerExperience />', () => {
   let alertSpy: jest.SpiedFunction<typeof Alert.alert>;
 
   beforeEach(() => {
     jest.useFakeTimers();
     jest.setSystemTime(1_000_000);
+    jest.mocked(useKeepAwake).mockClear();
     alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
   });
 
@@ -53,6 +57,17 @@ describe('<TimerExperience />', () => {
       screen.getByRole('button', { name: 'Resume workout' }),
     );
     expect(screen.getByText('Work')).toBeOnTheScreen();
+  });
+
+  it('keeps the screen awake only after a workout starts', async () => {
+    await render(<TimerExperience />);
+    expect(useKeepAwake).not.toHaveBeenCalled();
+
+    await fireEvent.press(
+      screen.getByRole('button', { name: 'Start workout' }),
+    );
+
+    expect(useKeepAwake).toHaveBeenCalledWith('active-workout');
   });
 
   it('reconciles from the absolute deadline after a delayed refresh', async () => {
