@@ -1,7 +1,7 @@
 import { TabataConfiguration } from './model';
 
 export const CLASSIC_CONFIGURATION: TabataConfiguration = {
-  id: 'classic',
+  id: '00000000-0000-4000-8000-000000000001',
   name: 'Classic Tabata',
   preparationSeconds: 10,
   workSeconds: 20,

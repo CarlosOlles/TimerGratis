@@ -58,7 +58,7 @@ P-003 may begin with the Classic preset before P-006 is complete. Full configura
 ### P-006 child tickets
 
 1. [P-006-01 — Edit and validate a configuration draft](P-006-01-configuration-editor.md) — Done
-2. [P-006-02 — Persist presets with a versioned schema](P-006-02-versioned-preset-persistence.md) — Blocked on persistence decision
+2. [P-006-02 — Persist presets with a versioned schema](P-006-02-versioned-preset-persistence.md) — Done
 3. [P-006-03 — Manage and select presets](P-006-03-preset-management.md) — Blocked on P-006-02 and Classic policy
 4. [P-006-04 — Start workouts from selected snapshots](P-006-04-workout-snapshot-integration.md) — Proposed
 

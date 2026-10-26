@@ -66,7 +66,7 @@ Official references:
 - Physical iPhone for device testing
 - Jest for domain/unit tests
 - React Native Testing Library for component behavior
-- Lightweight persisted storage for settings and presets
+- AsyncStorage 2.2.0 with a versioned JSON document for settings and presets (ADR-001)
 - SQLite or another structured local store only when workout history requires it
 
 Use the current stable Expo SDK selected by `create-expo-app`; do not copy a stale version number from this file. Install Expo-compatible packages with `npx expo install` so package versions match the selected SDK.
@@ -362,6 +362,8 @@ Proposed phase colors are a design starting point, not a fixed brand decision:
 Live Activities and HealthKit are separate milestones because they introduce native capabilities, entitlements, privacy text, and additional cloud builds.
 
 ## Persistence
+
+Preset persistence uses AsyncStorage behind an injectable repository adapter. Schema version 1 stores validated user-owned presets and the last selected preset UUID in one JSON document. Corrupt or unsupported data fails explicitly rather than being silently reset. Workout-history storage remains a separate decision; see [`docs/decisions/0001-async-storage-for-preset-state.md`](docs/decisions/0001-async-storage-for-preset-state.md).
 
 Persist:
 

@@ -10,5 +10,5 @@ Allow users to create, rename, edit, select, and remove user-owned presets while
 
 ## Blocker
 
-The built-in Classic preset editing policy has not been selected.
+The built-in Classic preset editing policy has not been selected. Recommendation awaiting confirmation: keep Classic immutable and require an editable copy.
 
