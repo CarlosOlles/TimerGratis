@@ -1,6 +1,6 @@
 # P-006 — Support configuration editing and reusable presets
 
-**Status:** Proposed  
+**Status:** In progress
 **Depends on:** P-001, P-002  
 **Enables:** P-003, P-007, P-008
 
@@ -42,3 +42,10 @@ Allow users to create, validate, save, edit, select, and reuse local Tabata conf
 ## Product/architecture decision
 
 Select the local persistence library and decide whether the Classic preset is immutable, directly editable, or copied before editing.
+
+## Child tickets
+
+- [P-006-01 — Edit and validate a configuration draft](P-006-01-configuration-editor.md)
+- [P-006-02 — Persist presets with a versioned schema](P-006-02-versioned-preset-persistence.md)
+- [P-006-03 — Manage and select presets](P-006-03-preset-management.md)
+- [P-006-04 — Start workouts from selected snapshots](P-006-04-workout-snapshot-integration.md)

@@ -1,25 +1,26 @@
-# Implementation Plan: P-003 Core Workout Timer Experience
+# Implementation Plan: P-006 Configuration and Presets
 
 ## Overview
 
-Deliver the first usable Classic Tabata workout as three vertical slices: a tested timer presentation, deterministic UI orchestration and controls, then protected destructive and completed-state interactions. Child work is tracked in `backlog/` under P-003.
+Deliver configuration and preset support in dependency order. Begin with the storage-independent editor and domain validation presentation. Persistence, built-in preset behavior, preset management, and timer integration remain gated by the recorded product decisions.
 
 ## Architecture decisions
 
-- Keep the route file thin; timer UI and orchestration live under `src/features/timer/`.
-- Use the existing pure `TimerMachine`; UI refresh callbacks provide `Date.now()` and never count interval ticks.
-- Start with an immutable built-in Classic configuration, as P-003 explicitly permits before P-006.
-- Keep Skip directly visible while a workout is active, per the recorded product decision.
+- Keep form drafts in the configuration feature and convert them to domain configurations only at validation/submission boundaries.
+- Reuse `validateConfiguration`; do not duplicate numeric limits in UI code.
+- Treat `src/domain/timer/validation.ts` as the single source of truth for the Classic defaults.
+- Keep persistence behind a repository interface so migrations and storage implementation can be tested independently.
 
 ## Task list
 
-1. [x] `P-003-01` — Present every timer state accessibly.
-2. [x] `P-003-02` — Drive the Classic workout with start, pause, resume, and skip.
-3. [x] Checkpoint — full tests, typecheck, lint, formatting, and web export pass.
-4. [x] `P-003-03` — Protect reset/abandonment and present completion.
+1. [x] `P-006-01` — Edit and validate a configuration draft accessibly.
+2. [ ] Decision checkpoint — select persistence and built-in Classic editing policy.
+3. [ ] `P-006-02` — Implement versioned preset persistence.
+4. [ ] `P-006-03` — Manage and select presets.
+5. [ ] `P-006-04` — Start workouts from immutable selected snapshots.
 
 ## Risks
 
-- JavaScript intervals can be delayed; the controller must always reconcile from absolute timestamps.
-- Alert behavior differs by platform, so confirmation logic needs component tests and later physical-device verification.
-- Final visual-distance and no-scroll checks require a physical phone and remain a manual handoff.
+- Numeric inputs must preserve invalid intermediate text without weakening domain types.
+- Persistence and Classic-edit behavior are explicit open decisions and cannot be inferred.
+- Configuration screens may scroll, but the active timer must remain non-scrolling.
