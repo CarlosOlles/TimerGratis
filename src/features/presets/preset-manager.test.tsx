@@ -1,0 +1,158 @@
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { Alert } from 'react-native';
+
+import { CLASSIC_CONFIGURATION } from '@/domain/timer/validation';
+import {
+  createPresetRepository,
+  StorageAdapter,
+} from '@/services/persistence/preset-repository';
+
+import { PresetManager } from './preset-manager';
+
+class MemoryStorage implements StorageAdapter {
+  private values = new Map<string, string>();
+
+  async getItem(key: string) {
+    return this.values.get(key) ?? null;
+  }
+
+  async setItem(key: string, value: string) {
+    this.values.set(key, value);
+  }
+}
+
+const USER_ID = '018f70e5-2de9-7b35-8b34-5f773e4bc61a';
+
+describe('<PresetManager />', () => {
+  let alertSpy: jest.SpiedFunction<typeof Alert.alert>;
+
+  beforeEach(() => {
+    alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+  });
+
+  afterEach(() => alertSpy.mockRestore());
+
+  it('always presents editable but non-deletable Classic', async () => {
+    await render(
+      <PresetManager
+        repository={createPresetRepository(new MemoryStorage())}
+        generateId={() => USER_ID}
+      />,
+    );
+
+    expect(await screen.findByText('Classic Tabata')).toBeOnTheScreen();
+    expect(screen.getByText('Selected')).toBeOnTheScreen();
+    expect(
+      screen.getByRole('button', { name: 'Edit Classic Tabata' }),
+    ).toBeOnTheScreen();
+    expect(
+      screen.queryByRole('button', { name: 'Delete Classic Tabata' }),
+    ).not.toBeOnTheScreen();
+  });
+
+  it('permanently edits Classic, including its name', async () => {
+    const repository = createPresetRepository(new MemoryStorage());
+    await render(
+      <PresetManager repository={repository} generateId={() => USER_ID} />,
+    );
+    await screen.findByText('Classic Tabata');
+
+    await fireEvent.press(
+      screen.getByRole('button', { name: 'Edit Classic Tabata' }),
+    );
+    await fireEvent.changeText(
+      screen.getByLabelText('Workout name'),
+      'My permanent Classic',
+    );
+    await fireEvent.press(screen.getByRole('button', { name: 'Save preset' }));
+
+    expect(await screen.findByText('My permanent Classic')).toBeOnTheScreen();
+    await expect(repository.list()).resolves.toEqual([
+      { ...CLASSIC_CONFIGURATION, name: 'My permanent Classic' },
+    ]);
+  });
+
+  it('creates and renames a saved preset', async () => {
+    const repository = createPresetRepository(new MemoryStorage());
+    await render(
+      <PresetManager repository={repository} generateId={() => USER_ID} />,
+    );
+    await screen.findByText('Classic Tabata');
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Add preset' }));
+    await fireEvent.changeText(
+      screen.getByLabelText('Workout name'),
+      'Intervals',
+    );
+    await fireEvent.press(screen.getByRole('button', { name: 'Save preset' }));
+    expect(await screen.findByText('Intervals')).toBeOnTheScreen();
+
+    await fireEvent.press(
+      screen.getByRole('button', { name: 'Edit Intervals' }),
+    );
+    await fireEvent.changeText(
+      screen.getByLabelText('Workout name'),
+      'Sprints',
+    );
+    await fireEvent.press(screen.getByRole('button', { name: 'Save preset' }));
+
+    expect(await screen.findByText('Sprints')).toBeOnTheScreen();
+    expect(screen.queryByText('Intervals')).not.toBeOnTheScreen();
+  });
+
+  it('selects a preset and restores that selection on remount', async () => {
+    const repository = createPresetRepository(new MemoryStorage());
+    await repository.save({
+      ...CLASSIC_CONFIGURATION,
+      id: USER_ID,
+      name: 'Sprints',
+    });
+    const first = await render(
+      <PresetManager repository={repository} generateId={() => USER_ID} />,
+    );
+    await screen.findByText('Sprints');
+
+    await fireEvent.press(
+      screen.getByRole('button', { name: 'Select Sprints' }),
+    );
+    await expect(repository.getLastSelectedId()).resolves.toBe(USER_ID);
+
+    await first.unmount();
+    await render(
+      <PresetManager repository={repository} generateId={() => USER_ID} />,
+    );
+    expect(
+      await screen.findByLabelText('Sprints, selected preset'),
+    ).toBeOnTheScreen();
+  });
+
+  it('confirms deletion of user-created presets', async () => {
+    const repository = createPresetRepository(new MemoryStorage());
+    await repository.save({
+      ...CLASSIC_CONFIGURATION,
+      id: USER_ID,
+      name: 'Sprints',
+    });
+    await render(
+      <PresetManager repository={repository} generateId={() => USER_ID} />,
+    );
+    await screen.findByText('Sprints');
+
+    await fireEvent.press(
+      screen.getByRole('button', { name: 'Delete Sprints' }),
+    );
+    expect(alertSpy).toHaveBeenCalledWith(
+      'Delete Sprints?',
+      expect.any(String),
+      expect.any(Array),
+    );
+    const deleteAction = alertSpy.mock.calls
+      .at(-1)?.[2]
+      ?.find(({ text }) => text === 'Delete');
+    if (!deleteAction?.onPress) throw new Error('Missing Delete alert action');
+    await act(() => deleteAction.onPress?.());
+
+    expect(screen.queryByText('Sprints')).not.toBeOnTheScreen();
+    await expect(repository.list()).resolves.toEqual([]);
+  });
+});

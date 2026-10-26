@@ -21,8 +21,8 @@ Use `@react-native-async-storage/async-storage` 2.2.0, installed through Expo SD
 Store one JSON document under `tabata-gym-timer:preset-state`:
 
 - `schemaVersion`: currently `1`.
-- `presets`: validated user-owned `TabataConfiguration` values.
-- `lastSelectedPresetId`: a UUID or `null`; it may identify the built-in Classic preset, which is not duplicated in user data.
+- `presets`: validated saved `TabataConfiguration` values. It may contain an edited override for the built-in Classic preset under Classic's stable UUID.
+- `lastSelectedPresetId`: a UUID or `null`; it may identify the built-in Classic preset whether or not an override has been stored.
 
 Keep the repository independent of AsyncStorage through a two-method storage adapter. The device adapter supplies AsyncStorage; tests supply in-memory storage. Validate UUIDs, field types, configuration limits, uniqueness, and the schema version at the persistence boundary. Later schema changes must add explicit migrations from version 1 rather than overwriting stored data.
 

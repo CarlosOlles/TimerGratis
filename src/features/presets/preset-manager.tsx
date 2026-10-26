@@ -1,0 +1,328 @@
+import { useEffect, useState } from 'react';
+import {
+  Alert,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+
+import { colors, spacing } from '@/design/tokens';
+import { TabataConfiguration } from '@/domain/timer/model';
+import { CLASSIC_CONFIGURATION } from '@/domain/timer/validation';
+import { ConfigurationEditor } from '@/features/configuration/configuration-editor';
+import { PresetRepository } from '@/services/persistence/preset-repository';
+
+type PresetManagerProps = {
+  repository: PresetRepository;
+  generateId: () => string;
+};
+
+type LoadState =
+  | { status: 'loading' }
+  | { status: 'error'; message: string }
+  | { status: 'ready'; presets: TabataConfiguration[]; selectedId: string };
+
+async function loadPresetState(
+  repository: PresetRepository,
+): Promise<LoadState> {
+  const [storedPresets, lastSelectedId] = await Promise.all([
+    repository.list(),
+    repository.getLastSelectedId(),
+  ]);
+  const classic =
+    storedPresets.find(({ id }) => id === CLASSIC_CONFIGURATION.id) ??
+    CLASSIC_CONFIGURATION;
+  const presets = [
+    { ...classic },
+    ...storedPresets.filter(({ id }) => id !== CLASSIC_CONFIGURATION.id),
+  ];
+  const selectedId = presets.some(({ id }) => id === lastSelectedId)
+    ? (lastSelectedId as string)
+    : CLASSIC_CONFIGURATION.id;
+  return { status: 'ready', presets, selectedId };
+}
+
+export function PresetManager({ repository, generateId }: PresetManagerProps) {
+  const [loadState, setLoadState] = useState<LoadState>({ status: 'loading' });
+  const [editing, setEditing] = useState<TabataConfiguration | null>(null);
+
+  const reload = async () => {
+    try {
+      setLoadState(await loadPresetState(repository));
+    } catch (error) {
+      setLoadState({
+        status: 'error',
+        message:
+          error instanceof Error ? error.message : 'Unable to load presets',
+      });
+    }
+  };
+
+  useEffect(() => {
+    let active = true;
+    void loadPresetState(repository)
+      .then((state) => {
+        if (active) setLoadState(state);
+      })
+      .catch((error: unknown) => {
+        if (active) {
+          setLoadState({
+            status: 'error',
+            message:
+              error instanceof Error ? error.message : 'Unable to load presets',
+          });
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [repository]);
+
+  const save = async (configuration: TabataConfiguration) => {
+    try {
+      await repository.save(configuration);
+      setEditing(null);
+      await reload();
+    } catch (error) {
+      setLoadState({
+        status: 'error',
+        message:
+          error instanceof Error ? error.message : 'Unable to save preset',
+      });
+    }
+  };
+
+  const select = async (id: string) => {
+    try {
+      await repository.setLastSelectedId(id);
+      await reload();
+    } catch (error) {
+      setLoadState({
+        status: 'error',
+        message:
+          error instanceof Error ? error.message : 'Unable to select preset',
+      });
+    }
+  };
+
+  const remove = async (preset: TabataConfiguration) => {
+    try {
+      await repository.remove(preset.id);
+      await reload();
+    } catch (error) {
+      setLoadState({
+        status: 'error',
+        message:
+          error instanceof Error ? error.message : 'Unable to delete preset',
+      });
+    }
+  };
+
+  if (editing) {
+    return (
+      <View style={styles.screen}>
+        <ConfigurationEditor
+          key={editing.id}
+          initialConfiguration={editing}
+          onSubmit={(configuration) => void save(configuration)}
+          submitLabel="Save preset"
+        />
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => setEditing(null)}
+          style={styles.cancelButton}
+        >
+          <Text style={styles.secondaryButtonLabel}>Cancel editing</Text>
+        </Pressable>
+      </View>
+    );
+  }
+
+  if (loadState.status === 'loading') {
+    return (
+      <View
+        accessibilityLabel="Loading presets"
+        accessibilityRole="progressbar"
+        style={styles.center}
+      >
+        <Text style={styles.body}>Loading presets…</Text>
+      </View>
+    );
+  }
+
+  if (loadState.status === 'error') {
+    return (
+      <View accessibilityRole="alert" style={styles.center}>
+        <Text style={styles.errorTitle}>Presets unavailable</Text>
+        <Text style={styles.body}>{loadState.message}</Text>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => void reload()}
+          style={styles.button}
+        >
+          <Text style={styles.buttonLabel}>Try again</Text>
+        </Pressable>
+      </View>
+    );
+  }
+
+  const addPreset = () => {
+    setEditing({
+      ...loadState.presets[0],
+      id: generateId(),
+      name: 'New preset',
+    });
+  };
+
+  return (
+    <ScrollView contentContainerStyle={styles.content}>
+      <View style={styles.headerRow}>
+        <Text accessibilityRole="header" style={styles.title}>
+          Presets
+        </Text>
+        <Pressable
+          accessibilityRole="button"
+          onPress={addPreset}
+          style={styles.button}
+        >
+          <Text style={styles.buttonLabel}>Add preset</Text>
+        </Pressable>
+      </View>
+
+      {loadState.presets.map((preset) => {
+        const selected = preset.id === loadState.selectedId;
+        const isClassic = preset.id === CLASSIC_CONFIGURATION.id;
+        return (
+          <View
+            accessibilityLabel={
+              selected ? `${preset.name}, selected preset` : preset.name
+            }
+            key={preset.id}
+            style={styles.preset}
+          >
+            <Text style={styles.presetName}>{preset.name}</Text>
+            <Text style={styles.details}>
+              {preset.workSeconds}s work · {preset.restSeconds}s rest ·{' '}
+              {preset.roundsPerSet} rounds · {preset.setCount} sets
+            </Text>
+            <View style={styles.actionRow}>
+              {selected ? (
+                <Text style={styles.selected}>Selected</Text>
+              ) : (
+                <SmallButton
+                  label={`Select ${preset.name}`}
+                  onPress={() => void select(preset.id)}
+                />
+              )}
+              <SmallButton
+                label={`Edit ${preset.name}`}
+                onPress={() => setEditing({ ...preset })}
+              />
+              {!isClassic ? (
+                <SmallButton
+                  label={`Delete ${preset.name}`}
+                  danger
+                  onPress={() =>
+                    Alert.alert(
+                      `Delete ${preset.name}?`,
+                      'This saved preset cannot be recovered.',
+                      [
+                        { text: 'Cancel', style: 'cancel' },
+                        {
+                          text: 'Delete',
+                          style: 'destructive',
+                          onPress: () => void remove(preset),
+                        },
+                      ],
+                    )
+                  }
+                />
+              ) : null}
+            </View>
+          </View>
+        );
+      })}
+    </ScrollView>
+  );
+}
+
+function SmallButton({
+  label,
+  onPress,
+  danger = false,
+}: {
+  label: string;
+  onPress: () => void;
+  danger?: boolean;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      style={[styles.smallButton, danger && styles.dangerButton]}
+    >
+      <Text style={styles.secondaryButtonLabel}>{label}</Text>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.background },
+  content: { gap: spacing.md, padding: spacing.lg },
+  center: {
+    flex: 1,
+    justifyContent: 'center',
+    gap: spacing.md,
+    backgroundColor: colors.background,
+    padding: spacing.lg,
+  },
+  headerRow: { gap: spacing.md },
+  title: { color: colors.text, fontSize: 32, fontWeight: '800' },
+  body: { color: colors.textMuted, fontSize: 17 },
+  errorTitle: { color: colors.text, fontSize: 24, fontWeight: '800' },
+  preset: {
+    gap: spacing.sm,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: spacing.md,
+  },
+  presetName: { color: colors.text, fontSize: 22, fontWeight: '800' },
+  details: { color: colors.textMuted, fontSize: 16 },
+  actionRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  selected: {
+    color: colors.text,
+    fontSize: 16,
+    fontWeight: '800',
+    padding: spacing.sm,
+  },
+  button: {
+    minHeight: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.work,
+    paddingHorizontal: spacing.md,
+  },
+  buttonLabel: { color: colors.text, fontSize: 18, fontWeight: '800' },
+  smallButton: {
+    minHeight: 44,
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: colors.border,
+    paddingHorizontal: spacing.md,
+  },
+  dangerButton: { borderColor: colors.danger },
+  secondaryButtonLabel: {
+    color: colors.text,
+    fontSize: 16,
+    fontWeight: '700',
+  },
+  cancelButton: {
+    minHeight: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderTopWidth: 1,
+    borderColor: colors.border,
+  },
+});

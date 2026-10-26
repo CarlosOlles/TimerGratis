@@ -14,9 +14,9 @@ Deliver configuration and preset support in dependency order. Begin with the sto
 ## Task list
 
 1. [x] `P-006-01` — Edit and validate a configuration draft accessibly.
-2. [-] Decision checkpoint — AsyncStorage selected; built-in Classic editing policy remains open.
+2. [x] Decision checkpoint — AsyncStorage selected; Classic is directly editable and non-deletable.
 3. [x] `P-006-02` — Implement versioned preset persistence.
-4. [ ] `P-006-03` — Manage and select presets.
+4. [x] `P-006-03` — Manage and select presets.
 5. [ ] `P-006-04` — Start workouts from immutable selected snapshots.
 
 ## Risks

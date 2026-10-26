@@ -365,6 +365,8 @@ Live Activities and HealthKit are separate milestones because they introduce nat
 
 Preset persistence uses AsyncStorage behind an injectable repository adapter. Schema version 1 stores validated user-owned presets and the last selected preset UUID in one JSON document. Corrupt or unsupported data fails explicitly rather than being silently reset. Workout-history storage remains a separate decision; see [`docs/decisions/0001-async-storage-for-preset-state.md`](docs/decisions/0001-async-storage-for-preset-state.md).
 
+The built-in Classic preset has a stable UUID and is directly editable, including its name. An edited Classic configuration is stored as an override with that same identifier. Classic cannot be deleted, ensuring a preset is always available. User-created presets are editable and removable.
+
 Persist:
 
 - User preferences

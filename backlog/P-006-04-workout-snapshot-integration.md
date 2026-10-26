@@ -1,6 +1,6 @@
 # P-006-04 — Start workouts from selected snapshots
 
-**Status:** Proposed
+**Status:** Ready
 **Parent:** [P-006](P-006-configuration-and-presets.md)
 **Depends on:** P-006-02, P-006-03
 

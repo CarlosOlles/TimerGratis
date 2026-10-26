@@ -184,3 +184,5 @@ export function createPresetRepository(storage: StorageAdapter) {
     },
   };
 }
+
+export type PresetRepository = ReturnType<typeof createPresetRepository>;

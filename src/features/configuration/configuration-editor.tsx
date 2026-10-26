@@ -33,6 +33,7 @@ type ConfigurationDraft = {
 type ConfigurationEditorProps = {
   initialConfiguration: Readonly<TabataConfiguration>;
   onSubmit: (configuration: TabataConfiguration) => void;
+  submitLabel?: string;
 };
 
 const numericFields: readonly { field: NumericField; label: string }[] = [
@@ -78,6 +79,7 @@ function parseNumber(value: string): number {
 export function ConfigurationEditor({
   initialConfiguration,
   onSubmit,
+  submitLabel = 'Use configuration',
 }: ConfigurationEditorProps) {
   const [draft, setDraft] = useState(() => createDraft(initialConfiguration));
   const [errors, setErrors] = useState<ConfigurationValidationError[]>([]);
@@ -165,7 +167,7 @@ export function ConfigurationEditor({
         onPress={submit}
         style={styles.button}
       >
-        <Text style={styles.buttonLabel}>Use configuration</Text>
+        <Text style={styles.buttonLabel}>{submitLabel}</Text>
       </Pressable>
     </ScrollView>
   );

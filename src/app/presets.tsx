@@ -1,10 +1,12 @@
-import { PlaceholderScreen } from '@/components/placeholder-screen';
+import { randomUUID } from 'expo-crypto';
+
+import { PresetManager } from '@/features/presets/preset-manager';
+import { createDevicePresetRepository } from '@/services/persistence/device-preset-repository';
+
+const presetRepository = createDevicePresetRepository();
 
 export default function PresetsScreen() {
   return (
-    <PlaceholderScreen
-      title="Saved presets"
-      description="Reusable workout configurations will live here."
-    />
+    <PresetManager repository={presetRepository} generateId={randomUUID} />
   );
 }
