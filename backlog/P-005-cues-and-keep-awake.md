@@ -1,6 +1,6 @@
 # P-005 — Provide reliable audio, haptic, and keep-awake behavior
 
-**Status:** Proposed  
+**Status:** In progress
 **Depends on:** P-002, P-003  
 **Enables:** P-008, P-009
 
@@ -40,6 +40,13 @@ Make phase changes unmistakable in gym conditions through independent audio and 
 - Keep-awake integration.
 - Physical-device audio matrix.
 
-## Blocking product decision
+## Product decision
 
-Define expected behavior in silent mode, through headphones, alongside music, and during audio interruptions before release acceptance is finalized.
+Cues respect silent mode, use the system-selected output route including connected headphones, and mix with other audio without ducking. Interruptions may suppress a cue but never affect timer state or cause replay. See [ADR-003](../docs/decisions/0003-non-intrusive-workout-audio.md).
+
+## Child tickets
+
+- [P-005-01 — Dispatch timer cues safely](P-005-01-cue-dispatch.md)
+- [P-005-02 — Add haptics and keep-awake behavior](P-005-02-haptics-and-keep-awake.md)
+- [P-005-03 — Add licensed audio cues](P-005-03-audio-cues.md)
+- [P-005-04 — Verify cues on a physical iPhone](P-005-04-device-cue-matrix.md)

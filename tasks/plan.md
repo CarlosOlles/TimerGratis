@@ -1,25 +1,25 @@
-# Implementation Plan: P-004 Lifecycle Recovery
+# Implementation Plan: P-005 Cues and Keep Awake
 
 ## Overview
 
-Recover active workouts after suspension or relaunch without relying on JavaScript timers. Build and verify the recovery schema first, then orchestration, lifecycle integration, and device handoff documentation.
+Deliver cue behavior in isolated, testable slices. Start with a platform-neutral dispatcher, then add haptics and keep-awake, then audio assets and the Expo Audio adapter.
 
 ## Architecture decisions
 
-- Store a separate versioned active-session document through the established AsyncStorage adapter pattern.
-- Persist absolute deadlines, paused milliseconds, configuration snapshot, session identity, and emitted event keys—never an interval callback.
-- Reconcile through the pure `TimerMachine` before exposing restored state to UI or cue consumers.
-- Treat corrupt or unsupported recovery data as unavailable and surface it safely.
+- Respect silent mode and mix with existing audio without ducking (ADR-003).
+- Keep sound and haptics independently controlled by the active configuration snapshot.
+- Isolate every platform cue failure from timer state.
 
 ## Task list
 
-1. [x] `P-004-01` — Persist and validate versioned active-session snapshots.
-2. [x] `P-004-02` — Reconcile and restore running or paused sessions.
-3. [x] `P-004-03` — Integrate foreground/background lifecycle handling.
-4. [ ] Checkpoint — automated gates, Expo Doctor, web export, and device checklist.
+1. [ ] `P-005-01` — Dispatch timer events safely with independent preferences.
+2. [ ] `P-005-02` — Add Expo Haptics and active-workout keep-awake behavior.
+3. [ ] `P-005-03` — Add original/licensed audio assets and non-intrusive playback.
+4. [ ] `P-005-04` — Complete the physical-iPhone cue matrix under P-009.
 
 ## Risks
 
-- Frequent UI refreshes must not trigger unnecessary storage writes.
-- Missed countdown events must not replay after a long suspension.
-- Physical lock/background behavior cannot be proven on Windows and requires P-009 device validation.
+- Cue failures must never alter timer state.
+- Lifecycle reconciliation must not replay stale countdowns or phase transitions.
+- Sound asset provenance must be recorded before shipping.
+- iOS silent-mode, routing, interruption, and Low Power Mode behavior require a physical device.

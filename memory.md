@@ -353,7 +353,7 @@ Proposed phase colors are a design starting point, not a fixed brand decision:
 - Use short, original or properly licensed sounds. Do not copy the reference site's bundled audio.
 - Sound and haptic settings must be independent.
 - A cue failure must not stop or alter the timer state.
-- Define behavior for silent mode, headphones, audio ducking, and other active audio before release.
+- Audio cues respect silent mode, follow the system output route, and mix with other audio without ducking. Interruptions may suppress a cue but never affect or rewind the timer (ADR-003).
 - Test lock-screen and background behavior on a real iPhone.
 - Schedule platform notifications only if needed for long background intervals; do not assume JavaScript timers will run continuously in the background.
 - On foreground/resume, reconcile state from timestamps before rendering or emitting new cues.

@@ -22,7 +22,7 @@ Last reviewed: 2026-10-26
 | P-002 | [Build the deterministic timer domain](P-002-deterministic-timer-domain.md) | Done | P-001 | P-003, P-004, P-005, P-007 |
 | P-003 | [Deliver the core workout timer experience](P-003-core-workout-experience.md) | Done | P-001, P-002 | P-004, P-005, P-008 |
 | P-004 | [Recover active workouts across app lifecycle changes](P-004-lifecycle-recovery.md) | In progress | P-002, P-003 | P-007, P-008, P-009 |
-| P-005 | [Provide reliable audio, haptic, and keep-awake behavior](P-005-cues-and-keep-awake.md) | Proposed | P-002, P-003 | P-008, P-009 |
+| P-005 | [Provide reliable audio, haptic, and keep-awake behavior](P-005-cues-and-keep-awake.md) | In progress | P-002, P-003 | P-008, P-009 |
 | P-006 | [Support configuration editing and reusable presets](P-006-configuration-and-presets.md) | Done | P-001, P-002 | P-003, P-007, P-008 |
 | P-007 | [Persist workout history and session outcomes](P-007-workout-history.md) | Proposed | P-002, P-004, P-006 | P-008, P-009 |
 | P-008 | [Complete accessibility, localization, and visual polish](P-008-accessibility-localization-polish.md) | Proposed | P-003, P-005, P-006, P-007 | P-009 |
@@ -68,6 +68,13 @@ P-003 may begin with the Classic preset before P-006 is complete. Full configura
 2. [P-004-02 — Reconcile restored sessions](P-004-02-recovery-reconciliation.md) — Done
 3. [P-004-03 — Integrate app lifecycle recovery](P-004-03-app-lifecycle-adapter.md) — Done
 
+### P-005 child tickets
+
+1. [P-005-01 — Dispatch timer cues safely](P-005-01-cue-dispatch.md) — Ready
+2. [P-005-02 — Add haptics and keep-awake behavior](P-005-02-haptics-and-keep-awake.md) — Proposed
+3. [P-005-03 — Add licensed audio cues](P-005-03-audio-cues.md) — Proposed
+4. [P-005-04 — Verify cues on a physical iPhone](P-005-04-device-cue-matrix.md) — Proposed
+
 ## Suggested delivery sequence
 
 1. Foundation: P-001.
@@ -86,7 +93,6 @@ These decisions are recorded in the relevant parent ticket and should become ded
 
 - Persistence library and versioned schema approach (P-004, P-006, P-007).
 - Skip-control placement and abandoned-session history behavior (P-003, P-007).
-- Silent-mode, headphones, music-ducking, and interruption behavior (P-005).
 - Final product name, bundle identifier, and minimum iOS version (P-009).
 - HealthKit, Live Activities, analytics, crash reporting, monetization, privacy policy, and support-site decisions (P-010).
 
