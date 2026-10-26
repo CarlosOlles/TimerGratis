@@ -1,6 +1,6 @@
 # P-005-03 — Add licensed audio cues
 
-**Status:** In progress
+**Status:** Done
 **Parent:** [P-005](P-005-cues-and-keep-awake.md)  
 **Depends on:** P-005-01
 
@@ -8,13 +8,19 @@
 
 Preload short original or properly licensed sounds and play them under ADR-003 without replaying cues missed during suspension.
 
-## Paused checkpoint — 2026-10-26
+## Completed — 2026-10-26
 
-Implementation stopped at the user's request immediately after starting this slice.
+Implemented short original countdown, transition, and completion WAV cues with
+documented provenance and a reproducible generation script.
 
-- `expo-audio` 58.0.10 is installed in the working tree and its config plugin was added automatically.
-- The plugin still needs minimum-permission configuration: disable microphone access and recording because the app only plays cues.
-- A failing-first sound-service test exists at `src/services/cues/sound-cue-service.test.ts`; its implementation does not yet exist.
-- Original cue assets, asset provenance, the device audio adapter, timer integration, and verification remain undone.
-- The last committed checkpoint is `2bdc3aa` (`feat: add workout haptics and keep awake`).
+- `expo-audio` 58.0.10 and its required `expo-asset` peer are installed.
+- The config plugins disable microphone access, recording, and background playback.
+- Players load the bundled assets at module initialization and replay from the
+  beginning for each mapped timer event.
+- Runtime audio mode follows ADR-003: respect silent mode, mix without ducking,
+  and do not play in the background.
+- Pause and resume remain haptic-only; existing reconciliation and cue dispatch
+  prevent stale and duplicate delivery while isolating playback failures.
+- Service tests, the complete automated quality gates, Expo Doctor, and a web
+  export pass. Physical audio behavior remains assigned to P-005-04.
 

@@ -6,7 +6,7 @@ This file is the durable project context for humans and coding agents. Read it b
 
 Last updated: 2026-10-26
 
-Implementation status: P-001, P-002, P-003, and P-006 are complete on Expo SDK 58 (`expo` 58.0.19), React 19.3, React Native 0.88, and TypeScript 6.0. P-004 recovery code is complete pending its physical-iPhone lifecycle checkpoint. The app provides deterministic workout controls, confirmed reset and abandonment, editable and versioned local presets, last-selection restoration, direct Classic editing, immutable active configuration snapshots, and timestamp-based recovery across foregrounding and relaunch. Physical-iPhone UI and lifecycle checks remain assigned to P-009. The history route is still a placeholder.
+Implementation status: P-001, P-002, P-003, and P-006 are complete on Expo SDK 58 (`expo` 58.0.19), React 19.3, React Native 0.88, and TypeScript 6.0. P-004 recovery code is complete pending its physical-iPhone lifecycle checkpoint. P-005 now has independent haptic, keep-awake, and original audio cue implementations; its physical-iPhone cue matrix remains. The app provides deterministic workout controls, confirmed reset and abandonment, editable and versioned local presets, last-selection restoration, direct Classic editing, immutable active configuration snapshots, timestamp-based recovery across foregrounding and relaunch, and failure-isolated workout cues. Physical-iPhone UI, lifecycle, and cue checks remain assigned to P-009. The history route is still a placeholder.
 
 ## Product vision
 

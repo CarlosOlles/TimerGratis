@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors, spacing } from '@/design/tokens';
 import { SelectedTimerExperience } from '@/features/timer/selected-timer-experience';
 import { deviceHapticCueService } from '@/services/cues/device-haptic-cue-service';
+import { deviceSoundCueService } from '@/services/cues/device-sound-cue-service';
 import { createDeviceActiveSessionRepository } from '@/services/persistence/device-active-session-repository';
 import { createDevicePresetRepository } from '@/services/persistence/device-preset-repository';
 
@@ -33,7 +34,10 @@ export default function HomeScreen() {
         key={selectionVersion}
         repository={presetRepository}
         recoveryRepository={recoveryRepository}
-        cueServices={{ haptics: deviceHapticCueService }}
+        cueServices={{
+          sound: deviceSoundCueService,
+          haptics: deviceHapticCueService,
+        }}
         idleContent={
           <View style={styles.actions}>
             {destinations.map((destination) => (

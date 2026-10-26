@@ -3,6 +3,14 @@ import { EffectCallback } from 'react';
 
 import HomeScreen from '@/app/index';
 
+jest.mock('expo-audio', () => ({
+  createAudioPlayer: jest.fn(() => ({
+    play: jest.fn(),
+    seekTo: jest.fn(async () => undefined),
+  })),
+  setAudioModeAsync: jest.fn(async () => undefined),
+}));
+
 jest.mock('@react-native-async-storage/async-storage', () => ({
   __esModule: true,
   default: {
