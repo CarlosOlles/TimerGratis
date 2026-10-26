@@ -1,6 +1,6 @@
 # P-004 — Recover active workouts across app lifecycle changes
 
-**Status:** Proposed  
+**Status:** In progress
 **Depends on:** P-002, P-003  
 **Enables:** P-007, P-008, P-009
 
@@ -42,3 +42,11 @@ Ensure an active workout reconstructs the correct state after backgrounding, scr
 ## Product/architecture decision
 
 Select the lightweight persistence library and migration convention shared with P-006 and P-007.
+
+Decision: use the established AsyncStorage adapter and versioned JSON migration convention from ADR-001 for active-session recovery. Workout history remains a separate structured-storage decision.
+
+## Child tickets
+
+- [P-004-01 — Persist active-session recovery snapshots](P-004-01-recovery-snapshot.md)
+- [P-004-02 — Reconcile restored sessions](P-004-02-recovery-reconciliation.md)
+- [P-004-03 — Integrate app lifecycle recovery](P-004-03-app-lifecycle-adapter.md)

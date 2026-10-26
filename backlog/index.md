@@ -21,7 +21,7 @@ Last reviewed: 2026-10-26
 | P-001 | [Bootstrap the Expo application and quality foundation](P-001-bootstrap-application.md) | Done | — | P-002, P-003, P-004, P-005, P-006, P-007 |
 | P-002 | [Build the deterministic timer domain](P-002-deterministic-timer-domain.md) | Done | P-001 | P-003, P-004, P-005, P-007 |
 | P-003 | [Deliver the core workout timer experience](P-003-core-workout-experience.md) | Done | P-001, P-002 | P-004, P-005, P-008 |
-| P-004 | [Recover active workouts across app lifecycle changes](P-004-lifecycle-recovery.md) | Proposed | P-002, P-003 | P-007, P-008, P-009 |
+| P-004 | [Recover active workouts across app lifecycle changes](P-004-lifecycle-recovery.md) | In progress | P-002, P-003 | P-007, P-008, P-009 |
 | P-005 | [Provide reliable audio, haptic, and keep-awake behavior](P-005-cues-and-keep-awake.md) | Proposed | P-002, P-003 | P-008, P-009 |
 | P-006 | [Support configuration editing and reusable presets](P-006-configuration-and-presets.md) | Done | P-001, P-002 | P-003, P-007, P-008 |
 | P-007 | [Persist workout history and session outcomes](P-007-workout-history.md) | Proposed | P-002, P-004, P-006 | P-008, P-009 |
@@ -61,6 +61,12 @@ P-003 may begin with the Classic preset before P-006 is complete. Full configura
 2. [P-006-02 — Persist presets with a versioned schema](P-006-02-versioned-preset-persistence.md) — Done
 3. [P-006-03 — Manage and select presets](P-006-03-preset-management.md) — Done
 4. [P-006-04 — Start workouts from selected snapshots](P-006-04-workout-snapshot-integration.md) — Done
+
+### P-004 child tickets
+
+1. [P-004-01 — Persist active-session recovery snapshots](P-004-01-recovery-snapshot.md) — Done
+2. [P-004-02 — Reconcile restored sessions](P-004-02-recovery-reconciliation.md) — Ready
+3. [P-004-03 — Integrate app lifecycle recovery](P-004-03-app-lifecycle-adapter.md) — Proposed
 
 ## Suggested delivery sequence
 
