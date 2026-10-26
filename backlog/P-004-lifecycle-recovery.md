@@ -1,6 +1,6 @@
 # P-004 — Recover active workouts across app lifecycle changes
 
-**Status:** In progress
+**Status:** Done
 **Depends on:** P-002, P-003  
 **Enables:** P-007, P-008, P-009
 
@@ -29,6 +29,12 @@ Ensure an active workout reconstructs the correct state after backgrounding, scr
 - Automated lifecycle tests cover exact deadlines, multi-phase jumps, completion, and corrupt snapshots.
 - Persistence round-trip and schema-version tests pass.
 - Physical-iPhone checks cover background/foreground and lock/unlock behavior.
+
+Completed 2026-10-26. Automated coverage verifies versioned running and paused
+round trips, exact-deadline and multi-phase reconciliation, relaunch restoration,
+foreground reconciliation, completion idempotency, stale-cue suppression, and
+corrupt snapshot handling. The physical-iPhone background, lock/unlock, and
+process-relaunch matrix remains explicitly handed off to P-009.
 
 ## Child-ticket themes for the next iteration
 
