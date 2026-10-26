@@ -1,6 +1,6 @@
 # P-002 — Build the deterministic timer domain
 
-**Status:** Proposed  
+**Status:** Done  
 **Depends on:** P-001  
 **Enables:** P-003, P-004, P-005, P-007
 
@@ -40,6 +40,8 @@ Provide a pure, deterministic timer state machine and validated configuration mo
 - Domain event idempotency.
 - Fake-clock scenario suite.
 
-## Blocking product decision
+## Settled product decision
 
-Settle the exact transition between sets, including whether the final round has no rest and is followed only by an optional `betweenSets` phase. The current recommendation is no final-round rest.
+Confirmed 2026-10-26: no normal rest follows the final work round of a set. A non-final set transitions only to its optional `betweenSets` phase; a final set completes immediately.
+
+Implemented and verified with deterministic fake-clock tests covering validation, Classic 20/10 × 8, zero-duration phases, multiple sets, pause/resume, skip, reset, large time jumps, selectors, and idempotent countdown/completion events.

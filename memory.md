@@ -231,7 +231,7 @@ type WorkoutSession = {
 };
 ```
 
-Clarify before implementation whether a rest interval occurs after the final round of a set. The recommended behavior is no rest after the final round unless a configurable between-set rest follows it.
+No normal rest occurs after the final work round of a set. A non-final set transitions only to its optional configurable between-set rest; the final set completes immediately. This decision was confirmed on 2026-10-26 and is enforced by the timer-domain tests.
 
 ## Timer-engine rules
 
@@ -506,7 +506,6 @@ Resolve these with explicit product decisions rather than silently guessing:
 - Minimum supported iOS version
 - Whether the first public release includes HealthKit
 - Whether the first public release includes Live Activities
-- Exact behavior between multiple Tabata sets
 - Whether skip is always visible or placed in an overflow control
 - Whether abandoned sessions appear in history
 - Audio behavior in silent mode and alongside music
