@@ -2,12 +2,16 @@ import { randomUUID } from 'expo-crypto';
 import { ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, AppState } from 'react-native';
 
-import { TimerMachine, TimerMachineState } from '@/domain/timer/engine';
+import { TimerMachine, TimerUpdate } from '@/domain/timer/engine';
 import { TabataConfiguration } from '@/domain/timer/model';
 import {
   ActiveSessionRepository,
   RecoverableTimerSession,
 } from '@/services/persistence/active-session-repository';
+import {
+  dispatchTimerEvents,
+  TimerCueServices,
+} from '@/services/cues/cue-dispatcher';
 
 import { reconcileRecoveredSession } from './reconcile-recovered-session';
 import { TimerScreen } from './timer-screen';
@@ -18,6 +22,8 @@ type ControllerState = {
   nowMs: number;
 };
 
+const EMPTY_CUE_SERVICES: TimerCueServices = {};
+
 type TimerExperienceProps = {
   refreshIntervalMs?: number;
   idleContent?: ReactNode;
@@ -26,6 +32,7 @@ type TimerExperienceProps = {
   initialSession?: RecoverableTimerSession | null;
   initialNowMs?: number;
   createSessionId?: () => string;
+  cueServices?: TimerCueServices;
 };
 
 export function TimerExperience({
@@ -36,7 +43,9 @@ export function TimerExperience({
   initialSession = null,
   initialNowMs = 0,
   createSessionId = randomUUID,
+  cueServices,
 }: TimerExperienceProps) {
+  const activeCueServices = cueServices ?? EMPTY_CUE_SERVICES;
   const [controller, setController] = useState<ControllerState>({
     session: initialSession,
     nowMs: initialNowMs,
@@ -71,6 +80,11 @@ export function TimerExperience({
       setController((current) => {
         if (!current.session) return current;
         const update = TimerMachine.tick(current.session.machine, nowMs);
+        void dispatchTimerEvents(
+          update.events,
+          update.machine.configuration,
+          activeCueServices,
+        );
         const next = {
           session: { ...current.session, machine: update.machine },
           nowMs,
@@ -81,7 +95,7 @@ export function TimerExperience({
     }, refreshIntervalMs);
 
     return () => clearInterval(interval);
-  }, [refreshIntervalMs, save, status]);
+  }, [activeCueServices, refreshIntervalMs, save, status]);
 
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (nextState) => {
@@ -95,24 +109,38 @@ export function TimerExperience({
 
       const nowMs = Date.now();
       const recovered = reconcileRecoveredSession(current.session, nowMs);
+      void dispatchTimerEvents(
+        recovered.events,
+        recovered.session.machine.configuration,
+        activeCueServices,
+      );
       const next = { session: recovered.session, nowMs };
       controllerRef.current = next;
       setController(next);
       save(recovered.session);
     });
-    return () => subscription.remove();
-  }, [save]);
+    return () => subscription?.remove();
+  }, [activeCueServices, save]);
 
   const updateMachine = (
-    update: (machine: TimerMachineState, nowMs: number) => TimerMachineState,
+    transition: (
+      machine: RecoverableTimerSession['machine'],
+      nowMs: number,
+    ) => TimerUpdate,
   ) => {
     const nowMs = Date.now();
     setController((current) => {
       if (!current.session) return current;
+      const update = transition(current.session.machine, nowMs);
+      void dispatchTimerEvents(
+        update.events,
+        update.machine.configuration,
+        activeCueServices,
+      );
       const next = {
         session: {
           ...current.session,
-          machine: update(current.session.machine, nowMs),
+          machine: update.machine,
         },
         nowMs,
       };
@@ -123,11 +151,17 @@ export function TimerExperience({
 
   const start = () => {
     const nowMs = Date.now();
+    const update = TimerMachine.start({ ...configuration }, nowMs);
     const session = {
       id: createSessionId(),
       startedAt: new Date(nowMs).toISOString(),
-      machine: TimerMachine.start({ ...configuration }, nowMs).machine,
+      machine: update.machine,
     };
+    void dispatchTimerEvents(
+      update.events,
+      update.machine.configuration,
+      activeCueServices,
+    );
     save(session);
     setController({ session, nowMs });
   };
@@ -166,19 +200,13 @@ export function TimerExperience({
       nowMs={controller.nowMs}
       onStart={start}
       onPause={() =>
-        updateMachine(
-          (current, nowMs) => TimerMachine.pause(current, nowMs).machine,
-        )
+        updateMachine((current, nowMs) => TimerMachine.pause(current, nowMs))
       }
       onResume={() =>
-        updateMachine(
-          (current, nowMs) => TimerMachine.resume(current, nowMs).machine,
-        )
+        updateMachine((current, nowMs) => TimerMachine.resume(current, nowMs))
       }
       onSkip={() =>
-        updateMachine(
-          (current, nowMs) => TimerMachine.skip(current, nowMs).machine,
-        )
+        updateMachine((current, nowMs) => TimerMachine.skip(current, nowMs))
       }
       onReset={reset}
       onAbandon={abandon}

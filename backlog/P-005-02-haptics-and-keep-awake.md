@@ -1,6 +1,6 @@
 # P-005-02 — Add haptics and keep-awake behavior
 
-**Status:** Proposed  
+**Status:** Ready
 **Parent:** [P-005](P-005-cues-and-keep-awake.md)  
 **Depends on:** P-005-01
 

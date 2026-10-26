@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { Alert, AppState, AppStateStatus } from 'react-native';
 
 import { ActiveSessionRepository } from '@/services/persistence/active-session-repository';
+import { TimerCueService } from '@/services/cues/cue-dispatcher';
 
 import { TimerExperience } from './timer-experience';
 import { CLASSIC_CONFIGURATION } from './timer-screen.constants';
@@ -175,5 +176,29 @@ describe('<TimerExperience />', () => {
     expect(screen.getByText('Round 2 of 8')).toBeOnTheScreen();
     expect(recoveryRepository.save).toHaveBeenCalledTimes(2);
     appStateSpy.mockRestore();
+  });
+
+  it('dispatches live domain events using the active configuration', async () => {
+    const sound: jest.Mocked<TimerCueService> = {
+      deliver: jest.fn().mockResolvedValue(undefined),
+    };
+    const haptics: jest.Mocked<TimerCueService> = {
+      deliver: jest.fn().mockResolvedValue(undefined),
+    };
+
+    await render(<TimerExperience cueServices={{ sound, haptics }} />);
+    await fireEvent.press(
+      screen.getByRole('button', { name: 'Start workout' }),
+    );
+    await fireEvent.press(screen.getByRole('button', { name: 'Skip phase' }));
+
+    expect(sound.deliver).toHaveBeenCalledWith({
+      type: 'phaseStarted',
+      phase: { kind: 'preparation' },
+    });
+    expect(haptics.deliver).toHaveBeenCalledWith({
+      type: 'phaseStarted',
+      phase: { kind: 'work', round: 1, set: 1 },
+    });
   });
 });
