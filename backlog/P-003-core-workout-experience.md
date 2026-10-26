@@ -43,3 +43,4 @@ Deliver the primary gym workflow: a user can start a workout, understand its sta
 ## Product decision
 
 Decide whether skip remains directly visible while running or moves into an overflow control.
+User decision: skip remains directly visible while running.
