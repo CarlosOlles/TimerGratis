@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { Alert } from 'react-native';
 
 import { TimerExperience } from './timer-experience';
+import { CLASSIC_CONFIGURATION } from './timer-screen.constants';
 
 describe('<TimerExperience />', () => {
   let alertSpy: jest.SpiedFunction<typeof Alert.alert>;
@@ -113,5 +114,30 @@ describe('<TimerExperience />', () => {
 
     await confirmAlert('End workout');
     expect(screen.getByText('Ready')).toBeOnTheScreen();
+  });
+
+  it('captures an immutable configuration snapshot when starting', async () => {
+    const selected = {
+      ...CLASSIC_CONFIGURATION,
+      name: 'Selected sprints',
+      preparationSeconds: 0,
+      workSeconds: 45,
+    };
+    const view = await render(<TimerExperience configuration={selected} />);
+
+    await fireEvent.press(
+      screen.getByRole('button', { name: 'Start workout' }),
+    );
+    expect(screen.getByText('Selected sprints')).toBeOnTheScreen();
+    expect(screen.getByLabelText('45 seconds remaining')).toBeOnTheScreen();
+
+    await view.rerender(
+      <TimerExperience
+        configuration={{ ...selected, name: 'Edited later', workSeconds: 99 }}
+      />,
+    );
+    expect(screen.getByText('Selected sprints')).toBeOnTheScreen();
+    expect(screen.getByLabelText('45 seconds remaining')).toBeOnTheScreen();
+    expect(screen.queryByText('Edited later')).not.toBeOnTheScreen();
   });
 });

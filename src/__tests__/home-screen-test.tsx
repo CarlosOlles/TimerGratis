@@ -1,12 +1,32 @@
 import { render, screen } from '@testing-library/react-native';
+import { EffectCallback } from 'react';
 
 import HomeScreen from '@/app/index';
+
+jest.mock('@react-native-async-storage/async-storage', () => ({
+  __esModule: true,
+  default: {
+    getItem: jest.fn(async () => null),
+    setItem: jest.fn(async () => undefined),
+  },
+}));
+
+jest.mock('expo-router', () => {
+  const actual =
+    jest.requireActual<typeof import('expo-router')>('expo-router');
+  const React = jest.requireActual<typeof import('react')>('react');
+  return {
+    ...actual,
+    useFocusEffect: (effect: EffectCallback) =>
+      React.useEffect(effect, [effect]),
+  };
+});
 
 describe('<HomeScreen />', () => {
   it('offers navigation to every planned MVP destination', async () => {
     await render(<HomeScreen />);
 
-    expect(screen.getByText('Configure workout')).toBeOnTheScreen();
+    expect(await screen.findByText('Configure workout')).toBeOnTheScreen();
     expect(screen.getByText('Saved presets')).toBeOnTheScreen();
     expect(screen.getByText('Workout history')).toBeOnTheScreen();
   });

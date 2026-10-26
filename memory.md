@@ -6,7 +6,7 @@ This file is the durable project context for humans and coding agents. Read it b
 
 Last updated: 2026-10-26
 
-Implementation status: P-001 and P-002 are complete on Expo SDK 58 (`expo` 58.0.19), React 19.3, React Native 0.88, and TypeScript 6.0. P-003's built-in Classic workout slice is implemented with accessible timer states, deterministic start/pause/resume/skip controls, confirmed reset and abandonment, and a completed state. P-006 now has a storage-independent configuration editor with field-level domain validation; preset persistence remains blocked on the recorded storage and built-in Classic policy decisions. Full configuration-driven P-003 acceptance and physical-iPhone UI checks remain outstanding. Presets and history routes are still placeholders.
+Implementation status: P-001, P-002, P-003, and P-006 are complete on Expo SDK 58 (`expo` 58.0.19), React 19.3, React Native 0.88, and TypeScript 6.0. The app provides deterministic workout controls, confirmed reset and abandonment, editable and versioned local presets, last-selection restoration, direct Classic editing, and immutable active configuration snapshots. Physical-iPhone UI checks remain assigned to P-009. The history route is still a placeholder.
 
 ## Product vision
 

@@ -2,6 +2,7 @@ import { ReactNode, useEffect, useState } from 'react';
 import { Alert } from 'react-native';
 
 import { TimerMachine, TimerMachineState } from '@/domain/timer/engine';
+import { TabataConfiguration } from '@/domain/timer/model';
 
 import { TimerScreen } from './timer-screen';
 import { CLASSIC_CONFIGURATION } from './timer-screen.constants';
@@ -14,11 +15,13 @@ type ControllerState = {
 type TimerExperienceProps = {
   refreshIntervalMs?: number;
   idleContent?: ReactNode;
+  configuration?: Readonly<TabataConfiguration>;
 };
 
 export function TimerExperience({
   refreshIntervalMs = 250,
   idleContent,
+  configuration = CLASSIC_CONFIGURATION,
 }: TimerExperienceProps) {
   const [controller, setController] = useState<ControllerState>({
     machine: null,
@@ -57,7 +60,7 @@ export function TimerExperience({
   const start = () => {
     const nowMs = Date.now();
     setController({
-      machine: TimerMachine.start({ ...CLASSIC_CONFIGURATION }, nowMs).machine,
+      machine: TimerMachine.start({ ...configuration }, nowMs).machine,
       nowMs,
     });
   };
@@ -102,7 +105,7 @@ export function TimerExperience({
 
   return (
     <TimerScreen
-      configuration={controller.machine?.configuration ?? CLASSIC_CONFIGURATION}
+      configuration={controller.machine?.configuration ?? configuration}
       state={controller.machine?.state ?? { status: 'idle' }}
       nowMs={controller.nowMs}
       onStart={start}

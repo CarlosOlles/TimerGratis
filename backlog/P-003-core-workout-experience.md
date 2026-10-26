@@ -1,6 +1,6 @@
 # P-003 — Deliver the core workout timer experience
 
-**Status:** In progress
+**Status:** Done
 **Depends on:** P-001, P-002; full configuration-driven acceptance also needs P-006  
 **Enables:** P-004, P-005, P-008
 
@@ -51,4 +51,4 @@ User decision: skip remains directly visible while running.
 - [P-003-02 — Control the Classic workout](P-003-02-classic-timer-controls.md)
 - [P-003-03 — Protect destructive actions and finish clearly](P-003-03-destructive-and-completed-flows.md)
 
-All three initial Classic-workout child tickets were completed on 2026-10-26. The parent remains in progress until P-006 supplies editable configuration snapshots and the screen receives its physical-iPhone readability, touch-target, and no-scroll checks.
+All three initial Classic-workout child tickets and P-006 configuration-snapshot integration were completed on 2026-10-26. Physical-iPhone readability, touch-target, and no-scroll checks remain an explicit device handoff for P-009.

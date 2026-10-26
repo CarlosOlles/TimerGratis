@@ -1,6 +1,6 @@
 # P-006 — Support configuration editing and reusable presets
 
-**Status:** In progress
+**Status:** Done
 **Depends on:** P-001, P-002  
 **Enables:** P-003, P-007, P-008
 
@@ -49,3 +49,5 @@ Select the local persistence library and decide whether the Classic preset is im
 - [P-006-02 — Persist presets with a versioned schema](P-006-02-versioned-preset-persistence.md)
 - [P-006-03 — Manage and select presets](P-006-03-preset-management.md)
 - [P-006-04 — Start workouts from selected snapshots](P-006-04-workout-snapshot-integration.md)
+
+Completed 2026-10-26. Users can create, rename, edit, select, and remove user-owned presets; directly edit Classic; restore the last selection; and start workouts from immutable snapshots. Preset state uses the versioned AsyncStorage repository in ADR-001.

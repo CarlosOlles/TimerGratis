@@ -1,9 +1,11 @@
-import { Link } from 'expo-router';
+import { Link, useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { colors, spacing } from '@/design/tokens';
-import { TimerExperience } from '@/features/timer/timer-experience';
+import { SelectedTimerExperience } from '@/features/timer/selected-timer-experience';
+import { createDevicePresetRepository } from '@/services/persistence/device-preset-repository';
 
 const destinations = [
   { href: '/configure' as const, label: 'Configure workout' },
@@ -11,10 +13,22 @@ const destinations = [
   { href: '/history' as const, label: 'Workout history' },
 ];
 
+const presetRepository = createDevicePresetRepository();
+
 export default function HomeScreen() {
+  const [selectionVersion, setSelectionVersion] = useState(0);
+
+  useFocusEffect(
+    useCallback(() => {
+      setSelectionVersion((version) => version + 1);
+    }, []),
+  );
+
   return (
     <SafeAreaView style={styles.screen}>
-      <TimerExperience
+      <SelectedTimerExperience
+        key={selectionVersion}
+        repository={presetRepository}
         idleContent={
           <View style={styles.actions}>
             {destinations.map((destination) => (
