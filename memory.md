@@ -6,7 +6,7 @@ This file is the durable project context for humans and coding agents. Read it b
 
 Last updated: 2026-10-26
 
-Implementation status: P-001 is complete on Expo SDK 58 (`expo` 58.0.19), React 19.3, React Native 0.88, and TypeScript 6.0. The repository provides strict type checking, Expo ESLint with Prettier, Jest through `jest-expo`, React Native Testing Library, and placeholder routes for timer, configuration, presets, and history.
+Implementation status: P-001 and P-002 are complete on Expo SDK 58 (`expo` 58.0.19), React 19.3, React Native 0.88, and TypeScript 6.0. P-003's built-in Classic workout slice is implemented with accessible timer states, deterministic start/pause/resume/skip controls, confirmed reset and abandonment, and a completed state. Full configuration-driven P-003 acceptance remains dependent on P-006, and physical-iPhone UI checks remain outstanding. Configuration, presets, and history routes are still placeholders.
 
 ## Product vision
 

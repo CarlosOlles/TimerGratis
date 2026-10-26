@@ -29,6 +29,9 @@ describe('<TimerScreen /> presentation', () => {
     const onPause = jest.fn();
     const onResume = jest.fn();
     const onSkip = jest.fn();
+    const onReset = jest.fn();
+    const onAbandon = jest.fn();
+    const onDone = jest.fn();
     const { rerender } = await render(
       <TimerScreen
         configuration={CLASSIC_CONFIGURATION}
@@ -38,6 +41,9 @@ describe('<TimerScreen /> presentation', () => {
         onPause={onPause}
         onResume={onResume}
         onSkip={onSkip}
+        onReset={onReset}
+        onAbandon={onAbandon}
+        onDone={onDone}
       />,
     );
 
@@ -57,14 +63,22 @@ describe('<TimerScreen /> presentation', () => {
         nowMs={0}
         onPause={onPause}
         onSkip={onSkip}
+        onReset={onReset}
+        onAbandon={onAbandon}
       />,
     );
     await fireEvent.press(
       screen.getByRole('button', { name: 'Pause workout' }),
     );
     await fireEvent.press(screen.getByRole('button', { name: 'Skip phase' }));
+    await fireEvent.press(
+      screen.getByRole('button', { name: 'Reset workout' }),
+    );
+    await fireEvent.press(screen.getByRole('button', { name: 'End workout' }));
     expect(onPause).toHaveBeenCalledTimes(1);
     expect(onSkip).toHaveBeenCalledTimes(1);
+    expect(onReset).toHaveBeenCalledTimes(1);
+    expect(onAbandon).toHaveBeenCalledTimes(1);
 
     await rerender(
       <TimerScreen
@@ -77,6 +91,8 @@ describe('<TimerScreen /> presentation', () => {
         nowMs={8_000}
         onResume={onResume}
         onSkip={onSkip}
+        onReset={onReset}
+        onAbandon={onAbandon}
       />,
     );
     await fireEvent.press(
@@ -86,6 +102,17 @@ describe('<TimerScreen /> presentation', () => {
     expect(
       screen.getByRole('button', { name: 'Skip phase' }),
     ).toBeOnTheScreen();
+
+    await rerender(
+      <TimerScreen
+        configuration={CLASSIC_CONFIGURATION}
+        state={{ status: 'completed', completedAtMs: 20_000 }}
+        nowMs={20_000}
+        onDone={onDone}
+      />,
+    );
+    await fireEvent.press(screen.getByRole('button', { name: 'Done' }));
+    expect(onDone).toHaveBeenCalledTimes(1);
   });
 
   it.each([

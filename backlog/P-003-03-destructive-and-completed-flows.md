@@ -1,6 +1,6 @@
 # P-003-03 — Protect destructive actions and finish clearly
 
-**Status:** Ready
+**Status:** Done
 **Parent:** [P-003](P-003-core-workout-experience.md)  
 **Depends on:** P-003-02
 
@@ -18,4 +18,6 @@ Make reset, abandonment, and successful completion intentional and unambiguous.
 
 - Component tests cover confirmation, cancellation, reset, abandonment, and completion.
 - Run the required repository quality gates and perform the P-003 manual handoff checks.
+
+Completed 2026-10-26. Reset and abandonment have separate confirmation flows, and completion has a deliberate return-to-ready action. Automated quality gates and web export pass. Physical-iPhone readability, touch-target, and no-scroll checks remain explicitly handed off under the P-003 parent.
 

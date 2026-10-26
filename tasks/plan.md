@@ -16,7 +16,7 @@ Deliver the first usable Classic Tabata workout as three vertical slices: a test
 1. [x] `P-003-01` — Present every timer state accessibly.
 2. [x] `P-003-02` — Drive the Classic workout with start, pause, resume, and skip.
 3. [x] Checkpoint — full tests, typecheck, lint, formatting, and web export pass.
-4. `P-003-03` — Protect reset/abandonment and present completion.
+4. [x] `P-003-03` — Protect reset/abandonment and present completion.
 
 ## Risks
 

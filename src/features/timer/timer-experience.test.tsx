@@ -1,16 +1,28 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { Alert } from 'react-native';
 
 import { TimerExperience } from './timer-experience';
 
 describe('<TimerExperience />', () => {
+  let alertSpy: jest.SpiedFunction<typeof Alert.alert>;
+
   beforeEach(() => {
     jest.useFakeTimers();
     jest.setSystemTime(1_000_000);
+    alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
   });
 
   afterEach(() => {
+    alertSpy.mockRestore();
     jest.useRealTimers();
   });
+
+  async function confirmAlert(buttonText: string) {
+    const buttons = alertSpy.mock.calls.at(-1)?.[2];
+    const button = buttons?.find(({ text }) => text === buttonText);
+    if (!button?.onPress) throw new Error(`Missing ${buttonText} alert action`);
+    await act(() => button.onPress?.());
+  }
 
   it('starts, pauses, resumes, and skips the Classic workout', async () => {
     await render(<TimerExperience />);
@@ -61,5 +73,45 @@ describe('<TimerExperience />', () => {
     await act(() => jest.advanceTimersByTime(240_000));
 
     expect(screen.getByText('Workout complete')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Done' }));
+    expect(screen.getByText('Ready')).toBeOnTheScreen();
+  });
+
+  it('confirms reset and uses the domain reset transition', async () => {
+    await render(<TimerExperience />);
+    await fireEvent.press(
+      screen.getByRole('button', { name: 'Start workout' }),
+    );
+    await fireEvent.press(screen.getByRole('button', { name: 'Skip phase' }));
+
+    await fireEvent.press(
+      screen.getByRole('button', { name: 'Reset workout' }),
+    );
+    expect(alertSpy).toHaveBeenCalledWith(
+      'Reset workout?',
+      expect.any(String),
+      expect.any(Array),
+    );
+    expect(screen.getByText('Work')).toBeOnTheScreen();
+
+    await confirmAlert('Reset');
+    expect(screen.getByText('Ready')).toBeOnTheScreen();
+  });
+
+  it('confirms abandonment through a distinct exit action', async () => {
+    await render(<TimerExperience />);
+    await fireEvent.press(
+      screen.getByRole('button', { name: 'Start workout' }),
+    );
+
+    await fireEvent.press(screen.getByRole('button', { name: 'End workout' }));
+    expect(alertSpy).toHaveBeenCalledWith(
+      'End workout?',
+      expect.any(String),
+      expect.any(Array),
+    );
+
+    await confirmAlert('End workout');
+    expect(screen.getByText('Ready')).toBeOnTheScreen();
   });
 });

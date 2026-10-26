@@ -53,7 +53,7 @@ P-003 may begin with the Classic preset before P-006 is complete. Full configura
 
 1. [P-003-01 — Present the timer state](P-003-01-timer-presentation.md) — Done
 2. [P-003-02 — Control the Classic workout](P-003-02-classic-timer-controls.md) — Done
-3. [P-003-03 — Protect destructive actions and finish clearly](P-003-03-destructive-and-completed-flows.md) — Ready
+3. [P-003-03 — Protect destructive actions and finish clearly](P-003-03-destructive-and-completed-flows.md) — Done
 
 ## Suggested delivery sequence
 

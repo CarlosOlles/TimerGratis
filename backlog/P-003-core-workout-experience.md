@@ -50,3 +50,5 @@ User decision: skip remains directly visible while running.
 - [P-003-01 — Present the timer state](P-003-01-timer-presentation.md)
 - [P-003-02 — Control the Classic workout](P-003-02-classic-timer-controls.md)
 - [P-003-03 — Protect destructive actions and finish clearly](P-003-03-destructive-and-completed-flows.md)
+
+All three initial Classic-workout child tickets were completed on 2026-10-26. The parent remains in progress until P-006 supplies editable configuration snapshots and the screen receives its physical-iPhone readability, touch-target, and no-scroll checks.

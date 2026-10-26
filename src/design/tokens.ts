@@ -9,6 +9,7 @@ export const colors = {
   rest: '#3278b8',
   paused: '#66717c',
   completed: '#7656a8',
+  danger: '#9f3a3a',
 } as const;
 
 export const spacing = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32 } as const;

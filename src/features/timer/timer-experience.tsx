@@ -1,4 +1,5 @@
 import { ReactNode, useEffect, useState } from 'react';
+import { Alert } from 'react-native';
 
 import { TimerMachine, TimerMachineState } from '@/domain/timer/engine';
 
@@ -61,6 +62,44 @@ export function TimerExperience({
     });
   };
 
+  const reset = () => {
+    Alert.alert(
+      'Reset workout?',
+      'Your current progress will be cleared and the timer will return to ready.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Reset',
+          style: 'destructive',
+          onPress: () =>
+            setController((current) =>
+              current.machine
+                ? {
+                    machine: TimerMachine.reset(current.machine).machine,
+                    nowMs: Date.now(),
+                  }
+                : current,
+            ),
+        },
+      ],
+    );
+  };
+
+  const abandon = () => {
+    Alert.alert(
+      'End workout?',
+      'This workout will end before all planned rounds are complete.',
+      [
+        { text: 'Keep going', style: 'cancel' },
+        {
+          text: 'End workout',
+          style: 'destructive',
+          onPress: () => setController({ machine: null, nowMs: Date.now() }),
+        },
+      ],
+    );
+  };
+
   return (
     <TimerScreen
       configuration={controller.machine?.configuration ?? CLASSIC_CONFIGURATION}
@@ -82,6 +121,9 @@ export function TimerExperience({
           (machine, nowMs) => TimerMachine.skip(machine, nowMs).machine,
         )
       }
+      onReset={reset}
+      onAbandon={abandon}
+      onDone={() => setController({ machine: null, nowMs: Date.now() })}
       idleContent={idleContent}
     />
   );

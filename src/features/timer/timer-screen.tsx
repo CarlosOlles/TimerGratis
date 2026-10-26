@@ -17,6 +17,9 @@ type TimerScreenProps = {
   onPause?: () => void;
   onResume?: () => void;
   onSkip?: () => void;
+  onReset?: () => void;
+  onAbandon?: () => void;
+  onDone?: () => void;
   idleContent?: ReactNode;
 };
 
@@ -95,6 +98,9 @@ export function TimerScreen({
   onPause,
   onResume,
   onSkip,
+  onReset,
+  onAbandon,
+  onDone,
   idleContent,
 }: TimerScreenProps) {
   const presentation = statePresentation(state);
@@ -142,6 +148,17 @@ export function TimerScreen({
         {(state.status === 'running' || state.status === 'paused') && onSkip ? (
           <TimerButton label="Skip phase" onPress={onSkip} />
         ) : null}
+        {(state.status === 'running' || state.status === 'paused') &&
+        onReset ? (
+          <TimerButton label="Reset workout" onPress={onReset} />
+        ) : null}
+        {(state.status === 'running' || state.status === 'paused') &&
+        onAbandon ? (
+          <TimerButton label="End workout" onPress={onAbandon} danger />
+        ) : null}
+        {state.status === 'completed' && onDone ? (
+          <TimerButton label="Done" onPress={onDone} primary />
+        ) : null}
       </View>
       {state.status === 'idle' ? idleContent : null}
     </View>
@@ -152,16 +169,22 @@ function TimerButton({
   label,
   onPress,
   primary = false,
+  danger = false,
 }: {
   label: string;
   onPress: () => void;
   primary?: boolean;
+  danger?: boolean;
 }) {
   return (
     <Pressable
       accessibilityRole="button"
       onPress={onPress}
-      style={[styles.button, primary && styles.primaryButton]}
+      style={[
+        styles.button,
+        primary && styles.primaryButton,
+        danger && styles.dangerButton,
+      ]}
     >
       <Text style={styles.buttonLabel}>{label}</Text>
     </Pressable>
@@ -213,5 +236,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
   },
   primaryButton: { backgroundColor: colors.work, borderColor: colors.work },
+  dangerButton: { borderColor: colors.danger },
   buttonLabel: { color: colors.text, fontSize: 20, fontWeight: '800' },
 });
