@@ -73,7 +73,7 @@ P-003 may begin with the Classic preset before P-006 is complete. Full configura
 1. [P-005-01 — Dispatch timer cues safely](P-005-01-cue-dispatch.md) — Done
 2. [P-005-02 — Add haptics and keep-awake behavior](P-005-02-haptics-and-keep-awake.md) — Done
 3. [P-005-03 — Add licensed audio cues](P-005-03-audio-cues.md) — Done
-4. [P-005-04 — Verify cues on a physical iPhone](P-005-04-device-cue-matrix.md) — Proposed
+4. [P-005-04 — Verify cues on a physical iPhone](P-005-04-device-cue-matrix.md) — Ready
 
 ## Suggested delivery sequence
 
