@@ -65,8 +65,8 @@ P-003 may begin with the Classic preset before P-006 is complete. Full configura
 ### P-004 child tickets
 
 1. [P-004-01 — Persist active-session recovery snapshots](P-004-01-recovery-snapshot.md) — Done
-2. [P-004-02 — Reconcile restored sessions](P-004-02-recovery-reconciliation.md) — Ready
-3. [P-004-03 — Integrate app lifecycle recovery](P-004-03-app-lifecycle-adapter.md) — Proposed
+2. [P-004-02 — Reconcile restored sessions](P-004-02-recovery-reconciliation.md) — Done
+3. [P-004-03 — Integrate app lifecycle recovery](P-004-03-app-lifecycle-adapter.md) — Ready
 
 ## Suggested delivery sequence
 

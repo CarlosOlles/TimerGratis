@@ -14,7 +14,7 @@ Recover active workouts after suspension or relaunch without relying on JavaScri
 ## Task list
 
 1. [x] `P-004-01` — Persist and validate versioned active-session snapshots.
-2. [ ] `P-004-02` — Reconcile and restore running or paused sessions.
+2. [x] `P-004-02` — Reconcile and restore running or paused sessions.
 3. [ ] `P-004-03` — Integrate foreground/background lifecycle handling.
 4. [ ] Checkpoint — automated gates, Expo Doctor, web export, and device checklist.
 

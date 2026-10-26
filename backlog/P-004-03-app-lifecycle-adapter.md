@@ -1,6 +1,6 @@
 # P-004-03 — Integrate app lifecycle recovery
 
-**Status:** Proposed
+**Status:** Ready
 **Parent:** [P-004](P-004-lifecycle-recovery.md)
 **Depends on:** P-004-02
 
