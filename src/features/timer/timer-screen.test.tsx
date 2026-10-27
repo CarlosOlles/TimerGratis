@@ -1,6 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import { TimerScreen } from './timer-screen';
+import { LocalizationContext } from '@/localization/localization-context';
+import { translate } from '@/localization/catalogs';
 import { CLASSIC_CONFIGURATION } from './timer-screen.constants';
 
 describe('<TimerScreen /> presentation', () => {
@@ -235,6 +237,7 @@ describe('<TimerScreen /> presentation', () => {
         configuration={CLASSIC_CONFIGURATION}
         state={{ status: 'completed', completedAtMs: 100_000 }}
         nowMs={100_000}
+        selectMotivationMessage={() => 'yihaa'}
       />,
     );
 
@@ -243,5 +246,51 @@ describe('<TimerScreen /> presentation', () => {
       '00:00',
     );
     expect(screen.getByText('8 rounds finished')).toBeOnTheScreen();
+    expect(screen.getByText('yihaa')).toBeOnTheScreen();
+  });
+
+  it('shows one stable Spanish completion message without changing Done behavior', async () => {
+    const onDone = jest.fn();
+    const selectMessage = jest.fn(() => 'terminado');
+    const view = await render(
+      <LocalizationContext.Provider
+        value={{
+          locale: 'es',
+          setLocale: jest.fn(),
+          t: (key, values) => translate('es', key, values),
+        }}
+      >
+        <TimerScreen
+          configuration={CLASSIC_CONFIGURATION}
+          state={{ status: 'completed', completedAtMs: 100_000 }}
+          nowMs={100_000}
+          onDone={onDone}
+          selectMotivationMessage={selectMessage}
+        />
+      </LocalizationContext.Provider>,
+    );
+    expect(screen.getByText('Entrenamiento completado')).toBeOnTheScreen();
+    expect(screen.getByText('terminado')).toBeOnTheScreen();
+    view.rerender(
+      <LocalizationContext.Provider
+        value={{
+          locale: 'es',
+          setLocale: jest.fn(),
+          t: (key, values) => translate('es', key, values),
+        }}
+      >
+        <TimerScreen
+          configuration={CLASSIC_CONFIGURATION}
+          state={{ status: 'completed', completedAtMs: 100_000 }}
+          nowMs={101_000}
+          onDone={onDone}
+          selectMotivationMessage={selectMessage}
+        />
+      </LocalizationContext.Provider>,
+    );
+    expect(screen.getAllByText('terminado')).toHaveLength(1);
+    expect(selectMessage).toHaveBeenCalledTimes(1);
+    await fireEvent.press(screen.getByRole('button', { name: 'Hecho' }));
+    expect(onDone).toHaveBeenCalledTimes(1);
   });
 });

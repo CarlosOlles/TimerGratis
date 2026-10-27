@@ -1,6 +1,6 @@
 # P-006-07 — Remove the redundant selected-preset label
 
-**Status:** Ready
+**Status:** In progress
 **Parent:** [P-006](P-006-configuration-and-presets.md)
 **Depends on:** P-006-06
 
@@ -34,4 +34,8 @@ preserving the selected card treatment and non-visual accessibility semantics.
 
 - Do not change selection persistence, whole-card selection, preset ordering,
   or the Classic preset policy.
+
+## Implementation note
+
+Implemented and covered by automated tests on 2026-10-27. Standard and large-text physical-iPhone verification remains required before marking this ticket Done.
 

@@ -46,7 +46,7 @@ describe('deviceSoundCueService', () => {
     );
   });
 
-  it('uses maximum documented volume and foreground mix-with-others mode', async () => {
+  it('balances countdown volume while keeping other cues at full volume', async () => {
     const players = mockedCreateAudioPlayer.mock.results.map(
       ({ value }) => value,
     );
@@ -56,8 +56,7 @@ describe('deviceSoundCueService', () => {
       phase: { kind: 'work', round: 1, set: 1 },
     });
 
-    expect(players).toHaveLength(4);
-    for (const player of players) expect(player.volume).toBe(1);
+    expect(players.map((player) => player.volume)).toEqual([0.6, 1, 1, 1]);
     expect(mockedSetAudioModeAsync).toHaveBeenCalledWith({
       playsInSilentMode: true,
       interruptionMode: 'mixWithOthers',

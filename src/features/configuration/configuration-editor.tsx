@@ -9,6 +9,8 @@ import {
 } from 'react-native';
 
 import { colors, spacing } from '@/design/tokens';
+import { MessageKey } from '@/localization/catalogs';
+import { useLocalization } from '@/localization/localization-context';
 import { TabataConfiguration } from '@/domain/timer/model';
 import {
   ConfigurationValidationError,
@@ -33,26 +35,24 @@ type ConfigurationEditorProps = {
   submitLabel?: string;
 };
 
-const numericFields: readonly { field: NumericField; label: string }[] = [
-  { field: 'preparationSeconds', label: 'Preparation seconds' },
-  { field: 'workSeconds', label: 'Work seconds' },
-  { field: 'restSeconds', label: 'Rest seconds' },
-  { field: 'roundsPerSet', label: 'Rounds per set' },
-  { field: 'setCount', label: 'Number of sets' },
-  { field: 'restBetweenSetsSeconds', label: 'Rest between sets seconds' },
+const numericFields: readonly { field: NumericField; label: MessageKey }[] = [
+  { field: 'preparationSeconds', label: 'preparationSeconds' },
+  { field: 'workSeconds', label: 'workSeconds' },
+  { field: 'restSeconds', label: 'restSeconds' },
+  { field: 'roundsPerSet', label: 'roundsPerSet' },
+  { field: 'setCount', label: 'numberOfSets' },
+  { field: 'restBetweenSetsSeconds', label: 'restBetweenSetsSeconds' },
 ];
 
-const errorLabels: Record<keyof TabataConfiguration, string> = {
-  id: 'Identifier',
-  name: 'Name',
-  preparationSeconds: 'Preparation',
-  workSeconds: 'Work',
-  restSeconds: 'Rest',
-  roundsPerSet: 'Rounds',
-  setCount: 'Sets',
-  restBetweenSetsSeconds: 'Rest between sets',
-  soundEnabled: 'Sound cues',
-  hapticsEnabled: 'Haptic cues',
+const errorLabels: Partial<Record<keyof TabataConfiguration, MessageKey>> = {
+  id: 'fieldIdentifier',
+  name: 'fieldName',
+  preparationSeconds: 'fieldPreparation',
+  workSeconds: 'fieldWork',
+  restSeconds: 'fieldRest',
+  roundsPerSet: 'fieldRounds',
+  setCount: 'fieldSets',
+  restBetweenSetsSeconds: 'fieldRestBetweenSets',
 };
 
 function createDraft(configuration: TabataConfiguration): ConfigurationDraft {
@@ -74,8 +74,9 @@ function parseNumber(value: string): number {
 export function ConfigurationEditor({
   initialConfiguration,
   onSubmit,
-  submitLabel = 'Use configuration',
+  submitLabel,
 }: ConfigurationEditorProps) {
+  const { t } = useLocalization();
   const [draft, setDraft] = useState(() => createDraft(initialConfiguration));
   const [errors, setErrors] = useState<ConfigurationValidationError[]>([]);
 
@@ -111,12 +112,12 @@ export function ConfigurationEditor({
       keyboardShouldPersistTaps="handled"
     >
       <Text accessibilityRole="header" style={styles.title}>
-        New configuration
+        {t('newConfiguration')}
       </Text>
       <View style={styles.field}>
-        <Text style={styles.label}>Workout name</Text>
+        <Text style={styles.label}>{t('workoutName')}</Text>
         <TextInput
-          accessibilityLabel="Workout name"
+          accessibilityLabel={t('workoutName')}
           accessibilityHint={errorFor('name')?.message}
           autoCorrect={false}
           onChangeText={(name) => setDraft((current) => ({ ...current, name }))}
@@ -128,9 +129,9 @@ export function ConfigurationEditor({
 
       {numericFields.map(({ field, label }) => (
         <View key={field} style={styles.field}>
-          <Text style={styles.label}>{label}</Text>
+          <Text style={styles.label}>{t(label)}</Text>
           <TextInput
-            accessibilityLabel={label}
+            accessibilityLabel={t(label)}
             accessibilityHint={errorFor(field)?.message}
             inputMode="numeric"
             keyboardType="number-pad"
@@ -147,17 +148,36 @@ export function ConfigurationEditor({
         onPress={submit}
         style={styles.button}
       >
-        <Text style={styles.buttonLabel}>{submitLabel}</Text>
+        <Text style={styles.buttonLabel}>
+          {submitLabel ?? t('useConfiguration')}
+        </Text>
       </Pressable>
     </ScrollView>
   );
 }
 
 function FieldError({ error }: { error?: ConfigurationValidationError }) {
+  const { t } = useLocalization();
   if (!error) return null;
+  const labelKey = errorLabels[error.field];
+  const range = error.message.match(
+    /^must be between (\d+) and (\d+)( seconds)?$/,
+  );
+  const detail =
+    error.message === 'is required'
+      ? t('required')
+      : error.message === 'must be a whole number'
+        ? t('wholeNumber')
+        : range
+          ? t('between', {
+              minimum: range[1] ?? '',
+              maximum: range[2] ?? '',
+              unit: range[3] ? t('secondsUnit') : '',
+            })
+          : error.message;
   return (
     <Text accessibilityLiveRegion="polite" style={styles.error}>
-      {errorLabels[error.field]} {error.message}
+      {labelKey ? t(labelKey) : error.field} {detail}
     </Text>
   );
 }

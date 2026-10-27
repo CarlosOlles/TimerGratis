@@ -6,7 +6,7 @@ This file is the durable project context for humans and coding agents. Read it b
 
 Last updated: 2026-10-27
 
-Implementation status: P-001, P-002, and P-003 are complete on Expo SDK 58 (`expo` 58.0.19), React 19.3, React Native 0.88, and TypeScript 6.0. P-006's functional preset work is implemented, with a selected-card label cleanup pending. P-004 recovery code is complete pending its physical-iPhone lifecycle checkpoint. P-005 now has independent haptic, keep-awake, and original audio cue implementations; countdown volume balancing and its physical-iPhone cue matrix remain. The app provides deterministic workout controls, confirmed reset and abandonment, editable and versioned local presets, last-selection restoration, direct Classic editing, immutable active configuration snapshots, timestamp-based recovery across foregrounding and relaunch, and failure-isolated workout cues. Physical-iPhone UI, lifecycle, and cue checks remain assigned to P-009. English/Spanish localization, the presets header repair, localized completion motivation, and workout history remain pending.
+Implementation status: P-001, P-002, and P-003 are complete on Expo SDK 58 (`expo` 58.0.19), React 19.3, React Native 0.88, and TypeScript 6.0. P-006's functional preset work and selected-card label cleanup are implemented. P-004 recovery code is complete pending its physical-iPhone lifecycle checkpoint. P-005 now has independent haptic, keep-awake, original audio cue implementations, and per-cue volume balancing; its controlled physical-iPhone cue matrix remains. The app provides deterministic workout controls, confirmed reset and abandonment, editable and versioned local presets, last-selection restoration, direct Classic editing, immutable active configuration snapshots, timestamp-based recovery across foregrounding and relaunch, and failure-isolated workout cues. English/Spanish localization, the single-header presets layout, and localized completion motivation are implemented pending physical-iPhone accessibility and layout checks. Workout history remains pending. Physical-iPhone UI, lifecycle, and cue checks remain assigned to P-009.
 
 ## Product vision
 
@@ -379,6 +379,8 @@ Live Activities and HealthKit are separate milestones because they introduce nat
 ## Persistence
 
 Preset persistence uses AsyncStorage behind an injectable repository adapter. Schema version 1 stores validated user-owned presets and the last selected preset UUID in one JSON document. Corrupt or unsupported data fails explicitly rather than being silently reset. Workout-history storage remains a separate decision; see [`docs/decisions/0001-async-storage-for-preset-state.md`](docs/decisions/0001-async-storage-for-preset-state.md).
+
+The app supports English and Spanish through centralized, type-checked catalogs. A version-one AsyncStorage preference records an explicit language choice; first launch uses `expo-localization` device language for English or Spanish and otherwise falls back to English. Runtime catalog fallback is English, and user-authored preset names are never translated.
 
 Active-session recovery uses a separate version-one AsyncStorage document containing the session UUID, UTC start timestamp, immutable configuration snapshot, running deadline or paused remaining milliseconds, progress, and emitted event keys. Only running and paused states are recoverable; see [`docs/decisions/0002-versioned-active-session-recovery.md`](docs/decisions/0002-versioned-active-session-recovery.md).
 

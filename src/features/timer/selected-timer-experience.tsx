@@ -13,6 +13,7 @@ import { TimerCueServices } from '@/services/cues/cue-dispatcher';
 
 import { reconcileRecoveredSession } from './reconcile-recovered-session';
 import { TimerExperience } from './timer-experience';
+import { useLocalization } from '@/localization/localization-context';
 
 type SelectedTimerExperienceProps = {
   repository: PresetRepository;
@@ -52,6 +53,7 @@ export function SelectedTimerExperience({
   cueServices,
   idleContent,
 }: SelectedTimerExperienceProps) {
+  const { t } = useLocalization();
   const [selection, setSelection] = useState<SelectionState>({
     status: 'loading',
   });
@@ -64,11 +66,10 @@ export function SelectedTimerExperience({
         recoveredSession: null,
         recoveredAtMs: 0,
       });
-    } catch (error) {
+    } catch {
       setSelection({
         status: 'error',
-        message:
-          error instanceof Error ? error.message : 'Unable to load selection',
+        message: t('unableLoadSelection'),
       });
     }
   };
@@ -95,30 +96,27 @@ export function SelectedTimerExperience({
           recoveredAtMs,
         });
       })
-      .catch((error: unknown) => {
+      .catch(() => {
         if (active) {
           setSelection({
             status: 'error',
-            message:
-              error instanceof Error
-                ? error.message
-                : 'Unable to load selection',
+            message: t('unableLoadSelection'),
           });
         }
       });
     return () => {
       active = false;
     };
-  }, [recoveryRepository, repository]);
+  }, [recoveryRepository, repository, t]);
 
   if (selection.status === 'loading') {
     return (
       <View
-        accessibilityLabel="Loading selected workout"
+        accessibilityLabel={t('loadingSelectedWorkout')}
         accessibilityRole="progressbar"
         style={styles.center}
       >
-        <Text style={styles.body}>Loading workout…</Text>
+        <Text style={styles.body}>{t('loadingWorkout')}</Text>
       </View>
     );
   }
@@ -126,14 +124,14 @@ export function SelectedTimerExperience({
   if (selection.status === 'error') {
     return (
       <View accessibilityRole="alert" style={styles.center}>
-        <Text style={styles.title}>Workout unavailable</Text>
+        <Text style={styles.title}>{t('workoutUnavailable')}</Text>
         <Text style={styles.body}>{selection.message}</Text>
         <Pressable
           accessibilityRole="button"
           onPress={() => void load()}
           style={styles.button}
         >
-          <Text style={styles.buttonLabel}>Try again</Text>
+          <Text style={styles.buttonLabel}>{t('tryAgain')}</Text>
         </Pressable>
       </View>
     );

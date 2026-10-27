@@ -8,18 +8,20 @@ import { deviceHapticCueService } from '@/services/cues/device-haptic-cue-servic
 import { deviceSoundCueService } from '@/services/cues/device-sound-cue-service';
 import { createDeviceActiveSessionRepository } from '@/services/persistence/device-active-session-repository';
 import { createDevicePresetRepository } from '@/services/persistence/device-preset-repository';
-
-const destinations = [
-  { href: '/configure' as const, label: 'Configure workout' },
-  { href: '/presets' as const, label: 'Saved presets' },
-  { href: '/history' as const, label: 'Workout history' },
-];
+import { LanguageSelector } from '@/features/settings/language-selector';
+import { useLocalization } from '@/localization/localization-context';
 
 const presetRepository = createDevicePresetRepository();
 const recoveryRepository = createDeviceActiveSessionRepository();
 
 export default function HomeScreen() {
   const [selectionVersion, setSelectionVersion] = useState(0);
+  const { t } = useLocalization();
+  const destinations = [
+    { href: '/configure' as const, label: t('configureWorkout') },
+    { href: '/presets' as const, label: t('savedPresets') },
+    { href: '/history' as const, label: t('workoutHistory') },
+  ];
 
   useFocusEffect(
     useCallback(() => {
@@ -38,6 +40,7 @@ export default function HomeScreen() {
       }}
       idleContent={
         <View style={styles.actions}>
+          <LanguageSelector />
           {destinations.map((destination) => (
             <Link key={destination.href} href={destination.href} asChild>
               <Pressable accessibilityRole="button" style={styles.button}>

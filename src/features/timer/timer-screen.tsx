@@ -1,4 +1,4 @@
-import { ReactNode } from 'react';
+import { ReactNode, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -9,6 +9,9 @@ import {
 } from '@/domain/timer/model';
 import { remainingSeconds } from '@/domain/timer/selectors';
 import { colors, spacing } from '@/design/tokens';
+import { MessageKey } from '@/localization/catalogs';
+import { useLocalization } from '@/localization/localization-context';
+import { motivationCatalogs, selectMotivation } from './motivation';
 
 type TimerScreenProps = {
   configuration: Readonly<TabataConfiguration>;
@@ -22,13 +25,7 @@ type TimerScreenProps = {
   onAbandon?: () => void;
   onDone?: () => void;
   idleContent?: ReactNode;
-};
-
-const phaseNames: Record<ActivePhase['kind'], string> = {
-  preparation: 'PREPARE',
-  work: 'WORK',
-  rest: 'REST',
-  betweenSets: 'REST',
+  selectMotivationMessage?: (messages: readonly unknown[]) => string | null;
 };
 
 function screenColor(
@@ -81,11 +78,18 @@ function formatTime(seconds: number): string {
 function progressText(
   phase: ActivePhase | undefined,
   configuration: TabataConfiguration,
+  t: ReturnType<typeof useLocalization>['t'],
 ): { round: string; set: string } {
   if (phase?.kind === 'betweenSets') {
     return {
-      round: `Next: Round 1 of ${configuration.roundsPerSet}`,
-      set: `Next: Set ${phase.completedSet + 1} of ${configuration.setCount}`,
+      round: t('nextRoundOf', {
+        current: 1,
+        total: configuration.roundsPerSet,
+      }),
+      set: t('nextSetOf', {
+        current: phase.completedSet + 1,
+        total: configuration.setCount,
+      }),
     };
   }
 
@@ -93,30 +97,37 @@ function progressText(
     phase?.kind === 'work' || phase?.kind === 'rest' ? phase.round : 1;
   const set = phase?.kind === 'work' || phase?.kind === 'rest' ? phase.set : 1;
   return {
-    round: `Round ${round} of ${configuration.roundsPerSet}`,
-    set: `Set ${set} of ${configuration.setCount}`,
+    round: t('roundOf', { current: round, total: configuration.roundsPerSet }),
+    set: t('setOf', { current: set, total: configuration.setCount }),
   };
 }
 
-function statePresentation(state: TimerState): {
+function statePresentation(
+  state: TimerState,
+  t: ReturnType<typeof useLocalization>['t'],
+): {
   status: string;
   phase?: ActivePhase;
   phaseName?: string;
 } {
   switch (state.status) {
     case 'idle':
-      return { status: 'Ready' };
+      return { status: t('ready') };
     case 'completed':
-      return { status: 'Workout complete' };
+      return { status: t('workoutComplete') };
     case 'running':
-      return { status: phaseNames[state.phase.kind], phase: state.phase };
+      return { status: t(phaseKey(state.phase.kind)), phase: state.phase };
     case 'paused':
       return {
-        status: 'Paused',
+        status: t('paused'),
         phase: state.phase,
-        phaseName: phaseNames[state.phase.kind],
+        phaseName: t(phaseKey(state.phase.kind)),
       };
   }
+}
+
+function phaseKey(kind: ActivePhase['kind']): MessageKey {
+  return kind === 'preparation' ? 'prepare' : kind === 'work' ? 'work' : 'rest';
 }
 
 export function TimerScreen({
@@ -131,10 +142,12 @@ export function TimerScreen({
   onAbandon,
   onDone,
   idleContent,
+  selectMotivationMessage = selectMotivation,
 }: TimerScreenProps) {
-  const presentation = statePresentation(state);
+  const { locale, t } = useLocalization();
+  const presentation = statePresentation(state, t);
   const seconds = displaySeconds(state, configuration, nowMs);
-  const progress = progressText(presentation.phase, configuration);
+  const progress = progressText(presentation.phase, configuration, t);
   const backgroundColor = screenColor(state, seconds, nowMs);
 
   return (
@@ -158,7 +171,7 @@ export function TimerScreen({
           <Text style={styles.phaseName}>{presentation.phaseName}</Text>
         ) : null}
         <Text
-          accessibilityLabel={`${seconds} seconds remaining`}
+          accessibilityLabel={t('secondsRemaining', { count: seconds })}
           accessibilityLiveRegion="polite"
           style={styles.time}
         >
@@ -166,9 +179,18 @@ export function TimerScreen({
         </Text>
       </View>
       {state.status === 'completed' ? (
-        <Text style={styles.progress}>
-          {configuration.roundsPerSet * configuration.setCount} rounds finished
-        </Text>
+        <View style={styles.progressGroup}>
+          <Text style={styles.progress}>
+            {t('roundsFinished', {
+              count: configuration.roundsPerSet * configuration.setCount,
+            })}
+          </Text>
+          <CompletionMotivation
+            key={locale}
+            messages={motivationCatalogs[locale]}
+            selectMessage={selectMotivationMessage}
+          />
+        </View>
       ) : (
         <View style={styles.progressGroup}>
           <Text style={styles.progress}>{progress.round}</Text>
@@ -177,32 +199,43 @@ export function TimerScreen({
       )}
       <View style={styles.controls}>
         {state.status === 'idle' && onStart ? (
-          <TimerButton label="Start workout" onPress={onStart} primary />
+          <TimerButton label={t('startWorkout')} onPress={onStart} primary />
         ) : null}
         {state.status === 'running' && onPause ? (
-          <TimerButton label="Pause workout" onPress={onPause} primary />
+          <TimerButton label={t('pauseWorkout')} onPress={onPause} primary />
         ) : null}
         {state.status === 'paused' && onResume ? (
-          <TimerButton label="Resume workout" onPress={onResume} primary />
+          <TimerButton label={t('resumeWorkout')} onPress={onResume} primary />
         ) : null}
         {(state.status === 'running' || state.status === 'paused') && onSkip ? (
-          <TimerButton label="Skip phase" onPress={onSkip} />
+          <TimerButton label={t('skipPhase')} onPress={onSkip} />
         ) : null}
         {(state.status === 'running' || state.status === 'paused') &&
         onReset ? (
-          <TimerButton label="Reset workout" onPress={onReset} />
+          <TimerButton label={t('resetWorkout')} onPress={onReset} />
         ) : null}
         {(state.status === 'running' || state.status === 'paused') &&
         onAbandon ? (
-          <TimerButton label="End workout" onPress={onAbandon} danger />
+          <TimerButton label={t('endWorkout')} onPress={onAbandon} danger />
         ) : null}
         {state.status === 'completed' && onDone ? (
-          <TimerButton label="Done" onPress={onDone} primary />
+          <TimerButton label={t('done')} onPress={onDone} primary />
         ) : null}
       </View>
       {state.status === 'idle' ? idleContent : null}
     </SafeAreaView>
   );
+}
+
+function CompletionMotivation({
+  messages,
+  selectMessage,
+}: {
+  messages: readonly unknown[];
+  selectMessage: (messages: readonly unknown[]) => string | null;
+}) {
+  const [message] = useState(() => selectMessage(messages));
+  return message ? <Text style={styles.motivation}>{message}</Text> : null;
 }
 
 function TimerButton({
@@ -266,6 +299,12 @@ const styles = StyleSheet.create({
     fontSize: 22,
     fontWeight: '700',
     textAlign: 'center',
+  },
+  motivation: {
+    color: colors.text,
+    fontSize: 20,
+    textAlign: 'center',
+    flexShrink: 1,
   },
   controls: { gap: spacing.sm },
   button: {

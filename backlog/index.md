@@ -75,20 +75,20 @@ P-003 may begin with the Classic preset before P-006 is complete. Full configura
 3. [P-005-03 — Add licensed audio cues](P-005-03-audio-cues.md) — Done
 4. [P-005-04 — Verify cues on a physical iPhone](P-005-04-device-cue-matrix.md) — Ready
 5. [P-005-05 — Strengthen and differentiate audio cues](P-005-05-strengthen-audio-cues.md) — Done
-6. [P-005-06 — Balance countdown cue volume](P-005-06-balance-countdown-volume.md) — Ready
+6. [P-005-06 — Balance countdown cue volume](P-005-06-balance-countdown-volume.md) — In progress
 
 ### P-006 follow-up tickets
 
 5. [P-006-05 — Make workout cues mandatory](P-006-05-mandatory-cues.md) — Done
 6. [P-006-06 — Select presets from the whole card](P-006-06-select-preset-card.md) — Done
-7. [P-006-07 — Remove the redundant selected-preset label](P-006-07-remove-selected-preset-label.md) — Ready
+7. [P-006-07 — Remove the redundant selected-preset label](P-006-07-remove-selected-preset-label.md) — In progress
 
 ### P-008 child tickets
 
 1. [P-008-01 — Strengthen the active rest visual](P-008-01-strengthen-rest-visual.md) — Done
-2. [P-008-02 — Fix the presets header and safe-area overlap](P-008-02-fix-presets-header-overlap.md) — Ready
-3. [P-008-03 — Add English and Spanish language selection](P-008-03-add-english-spanish-language-control.md) — Ready
-4. [P-008-04 — Show localized motivation after workout completion](P-008-04-show-localized-completion-motivation.md) — Ready
+2. [P-008-02 — Fix the presets header and safe-area overlap](P-008-02-fix-presets-header-overlap.md) — In progress
+3. [P-008-03 — Add English and Spanish language selection](P-008-03-add-english-spanish-language-control.md) — In progress
+4. [P-008-04 — Show localized motivation after workout completion](P-008-04-show-localized-completion-motivation.md) — In progress
 
 ## Suggested delivery sequence
 

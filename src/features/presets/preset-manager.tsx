@@ -13,10 +13,12 @@ import { TabataConfiguration } from '@/domain/timer/model';
 import { CLASSIC_CONFIGURATION } from '@/domain/timer/validation';
 import { ConfigurationEditor } from '@/features/configuration/configuration-editor';
 import { PresetRepository } from '@/services/persistence/preset-repository';
+import { useLocalization } from '@/localization/localization-context';
 
 type PresetManagerProps = {
   repository: PresetRepository;
   generateId: () => string;
+  showPageHeader?: boolean;
 };
 
 type LoadState =
@@ -44,18 +46,22 @@ async function loadPresetState(
   return { status: 'ready', presets, selectedId };
 }
 
-export function PresetManager({ repository, generateId }: PresetManagerProps) {
+export function PresetManager({
+  repository,
+  generateId,
+  showPageHeader = true,
+}: PresetManagerProps) {
+  const { t } = useLocalization();
   const [loadState, setLoadState] = useState<LoadState>({ status: 'loading' });
   const [editing, setEditing] = useState<TabataConfiguration | null>(null);
 
   const reload = async () => {
     try {
       setLoadState(await loadPresetState(repository));
-    } catch (error) {
+    } catch {
       setLoadState({
         status: 'error',
-        message:
-          error instanceof Error ? error.message : 'Unable to load presets',
+        message: t('unableLoadPresets'),
       });
     }
   };
@@ -66,30 +72,28 @@ export function PresetManager({ repository, generateId }: PresetManagerProps) {
       .then((state) => {
         if (active) setLoadState(state);
       })
-      .catch((error: unknown) => {
+      .catch(() => {
         if (active) {
           setLoadState({
             status: 'error',
-            message:
-              error instanceof Error ? error.message : 'Unable to load presets',
+            message: t('unableLoadPresets'),
           });
         }
       });
     return () => {
       active = false;
     };
-  }, [repository]);
+  }, [repository, t]);
 
   const save = async (configuration: TabataConfiguration) => {
     try {
       await repository.save(configuration);
       setEditing(null);
       await reload();
-    } catch (error) {
+    } catch {
       setLoadState({
         status: 'error',
-        message:
-          error instanceof Error ? error.message : 'Unable to save preset',
+        message: t('unableSavePreset'),
       });
     }
   };
@@ -98,11 +102,10 @@ export function PresetManager({ repository, generateId }: PresetManagerProps) {
     try {
       await repository.setLastSelectedId(id);
       await reload();
-    } catch (error) {
+    } catch {
       setLoadState({
         status: 'error',
-        message:
-          error instanceof Error ? error.message : 'Unable to select preset',
+        message: t('unableSelectPreset'),
       });
     }
   };
@@ -111,11 +114,10 @@ export function PresetManager({ repository, generateId }: PresetManagerProps) {
     try {
       await repository.remove(preset.id);
       await reload();
-    } catch (error) {
+    } catch {
       setLoadState({
         status: 'error',
-        message:
-          error instanceof Error ? error.message : 'Unable to delete preset',
+        message: t('unableDeletePreset'),
       });
     }
   };
@@ -127,14 +129,14 @@ export function PresetManager({ repository, generateId }: PresetManagerProps) {
           key={editing.id}
           initialConfiguration={editing}
           onSubmit={(configuration) => void save(configuration)}
-          submitLabel="Save preset"
+          submitLabel={t('savePreset')}
         />
         <Pressable
           accessibilityRole="button"
           onPress={() => setEditing(null)}
           style={styles.cancelButton}
         >
-          <Text style={styles.secondaryButtonLabel}>Cancel editing</Text>
+          <Text style={styles.secondaryButtonLabel}>{t('cancelEditing')}</Text>
         </Pressable>
       </View>
     );
@@ -143,11 +145,11 @@ export function PresetManager({ repository, generateId }: PresetManagerProps) {
   if (loadState.status === 'loading') {
     return (
       <View
-        accessibilityLabel="Loading presets"
+        accessibilityLabel={t('loadingPresets')}
         accessibilityRole="progressbar"
         style={styles.center}
       >
-        <Text style={styles.body}>Loading presets…</Text>
+        <Text style={styles.body}>{t('loadingPresets')}…</Text>
       </View>
     );
   }
@@ -155,14 +157,14 @@ export function PresetManager({ repository, generateId }: PresetManagerProps) {
   if (loadState.status === 'error') {
     return (
       <View accessibilityRole="alert" style={styles.center}>
-        <Text style={styles.errorTitle}>Presets unavailable</Text>
+        <Text style={styles.errorTitle}>{t('presetsUnavailable')}</Text>
         <Text style={styles.body}>{loadState.message}</Text>
         <Pressable
           accessibilityRole="button"
           onPress={() => void reload()}
           style={styles.button}
         >
-          <Text style={styles.buttonLabel}>Try again</Text>
+          <Text style={styles.buttonLabel}>{t('tryAgain')}</Text>
         </Pressable>
       </View>
     );
@@ -172,24 +174,26 @@ export function PresetManager({ repository, generateId }: PresetManagerProps) {
     setEditing({
       ...loadState.presets[0],
       id: generateId(),
-      name: 'New preset',
+      name: t('newPreset'),
     });
   };
 
   return (
     <ScrollView contentContainerStyle={styles.content}>
-      <View style={styles.headerRow}>
-        <Text accessibilityRole="header" style={styles.title}>
-          Presets
-        </Text>
-        <Pressable
-          accessibilityRole="button"
-          onPress={addPreset}
-          style={styles.button}
-        >
-          <Text style={styles.buttonLabel}>Add preset</Text>
-        </Pressable>
-      </View>
+      {showPageHeader ? (
+        <View style={styles.headerRow}>
+          <Text accessibilityRole="header" style={styles.title}>
+            {t('presets')}
+          </Text>
+          <Pressable
+            accessibilityRole="button"
+            onPress={addPreset}
+            style={styles.button}
+          >
+            <Text style={styles.buttonLabel}>{t('addPreset')}</Text>
+          </Pressable>
+        </View>
+      ) : null}
 
       {loadState.presets.map((preset) => {
         const selected = preset.id === loadState.selectedId;
@@ -197,7 +201,9 @@ export function PresetManager({ repository, generateId }: PresetManagerProps) {
         return (
           <Pressable
             accessibilityLabel={
-              selected ? `${preset.name}, selected preset` : preset.name
+              selected
+                ? t('selectedPreset', { name: preset.name })
+                : preset.name
             }
             accessibilityRole="button"
             accessibilityState={{ selected }}
@@ -207,27 +213,30 @@ export function PresetManager({ repository, generateId }: PresetManagerProps) {
           >
             <Text style={styles.presetName}>{preset.name}</Text>
             <Text style={styles.details}>
-              {preset.workSeconds}s work · {preset.restSeconds}s rest ·{' '}
-              {preset.roundsPerSet} rounds · {preset.setCount} sets
+              {t('presetSummary', {
+                work: preset.workSeconds,
+                rest: preset.restSeconds,
+                rounds: preset.roundsPerSet,
+                sets: preset.setCount,
+              })}
             </Text>
             <View style={styles.actionRow}>
-              {selected ? <Text style={styles.selected}>Selected</Text> : null}
               <SmallButton
-                label={`Edit ${preset.name}`}
+                label={t('editPreset', { name: preset.name })}
                 onPress={() => setEditing({ ...preset })}
               />
               {!isClassic ? (
                 <SmallButton
-                  label={`Delete ${preset.name}`}
+                  label={t('deletePreset', { name: preset.name })}
                   danger
                   onPress={() =>
                     Alert.alert(
-                      `Delete ${preset.name}?`,
-                      'This saved preset cannot be recovered.',
+                      t('deletePresetTitle', { name: preset.name }),
+                      t('deletePresetBody'),
                       [
-                        { text: 'Cancel', style: 'cancel' },
+                        { text: t('cancel'), style: 'cancel' },
                         {
-                          text: 'Delete',
+                          text: t('delete'),
                           style: 'destructive',
                           onPress: () => void remove(preset),
                         },
@@ -292,12 +301,6 @@ const styles = StyleSheet.create({
   presetName: { color: colors.text, fontSize: 22, fontWeight: '800' },
   details: { color: colors.textMuted, fontSize: 16 },
   actionRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  selected: {
-    color: colors.text,
-    fontSize: 16,
-    fontWeight: '800',
-    padding: spacing.sm,
-  },
   button: {
     minHeight: 48,
     alignItems: 'center',

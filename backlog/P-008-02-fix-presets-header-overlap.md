@@ -1,6 +1,6 @@
 # P-008-02 — Fix the presets header and safe-area overlap
 
-**Status:** Ready
+**Status:** In progress
 **Parent:** [P-008](P-008-accessibility-localization-polish.md)
 **Depends on:** P-006-03
 
@@ -53,4 +53,8 @@ padding or a second page title.
 
 - Do not hand-edit native projects or add arbitrary per-device offsets.
 - Do not redesign preset cards or change preset persistence in this ticket.
+
+## Implementation note
+
+Implemented with the Expo Router header and covered by automated tests on 2026-10-27. The listed physical-iPhone safe-area, back-navigation, language, and Dynamic Type checks remain required before marking this ticket Done.
 

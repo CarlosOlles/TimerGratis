@@ -41,7 +41,11 @@ describe('<PresetManager />', () => {
     );
 
     expect(await screen.findByText('Classic Tabata')).toBeOnTheScreen();
-    expect(screen.getByText('Selected')).toBeOnTheScreen();
+    expect(screen.queryByText('Selected')).not.toBeOnTheScreen();
+    expect(screen.getByLabelText('Classic Tabata, selected preset')).toHaveProp(
+      'accessibilityState',
+      { selected: true },
+    );
     expect(
       screen.getByRole('button', { name: 'Edit Classic Tabata' }),
     ).toBeOnTheScreen();
@@ -98,6 +102,24 @@ describe('<PresetManager />', () => {
 
     expect(await screen.findByText('Sprints')).toBeOnTheScreen();
     expect(screen.queryByText('Intervals')).not.toBeOnTheScreen();
+  });
+
+  it('can omit its in-content header when the route supplies the page header', async () => {
+    const repository = createPresetRepository(new MemoryStorage());
+    await render(
+      <PresetManager
+        repository={repository}
+        generateId={() => USER_ID}
+        showPageHeader={false}
+      />,
+    );
+    await screen.findByText('Classic Tabata');
+    expect(
+      screen.queryByRole('header', { name: 'Presets' }),
+    ).not.toBeOnTheScreen();
+    expect(
+      screen.queryByRole('button', { name: 'Add preset' }),
+    ).not.toBeOnTheScreen();
   });
 
   it('selects a preset and restores that selection on remount', async () => {

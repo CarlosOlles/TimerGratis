@@ -1,6 +1,6 @@
 # P-008-03 — Add English and Spanish language selection
 
-**Status:** Ready
+**Status:** In progress
 **Parent:** [P-008](P-008-accessibility-localization-polish.md)
 **Depends on:** P-001, P-003, P-006
 
@@ -60,4 +60,8 @@ language and persists across relaunches.
 - Support only English and Spanish in this ticket.
 - Do not translate user-created content or couple localization to timer-domain
   logic.
+
+## Implementation note
+
+Implemented with `expo-localization`, centralized typed catalogs, and a version-one AsyncStorage preference on 2026-10-27. Narrow-iPhone, large-text, and VoiceOver checks remain required before marking this ticket Done.
 

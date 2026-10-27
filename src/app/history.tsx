@@ -1,10 +1,12 @@
 import { PlaceholderScreen } from '@/components/placeholder-screen';
+import { useLocalization } from '@/localization/localization-context';
 
 export default function HistoryScreen() {
+  const { t } = useLocalization();
   return (
     <PlaceholderScreen
-      title="Workout history"
-      description="Completed and abandoned sessions will appear here."
+      title={t('workoutHistory')}
+      description={t('historyDescription')}
     />
   );
 }

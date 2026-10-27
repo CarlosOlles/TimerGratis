@@ -24,6 +24,7 @@ import { reconcileRecoveredSession } from './reconcile-recovered-session';
 import { ActiveWorkoutKeepAwake } from './active-workout-keep-awake';
 import { TimerScreen } from './timer-screen';
 import { CLASSIC_CONFIGURATION } from './timer-screen.constants';
+import { useLocalization } from '@/localization/localization-context';
 
 type ControllerState = {
   session: RecoverableTimerSession | null;
@@ -53,6 +54,7 @@ export function TimerExperience({
   createSessionId = randomUUID,
   cueServices,
 }: TimerExperienceProps) {
+  const { t } = useLocalization();
   const activeCueServices = cueServices ?? EMPTY_CUE_SERVICES;
   const [controller, setController] = useState<ControllerState>({
     session: initialSession,
@@ -180,25 +182,17 @@ export function TimerExperience({
   };
 
   const reset = () => {
-    Alert.alert(
-      'Reset workout?',
-      'Your current progress will be cleared and the timer will return to ready.',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Reset', style: 'destructive', onPress: clear },
-      ],
-    );
+    Alert.alert(t('resetTitle'), t('resetBody'), [
+      { text: t('cancel'), style: 'cancel' },
+      { text: t('reset'), style: 'destructive', onPress: clear },
+    ]);
   };
 
   const abandon = () => {
-    Alert.alert(
-      'End workout?',
-      'This workout will end before all planned rounds are complete.',
-      [
-        { text: 'Keep going', style: 'cancel' },
-        { text: 'End workout', style: 'destructive', onPress: clear },
-      ],
-    );
+    Alert.alert(t('endTitle'), t('endBody'), [
+      { text: t('keepGoing'), style: 'cancel' },
+      { text: t('endWorkout'), style: 'destructive', onPress: clear },
+    ]);
   };
 
   return (

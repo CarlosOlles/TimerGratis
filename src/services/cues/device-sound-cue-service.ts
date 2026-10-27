@@ -34,6 +34,7 @@ const players = {
 Object.values(players).forEach((player) => {
   player.volume = 1;
 });
+players.countdown.volume = 0.6;
 
 async function replay(player: AudioPlayer): Promise<void> {
   await configureAudio();

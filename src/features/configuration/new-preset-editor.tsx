@@ -7,6 +7,7 @@ import { CLASSIC_CONFIGURATION } from '@/domain/timer/validation';
 import { PresetRepository } from '@/services/persistence/preset-repository';
 
 import { ConfigurationEditor } from './configuration-editor';
+import { useLocalization } from '@/localization/localization-context';
 
 type NewPresetEditorProps = {
   repository: PresetRepository;
@@ -22,12 +23,13 @@ type EditorState =
 async function createDraft(
   repository: PresetRepository,
   generateId: () => string,
+  name: string,
 ): Promise<TabataConfiguration> {
   const stored = await repository.list();
   const classic =
     stored.find(({ id }) => id === CLASSIC_CONFIGURATION.id) ??
     CLASSIC_CONFIGURATION;
-  return { ...classic, id: generateId(), name: 'New preset' };
+  return { ...classic, id: generateId(), name };
 }
 
 export function NewPresetEditor({
@@ -35,55 +37,55 @@ export function NewPresetEditor({
   generateId,
   onSaved,
 }: NewPresetEditorProps) {
+  const { t } = useLocalization();
   const [state, setState] = useState<EditorState>({ status: 'loading' });
 
   const load = async () => {
     try {
       setState({
         status: 'ready',
-        configuration: await createDraft(repository, generateId),
+        configuration: await createDraft(
+          repository,
+          generateId,
+          t('newPreset'),
+        ),
       });
-    } catch (error) {
+    } catch {
       setState({
         status: 'error',
-        message:
-          error instanceof Error ? error.message : 'Unable to create preset',
+        message: t('unableCreatePreset'),
       });
     }
   };
 
   useEffect(() => {
     let active = true;
-    void createDraft(repository, generateId)
+    void createDraft(repository, generateId, t('newPreset'))
       .then((configuration) => {
         if (active) setState({ status: 'ready', configuration });
       })
-      .catch((error: unknown) => {
+      .catch(() => {
         if (active) {
           setState({
             status: 'error',
-            message:
-              error instanceof Error
-                ? error.message
-                : 'Unable to create preset',
+            message: t('unableCreatePreset'),
           });
         }
       });
     return () => {
       active = false;
     };
-  }, [generateId, repository]);
+  }, [generateId, repository, t]);
 
   const save = async (configuration: TabataConfiguration) => {
     try {
       await repository.save(configuration);
       await repository.setLastSelectedId(configuration.id);
       onSaved();
-    } catch (error) {
+    } catch {
       setState({
         status: 'error',
-        message:
-          error instanceof Error ? error.message : 'Unable to save preset',
+        message: t('unableSavePreset'),
       });
     }
   };
@@ -91,11 +93,11 @@ export function NewPresetEditor({
   if (state.status === 'loading') {
     return (
       <View
-        accessibilityLabel="Preparing configuration editor"
+        accessibilityLabel={t('preparingConfigurationEditor')}
         accessibilityRole="progressbar"
         style={styles.center}
       >
-        <Text style={styles.body}>Preparing editor…</Text>
+        <Text style={styles.body}>{t('preparingEditor')}</Text>
       </View>
     );
   }
@@ -103,14 +105,14 @@ export function NewPresetEditor({
   if (state.status === 'error') {
     return (
       <View accessibilityRole="alert" style={styles.center}>
-        <Text style={styles.title}>Configuration unavailable</Text>
+        <Text style={styles.title}>{t('configurationUnavailable')}</Text>
         <Text style={styles.body}>{state.message}</Text>
         <Pressable
           accessibilityRole="button"
           onPress={() => void load()}
           style={styles.button}
         >
-          <Text style={styles.buttonLabel}>Try again</Text>
+          <Text style={styles.buttonLabel}>{t('tryAgain')}</Text>
         </Pressable>
       </View>
     );
@@ -120,7 +122,7 @@ export function NewPresetEditor({
     <ConfigurationEditor
       initialConfiguration={state.configuration}
       onSubmit={(configuration) => void save(configuration)}
-      submitLabel="Save preset"
+      submitLabel={t('savePreset')}
     />
   );
 }

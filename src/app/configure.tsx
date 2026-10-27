@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { randomUUID } from 'expo-crypto';
 
 import { NewPresetEditor } from '@/features/configuration/new-preset-editor';
@@ -8,12 +8,13 @@ const presetRepository = createDevicePresetRepository();
 
 export default function ConfigureScreen() {
   const router = useRouter();
+  const { returnTo } = useLocalSearchParams<{ returnTo?: string }>();
 
   return (
     <NewPresetEditor
       repository={presetRepository}
       generateId={randomUUID}
-      onSaved={() => router.replace('/')}
+      onSaved={() => router.replace(returnTo === 'presets' ? '/presets' : '/')}
     />
   );
 }

@@ -1,6 +1,6 @@
 # P-008-04 — Show localized motivation after workout completion
 
-**Status:** Ready
+**Status:** In progress
 **Parent:** [P-008](P-008-accessibility-localization-polish.md)
 **Depends on:** P-003-03, P-008-03
 
@@ -58,4 +58,8 @@ The initial catalogs intentionally contain only these test messages:
   change timer-domain completion semantics.
 - This ticket ships only the four supplied placeholder messages; broader copy
   curation is a later content task.
+
+## Implementation note
+
+Implemented and covered by deterministic English, Spanish, stability, fallback, and Unicode tests on 2026-10-27. Physical-iPhone checks for both languages, emoji, large text, and completed-state layout remain required before marking this ticket Done.
 

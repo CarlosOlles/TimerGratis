@@ -1,6 +1,6 @@
 # P-005-06 — Balance countdown cue volume
 
-**Status:** Ready
+**Status:** In progress
 **Parent:** [P-005](P-005-cues-and-keep-awake.md)
 **Depends on:** P-005-05
 
@@ -38,4 +38,8 @@ completion players at `1.0`.
 ## Boundaries
 
 - Do not change system media volume, cue assets, haptics, or audio routing.
+
+## Implementation note
+
+Implemented and covered by automated tests on 2026-10-27. Speaker and Bluetooth comparison on a physical iPhone remains required before marking this ticket Done.
 
