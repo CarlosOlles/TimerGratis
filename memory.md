@@ -6,7 +6,7 @@ This file is the durable project context for humans and coding agents. Read it b
 
 Last updated: 2026-10-27
 
-Implementation status: P-001, P-002, P-003, and P-006 are complete on Expo SDK 58 (`expo` 58.0.19), React 19.3, React Native 0.88, and TypeScript 6.0. P-004 recovery code is complete pending its physical-iPhone lifecycle checkpoint. P-005 now has independent haptic, keep-awake, and original audio cue implementations; its physical-iPhone cue matrix remains. The app provides deterministic workout controls, confirmed reset and abandonment, editable and versioned local presets, last-selection restoration, direct Classic editing, immutable active configuration snapshots, timestamp-based recovery across foregrounding and relaunch, and failure-isolated workout cues. Physical-iPhone UI, lifecycle, and cue checks remain assigned to P-009. The history route is still a placeholder.
+Implementation status: P-001, P-002, and P-003 are complete on Expo SDK 58 (`expo` 58.0.19), React 19.3, React Native 0.88, and TypeScript 6.0. P-006's functional preset work is implemented, with a selected-card label cleanup pending. P-004 recovery code is complete pending its physical-iPhone lifecycle checkpoint. P-005 now has independent haptic, keep-awake, and original audio cue implementations; countdown volume balancing and its physical-iPhone cue matrix remain. The app provides deterministic workout controls, confirmed reset and abandonment, editable and versioned local presets, last-selection restoration, direct Classic editing, immutable active configuration snapshots, timestamp-based recovery across foregrounding and relaunch, and failure-isolated workout cues. Physical-iPhone UI, lifecycle, and cue checks remain assigned to P-009. English/Spanish localization, the presets header repair, localized completion motivation, and workout history remain pending.
 
 ## Product vision
 
@@ -366,8 +366,8 @@ Physical-device feedback on 2026-10-26 settled the active-timer treatment: work 
   implementation.
 - Cue asset mapping is countdown `beep_v2.mp3`, work start `transition.wav`,
   rest/between-set-rest start `completion.wav`, and workout completion
-  `bell.mp3`. Expo Audio player volume is explicitly set to its documented
-  maximum of `1.0`; no unsupported gain is applied to peak-normalized assets.
+  `bell.mp3`. The countdown player uses volume `0.6`; the other players remain
+  at Expo Audio's documented maximum of `1.0`. No unsupported gain is applied.
 - Test lock-screen and background behavior on a real iPhone.
 - Schedule platform notifications only if needed for long background intervals; do not assume JavaScript timers will run continuously in the background.
 - On foreground/resume, reconcile state from timestamps before rendering or emitting new cues.

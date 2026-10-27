@@ -50,3 +50,5 @@ Cues respect silent mode, use the system-selected output route including connect
 - [P-005-02 — Add haptics and keep-awake behavior](P-005-02-haptics-and-keep-awake.md)
 - [P-005-03 — Add licensed audio cues](P-005-03-audio-cues.md)
 - [P-005-04 — Verify cues on a physical iPhone](P-005-04-device-cue-matrix.md)
+- [P-005-05 — Strengthen and differentiate audio cues](P-005-05-strengthen-audio-cues.md)
+- [P-005-06 — Balance countdown cue volume](P-005-06-balance-countdown-volume.md)

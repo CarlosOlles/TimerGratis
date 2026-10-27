@@ -2,7 +2,7 @@
 
 This backlog tracks high-level parent tickets derived from [`../memory.md`](../memory.md). These tickets define implementation outcomes and dependency boundaries; they are intentionally too large to implement directly. A later planning iteration should split each parent into small, independently verifiable implementation tickets.
 
-Last reviewed: 2026-10-26
+Last reviewed: 2026-10-27
 
 ## Status legend
 
@@ -23,7 +23,7 @@ Last reviewed: 2026-10-26
 | P-003 | [Deliver the core workout timer experience](P-003-core-workout-experience.md) | Done | P-001, P-002 | P-004, P-005, P-008 |
 | P-004 | [Recover active workouts across app lifecycle changes](P-004-lifecycle-recovery.md) | Done | P-002, P-003 | P-007, P-008, P-009 |
 | P-005 | [Provide reliable audio, haptic, and keep-awake behavior](P-005-cues-and-keep-awake.md) | In progress | P-002, P-003 | P-008, P-009 |
-| P-006 | [Support configuration editing and reusable presets](P-006-configuration-and-presets.md) | Done | P-001, P-002 | P-003, P-007, P-008 |
+| P-006 | [Support configuration editing and reusable presets](P-006-configuration-and-presets.md) | In progress | P-001, P-002 | P-003, P-007, P-008 |
 | P-007 | [Persist workout history and session outcomes](P-007-workout-history.md) | Proposed | P-002, P-004, P-006 | P-008, P-009 |
 | P-008 | [Complete accessibility, localization, and visual polish](P-008-accessibility-localization-polish.md) | In progress | P-003, P-005, P-006, P-007 | P-009 |
 | P-009 | [Establish and validate the iOS delivery pipeline](P-009-ios-delivery-pipeline.md) | Proposed | P-001, P-004, P-005, P-007, P-008 | P-010 |
@@ -75,15 +75,20 @@ P-003 may begin with the Classic preset before P-006 is complete. Full configura
 3. [P-005-03 — Add licensed audio cues](P-005-03-audio-cues.md) — Done
 4. [P-005-04 — Verify cues on a physical iPhone](P-005-04-device-cue-matrix.md) — Ready
 5. [P-005-05 — Strengthen and differentiate audio cues](P-005-05-strengthen-audio-cues.md) — Done
+6. [P-005-06 — Balance countdown cue volume](P-005-06-balance-countdown-volume.md) — Ready
 
 ### P-006 follow-up tickets
 
 5. [P-006-05 — Make workout cues mandatory](P-006-05-mandatory-cues.md) — Done
 6. [P-006-06 — Select presets from the whole card](P-006-06-select-preset-card.md) — Done
+7. [P-006-07 — Remove the redundant selected-preset label](P-006-07-remove-selected-preset-label.md) — Ready
 
 ### P-008 child tickets
 
 1. [P-008-01 — Strengthen the active rest visual](P-008-01-strengthen-rest-visual.md) — Done
+2. [P-008-02 — Fix the presets header and safe-area overlap](P-008-02-fix-presets-header-overlap.md) — Ready
+3. [P-008-03 — Add English and Spanish language selection](P-008-03-add-english-spanish-language-control.md) — Ready
+4. [P-008-04 — Show localized motivation after workout completion](P-008-04-show-localized-completion-motivation.md) — Ready
 
 ## Suggested delivery sequence
 

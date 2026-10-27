@@ -43,3 +43,10 @@ Make the complete MVP understandable and operable in English and Spanish across 
 ## Product decision
 
 Settle the final product name before the release localization pass; temporary working-name strings must remain centralized.
+
+## Child tickets
+
+- [P-008-01 — Strengthen the active rest visual](P-008-01-strengthen-rest-visual.md)
+- [P-008-02 — Fix the presets header and safe-area overlap](P-008-02-fix-presets-header-overlap.md)
+- [P-008-03 — Add English and Spanish language selection](P-008-03-add-english-spanish-language-control.md)
+- [P-008-04 — Show localized motivation after workout completion](P-008-04-show-localized-completion-motivation.md)
