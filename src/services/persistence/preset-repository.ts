@@ -75,7 +75,13 @@ function decodeConfiguration(value: unknown): TabataConfiguration {
     );
   }
 
-  return { ...configuration };
+  return { ...configuration, soundEnabled: true, hapticsEnabled: true };
+}
+
+function enableMandatoryCues(
+  configuration: TabataConfiguration,
+): TabataConfiguration {
+  return { ...configuration, soundEnabled: true, hapticsEnabled: true };
 }
 
 function decodeState(value: unknown): StoredPresetState {
@@ -152,13 +158,14 @@ export function createPresetRepository(storage: StorageAdapter) {
 
     async save(configuration: TabataConfiguration): Promise<void> {
       validateForSave(configuration);
+      const normalizedConfiguration = enableMandatoryCues(configuration);
       const state = await read();
       const existingIndex = state.presets.findIndex(
-        ({ id }) => id === configuration.id,
+        ({ id }) => id === normalizedConfiguration.id,
       );
       const presets = state.presets.map((preset) => ({ ...preset }));
-      if (existingIndex === -1) presets.push({ ...configuration });
-      else presets[existingIndex] = { ...configuration };
+      if (existingIndex === -1) presets.push(normalizedConfiguration);
+      else presets[existingIndex] = normalizedConfiguration;
       await write({ ...state, presets });
     },
 

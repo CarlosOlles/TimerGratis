@@ -46,10 +46,6 @@ function tone(frequency, time, duration, volume = 0.35) {
   );
 }
 
-makeWave('countdown.wav', 0.11, (time, duration) =>
-  tone(880, time, duration, 0.28),
-);
-
 makeWave('transition.wav', 0.22, (time) => {
   const localTime = time % 0.11;
   const frequency = time < 0.11 ? 660 : 990;

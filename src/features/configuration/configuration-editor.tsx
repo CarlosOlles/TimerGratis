@@ -3,7 +3,6 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  Switch,
   Text,
   TextInput,
   View,
@@ -26,8 +25,6 @@ type NumericField =
 
 type ConfigurationDraft = {
   name: string;
-  soundEnabled: boolean;
-  hapticsEnabled: boolean;
 } & Record<NumericField, string>;
 
 type ConfigurationEditorProps = {
@@ -67,8 +64,6 @@ function createDraft(configuration: TabataConfiguration): ConfigurationDraft {
     roundsPerSet: String(configuration.roundsPerSet),
     setCount: String(configuration.setCount),
     restBetweenSetsSeconds: String(configuration.restBetweenSetsSeconds),
-    soundEnabled: configuration.soundEnabled,
-    hapticsEnabled: configuration.hapticsEnabled,
   };
 }
 
@@ -101,8 +96,8 @@ export function ConfigurationEditor({
       roundsPerSet: parseNumber(draft.roundsPerSet),
       setCount: parseNumber(draft.setCount),
       restBetweenSetsSeconds: parseNumber(draft.restBetweenSetsSeconds),
-      soundEnabled: draft.soundEnabled,
-      hapticsEnabled: draft.hapticsEnabled,
+      soundEnabled: true,
+      hapticsEnabled: true,
     };
     const validation = validateConfiguration(configuration);
     setErrors(validation.errors);
@@ -147,21 +142,6 @@ export function ConfigurationEditor({
         </View>
       ))}
 
-      <CueSwitch
-        label="Sound cues"
-        value={draft.soundEnabled}
-        onValueChange={(soundEnabled) =>
-          setDraft((current) => ({ ...current, soundEnabled }))
-        }
-      />
-      <CueSwitch
-        label="Haptic cues"
-        value={draft.hapticsEnabled}
-        onValueChange={(hapticsEnabled) =>
-          setDraft((current) => ({ ...current, hapticsEnabled }))
-        }
-      />
-
       <Pressable
         accessibilityRole="button"
         onPress={submit}
@@ -179,27 +159,6 @@ function FieldError({ error }: { error?: ConfigurationValidationError }) {
     <Text accessibilityLiveRegion="polite" style={styles.error}>
       {errorLabels[error.field]} {error.message}
     </Text>
-  );
-}
-
-function CueSwitch({
-  label,
-  value,
-  onValueChange,
-}: {
-  label: string;
-  value: boolean;
-  onValueChange: (value: boolean) => void;
-}) {
-  return (
-    <View style={styles.switchRow}>
-      <Text style={styles.label}>{label}</Text>
-      <Switch
-        accessibilityLabel={label}
-        onValueChange={onValueChange}
-        value={value}
-      />
-    </View>
   );
 }
 
@@ -221,12 +180,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
   },
   error: { color: '#ff9c9c', fontSize: 15 },
-  switchRow: {
-    minHeight: 52,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
   button: {
     minHeight: 56,
     alignItems: 'center',

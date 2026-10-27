@@ -10,8 +10,9 @@ Preload short original or properly licensed sounds and play them under ADR-003 w
 
 ## Completed — 2026-10-26
 
-Implemented short original countdown, transition, and completion WAV cues with
-documented provenance and a reproducible generation script.
+Implemented short countdown and transition WAV cues plus a product-owner
+supplied MP3 bell for workout completion, with documented provenance. The WAV
+cues retain a reproducible generation script.
 
 - `expo-audio` 58.0.10 and its required `expo-asset` peer are installed.
 - The config plugins disable microphone access, recording, and background playback.

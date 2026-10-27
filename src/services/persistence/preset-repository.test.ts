@@ -52,6 +52,42 @@ describe('preset repository', () => {
     });
   });
 
+  it('accepts stored disabled cue flags and normalizes them on load', async () => {
+    const storage = new MemoryStorage();
+    storage.values.set(
+      PRESET_STORAGE_KEY,
+      JSON.stringify({
+        schemaVersion: 1,
+        presets: [
+          { ...USER_PRESET, soundEnabled: false, hapticsEnabled: false },
+        ],
+        lastSelectedPresetId: USER_PRESET.id,
+      }),
+    );
+    const repository = createPresetRepository(storage);
+
+    await expect(repository.list()).resolves.toEqual([
+      { ...USER_PRESET, soundEnabled: true, hapticsEnabled: true },
+    ]);
+  });
+
+  it('normalizes disabled cue flags before saving application data', async () => {
+    const storage = new MemoryStorage();
+    const repository = createPresetRepository(storage);
+
+    await repository.save({
+      ...USER_PRESET,
+      soundEnabled: false,
+      hapticsEnabled: false,
+    });
+
+    expect(JSON.parse(storage.values.get(PRESET_STORAGE_KEY) ?? '')).toEqual(
+      expect.objectContaining({
+        presets: [{ ...USER_PRESET, soundEnabled: true, hapticsEnabled: true }],
+      }),
+    );
+  });
+
   it('stores the last selection and clears it when that preset is removed', async () => {
     const repository = createPresetRepository(new MemoryStorage());
     await repository.save(USER_PRESET);

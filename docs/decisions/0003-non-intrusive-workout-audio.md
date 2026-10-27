@@ -1,6 +1,6 @@
 # ADR-003: Non-intrusive workout audio
 
-**Status:** Accepted  
+**Status:** Superseded by [ADR-004](0004-audible-workout-audio.md)
 **Date:** 2026-10-26
 
 ## Decision

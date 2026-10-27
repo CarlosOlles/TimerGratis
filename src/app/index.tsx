@@ -1,7 +1,6 @@
 import { Link, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { colors, spacing } from '@/design/tokens';
 import { SelectedTimerExperience } from '@/features/timer/selected-timer-experience';
@@ -29,33 +28,30 @@ export default function HomeScreen() {
   );
 
   return (
-    <SafeAreaView style={styles.screen}>
-      <SelectedTimerExperience
-        key={selectionVersion}
-        repository={presetRepository}
-        recoveryRepository={recoveryRepository}
-        cueServices={{
-          sound: deviceSoundCueService,
-          haptics: deviceHapticCueService,
-        }}
-        idleContent={
-          <View style={styles.actions}>
-            {destinations.map((destination) => (
-              <Link key={destination.href} href={destination.href} asChild>
-                <Pressable accessibilityRole="button" style={styles.button}>
-                  <Text style={styles.buttonLabel}>{destination.label}</Text>
-                </Pressable>
-              </Link>
-            ))}
-          </View>
-        }
-      />
-    </SafeAreaView>
+    <SelectedTimerExperience
+      key={selectionVersion}
+      repository={presetRepository}
+      recoveryRepository={recoveryRepository}
+      cueServices={{
+        sound: deviceSoundCueService,
+        haptics: deviceHapticCueService,
+      }}
+      idleContent={
+        <View style={styles.actions}>
+          {destinations.map((destination) => (
+            <Link key={destination.href} href={destination.href} asChild>
+              <Pressable accessibilityRole="button" style={styles.button}>
+                <Text style={styles.buttonLabel}>{destination.label}</Text>
+              </Pressable>
+            </Link>
+          ))}
+        </View>
+      }
+    />
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.background },
   actions: { gap: spacing.sm },
   button: {
     minHeight: 48,

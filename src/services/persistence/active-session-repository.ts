@@ -91,7 +91,7 @@ function decodeConfiguration(value: unknown): TabataConfiguration {
   if (!validation.valid) {
     throw new ActiveSessionStorageError('Recovery configuration is invalid');
   }
-  return { ...configuration };
+  return { ...configuration, soundEnabled: true, hapticsEnabled: true };
 }
 
 function decodePhase(

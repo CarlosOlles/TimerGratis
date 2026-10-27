@@ -4,7 +4,7 @@
 
 This file is the durable project context for humans and coding agents. Read it before planning or changing the application. Keep it current when product requirements, architecture, tooling, or important constraints change.
 
-Last updated: 2026-10-26
+Last updated: 2026-10-27
 
 Implementation status: P-001, P-002, P-003, and P-006 are complete on Expo SDK 58 (`expo` 58.0.19), React 19.3, React Native 0.88, and TypeScript 6.0. P-004 recovery code is complete pending its physical-iPhone lifecycle checkpoint. P-005 now has independent haptic, keep-awake, and original audio cue implementations; its physical-iPhone cue matrix remains. The app provides deterministic workout controls, confirmed reset and abandonment, editable and versioned local presets, last-selection restoration, direct Classic editing, immutable active configuration snapshots, timestamp-based recovery across foregrounding and relaunch, and failure-isolated workout cues. Physical-iPhone UI, lifecycle, and cue checks remain assigned to P-009. The history route is still a placeholder.
 
@@ -161,7 +161,7 @@ The static semantic pass exhausted its configured heap while parsing the minifie
 - Large remaining-time display.
 - Clear phase name, current round, total rounds, current set, and total sets.
 - Distinct preparation, work, rest, paused, and completed visual states.
-- Audio and haptic cues that can be enabled independently.
+- Always-enabled audio and haptic cues.
 - Three-second countdown cues before a phase transition.
 - Correct recovery after the app is backgrounded or the screen is locked.
 - Save reusable presets locally.
@@ -347,17 +347,32 @@ Proposed phase colors are a design starting point, not a fixed brand decision:
 - Paused: neutral gray
 - Completion: purple or celebratory accent
 
+Physical-device feedback on 2026-10-26 settled the active-timer treatment: work uses a full-screen green background, rest and between-set rest use red, and the last three seconds of preparation, work, and rest alternate yellow and orange. Active phase labels use large uppercase text, and the selected preset uses a distinct surface treatment. The observation was made on an iPhone 16e running iOS 26.6.1 through Expo Go.
+
 ## Audio, haptics, and background behavior
 
 - Preload sound assets before the first workout.
 - Use short, original or properly licensed sounds. Do not copy the reference site's bundled audio.
-- Sound and haptic settings must be independent.
+- Sound and haptic cues are mandatory and are not exposed as preset settings.
+  Their persisted Boolean fields remain temporarily for version-one schema and
+  recovery compatibility, but application load and creation paths normalize
+  both values to enabled.
 - A cue failure must not stop or alter the timer state.
-- Audio cues respect silent mode, follow the system output route, and mix with other audio without ducking. Interruptions may suppress a cue but never affect or rewind the timer (ADR-003).
+- Audio cues play through the iOS silent switch, remain governed by media
+  volume, follow the system output route, and mix with other audio without
+  ducking. Interruptions may suppress a cue but never affect or rewind the
+  timer. This 2026-10-27 product decision supersedes ADR-003's earlier
+  respect-silent-mode behavior; the ADR must be superseded during
+  implementation.
+- Cue asset mapping is countdown `beep_v2.mp3`, work start `transition.wav`,
+  rest/between-set-rest start `completion.wav`, and workout completion
+  `bell.mp3`. Expo Audio player volume is explicitly set to its documented
+  maximum of `1.0`; no unsupported gain is applied to peak-normalized assets.
 - Test lock-screen and background behavior on a real iPhone.
 - Schedule platform notifications only if needed for long background intervals; do not assume JavaScript timers will run continuously in the background.
 - On foreground/resume, reconcile state from timestamps before rendering or emitting new cues.
 - Do not replay every missed countdown sound after a long suspension.
+- An exploratory Expo Go run on an iPhone 16e (iOS 26.6.1) produced countdown haptics but no audible countdown cue. This is not yet a controlled cue-matrix result because silent mode, output route, and cue settings were not recorded. English and Spanish countdown/WORK/REST audio assets are expected from the product owner and must retain documented provenance.
 
 Live Activities and HealthKit are separate milestones because they introduce native capabilities, entitlements, privacy text, and additional cloud builds.
 
@@ -514,7 +529,6 @@ Resolve these with explicit product decisions rather than silently guessing:
 - Whether the first public release includes Live Activities
 - Whether skip is always visible or placed in an overflow control
 - Whether abandoned sessions appear in history
-- Audio behavior in silent mode and alongside music
 - Whether exercise names are part of the MVP
 - Local persistence library and schema
 - Analytics and crash-reporting policy

@@ -6,7 +6,7 @@ let audioModeReady: Promise<void> | undefined;
 
 function configureAudio(): Promise<void> {
   audioModeReady ??= setAudioModeAsync({
-    playsInSilentMode: false,
+    playsInSilentMode: true,
     interruptionMode: 'mixWithOthers',
     shouldPlayInBackground: false,
   });
@@ -14,7 +14,7 @@ function configureAudio(): Promise<void> {
 }
 
 const players = {
-  countdown: createAudioPlayer(require('../../../assets/audio/countdown.wav'), {
+  countdown: createAudioPlayer(require('../../../assets/audio/beep_v2.mp3'), {
     downloadFirst: true,
   }),
   transition: createAudioPlayer(
@@ -23,13 +23,17 @@ const players = {
       downloadFirst: true,
     },
   ),
-  completion: createAudioPlayer(
-    require('../../../assets/audio/completion.wav'),
-    {
-      downloadFirst: true,
-    },
-  ),
+  rest: createAudioPlayer(require('../../../assets/audio/completion.wav'), {
+    downloadFirst: true,
+  }),
+  completion: createAudioPlayer(require('../../../assets/audio/bell.mp3'), {
+    downloadFirst: true,
+  }),
 };
+
+Object.values(players).forEach((player) => {
+  player.volume = 1;
+});
 
 async function replay(player: AudioPlayer): Promise<void> {
   await configureAudio();
@@ -39,6 +43,11 @@ async function replay(player: AudioPlayer): Promise<void> {
 
 export const deviceSoundCueService = createSoundCueService({
   countdown: () => replay(players.countdown),
-  transition: () => replay(players.transition),
+  transition: (phase) =>
+    replay(
+      phase.kind === 'rest' || phase.kind === 'betweenSets'
+        ? players.rest
+        : players.transition,
+    ),
   completion: () => replay(players.completion),
 });

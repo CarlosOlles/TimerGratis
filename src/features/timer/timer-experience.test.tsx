@@ -38,10 +38,10 @@ describe('<TimerExperience />', () => {
     await fireEvent.press(
       screen.getByRole('button', { name: 'Start workout' }),
     );
-    expect(screen.getByText('Prepare')).toBeOnTheScreen();
+    expect(screen.getByText('PREPARE')).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByRole('button', { name: 'Skip phase' }));
-    expect(screen.getByText('Work')).toBeOnTheScreen();
+    expect(screen.getByText('WORK')).toBeOnTheScreen();
 
     await act(() => jest.advanceTimersByTime(2_500));
     await fireEvent.press(
@@ -56,7 +56,7 @@ describe('<TimerExperience />', () => {
     await fireEvent.press(
       screen.getByRole('button', { name: 'Resume workout' }),
     );
-    expect(screen.getByText('Work')).toBeOnTheScreen();
+    expect(screen.getByText('WORK')).toBeOnTheScreen();
   });
 
   it('keeps the screen awake only after a workout starts', async () => {
@@ -78,7 +78,7 @@ describe('<TimerExperience />', () => {
 
     await act(() => jest.advanceTimersByTime(60_000));
 
-    expect(screen.getByText('Rest')).toBeOnTheScreen();
+    expect(screen.getByText('REST')).toBeOnTheScreen();
     expect(screen.getByText('Round 2 of 8')).toBeOnTheScreen();
     expect(screen.getByLabelText('10 seconds remaining')).toBeOnTheScreen();
   });
@@ -111,7 +111,7 @@ describe('<TimerExperience />', () => {
       expect.any(String),
       expect.any(Array),
     );
-    expect(screen.getByText('Work')).toBeOnTheScreen();
+    expect(screen.getByText('WORK')).toBeOnTheScreen();
 
     await confirmAlert('Reset');
     expect(screen.getByText('Ready')).toBeOnTheScreen();
@@ -187,7 +187,7 @@ describe('<TimerExperience />', () => {
     jest.setSystemTime(1_065_000);
     await act(() => onAppStateChange?.('active'));
 
-    expect(screen.getByText('Rest')).toBeOnTheScreen();
+    expect(screen.getByText('REST')).toBeOnTheScreen();
     expect(screen.getByText('Round 2 of 8')).toBeOnTheScreen();
     expect(recoveryRepository.save).toHaveBeenCalledTimes(2);
     appStateSpy.mockRestore();

@@ -8,7 +8,10 @@ export default function RootLayout() {
   return (
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
       <Stack>
-        <Stack.Screen name="index" options={{ title: 'Timer' }} />
+        <Stack.Screen
+          name="index"
+          options={{ headerShown: false, title: 'Timer' }}
+        />
         <Stack.Screen name="configure" options={{ title: 'Configure' }} />
         <Stack.Screen name="presets" options={{ title: 'Presets' }} />
         <Stack.Screen name="history" options={{ title: 'History' }} />

@@ -1,4 +1,4 @@
-import { TimerMachine } from './engine';
+import { TimerMachine, TimerMachineState } from './engine';
 import { CLASSIC_CONFIGURATION } from './validation';
 
 const compactConfiguration = {
@@ -122,6 +122,33 @@ describe('TimerMachine', () => {
         type: 'countdown',
         secondsRemaining,
       });
+    },
+  );
+
+  it.each([
+    { kind: 'preparation' } as const,
+    { kind: 'work', round: 1, set: 1 } as const,
+    { kind: 'rest', round: 1, set: 1 } as const,
+    { kind: 'betweenSets', completedSet: 1 } as const,
+  ])(
+    'emits one countdown cue in each of the last three seconds of %o',
+    (phase) => {
+      let machine: TimerMachineState = {
+        configuration: CLASSIC_CONFIGURATION,
+        state: { status: 'running' as const, phase, phaseEndsAtMs: 5_000 },
+        emittedEventKeys: [] as readonly string[],
+      };
+      const countdowns = [2_000, 3_000, 4_000].flatMap((nowMs) => {
+        const update = TimerMachine.tick(machine, nowMs);
+        machine = update.machine;
+        return update.events.filter((event) => event.type === 'countdown');
+      });
+
+      expect(countdowns).toEqual([
+        { type: 'countdown', secondsRemaining: 3 },
+        { type: 'countdown', secondsRemaining: 2 },
+        { type: 'countdown', secondsRemaining: 1 },
+      ]);
     },
   );
 

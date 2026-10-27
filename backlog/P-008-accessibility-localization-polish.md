@@ -1,6 +1,6 @@
 # P-008 — Complete accessibility, localization, and visual polish
 
-**Status:** Proposed  
+**Status:** In progress
 **Depends on:** P-003, P-005, P-006, P-007  
 **Enables:** P-009
 

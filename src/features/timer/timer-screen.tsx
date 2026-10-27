@@ -1,5 +1,6 @@
 import { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import {
   ActivePhase,
@@ -24,11 +25,39 @@ type TimerScreenProps = {
 };
 
 const phaseNames: Record<ActivePhase['kind'], string> = {
-  preparation: 'Prepare',
-  work: 'Work',
-  rest: 'Rest',
-  betweenSets: 'Between sets',
+  preparation: 'PREPARE',
+  work: 'WORK',
+  rest: 'REST',
+  betweenSets: 'REST',
 };
+
+function screenColor(
+  state: TimerState,
+  seconds: number,
+  nowMs: number,
+): string {
+  if (state.status === 'running' && seconds > 0 && seconds <= 3) {
+    return Math.floor(nowMs / 500) % 2 === 0
+      ? colors.countdownYellow
+      : colors.countdownOrange;
+  }
+
+  if (state.status === 'running') {
+    switch (state.phase.kind) {
+      case 'preparation':
+        return colors.preparation;
+      case 'work':
+        return colors.work;
+      case 'rest':
+      case 'betweenSets':
+        return colors.rest;
+    }
+  }
+
+  if (state.status === 'paused') return colors.paused;
+  if (state.status === 'completed') return colors.completed;
+  return colors.background;
+}
 
 function secondsForIdle(configuration: TabataConfiguration): number {
   return configuration.preparationSeconds || configuration.workSeconds;
@@ -106,14 +135,25 @@ export function TimerScreen({
   const presentation = statePresentation(state);
   const seconds = displaySeconds(state, configuration, nowMs);
   const progress = progressText(presentation.phase, configuration);
+  const backgroundColor = screenColor(state, seconds, nowMs);
 
   return (
-    <View style={styles.screen}>
+    <SafeAreaView
+      testID="timer-screen"
+      style={[styles.screen, { backgroundColor }]}
+    >
       <Text accessibilityRole="header" style={styles.workoutName}>
         {configuration.name}
       </Text>
       <View accessibilityRole="summary" style={styles.timerRegion}>
-        <Text style={styles.status}>{presentation.status}</Text>
+        <Text
+          style={[
+            styles.status,
+            state.status === 'running' && styles.activeStatus,
+          ]}
+        >
+          {presentation.status}
+        </Text>
         {presentation.phaseName ? (
           <Text style={styles.phaseName}>{presentation.phaseName}</Text>
         ) : null}
@@ -161,7 +201,7 @@ export function TimerScreen({
         ) : null}
       </View>
       {state.status === 'idle' ? idleContent : null}
-    </View>
+    </SafeAreaView>
   );
 }
 
@@ -199,9 +239,9 @@ const styles = StyleSheet.create({
     padding: spacing.lg,
   },
   workoutName: {
-    color: colors.textMuted,
-    fontSize: 20,
-    fontWeight: '600',
+    color: colors.text,
+    fontSize: 30,
+    fontWeight: '800',
     textAlign: 'center',
   },
   timerRegion: { alignItems: 'center', gap: spacing.sm },
@@ -211,7 +251,8 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     textAlign: 'center',
   },
-  phaseName: { color: colors.textMuted, fontSize: 20, fontWeight: '700' },
+  activeStatus: { fontSize: 64, fontWeight: '900' },
+  phaseName: { color: colors.text, fontSize: 28, fontWeight: '800' },
   time: {
     color: colors.text,
     fontSize: 88,

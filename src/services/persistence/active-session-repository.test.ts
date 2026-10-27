@@ -69,6 +69,32 @@ describe('active session repository', () => {
     });
   });
 
+  it('accepts and normalizes disabled cue flags in version-one recovery data', async () => {
+    const storage = new MemoryStorage();
+    const machine = TimerMachine.start(
+      { ...CLASSIC_CONFIGURATION, soundEnabled: false, hapticsEnabled: false },
+      1_000,
+    ).machine;
+    storage.values.set(
+      ACTIVE_SESSION_STORAGE_KEY,
+      JSON.stringify({
+        schemaVersion: 1,
+        id: SESSION_ID,
+        startedAt: STARTED_AT,
+        machine,
+      }),
+    );
+    const repository = createActiveSessionRepository(storage);
+
+    const restored = await repository.load();
+
+    expect(restored?.machine.configuration).toEqual({
+      ...CLASSIC_CONFIGURATION,
+      soundEnabled: true,
+      hapticsEnabled: true,
+    });
+  });
+
   it('clears the recovery document', async () => {
     const repository = createActiveSessionRepository(new MemoryStorage());
     await repository.save({

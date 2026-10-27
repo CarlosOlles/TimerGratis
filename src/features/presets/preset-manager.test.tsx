@@ -112,9 +112,10 @@ describe('<PresetManager />', () => {
     );
     await screen.findByText('Sprints');
 
-    await fireEvent.press(
-      screen.getByRole('button', { name: 'Select Sprints' }),
-    );
+    expect(
+      screen.queryByRole('button', { name: 'Select Sprints' }),
+    ).not.toBeOnTheScreen();
+    await fireEvent.press(screen.getByLabelText('Sprints'));
     await expect(repository.getLastSelectedId()).resolves.toBe(USER_ID);
 
     await first.unmount();
@@ -124,6 +125,31 @@ describe('<PresetManager />', () => {
     expect(
       await screen.findByLabelText('Sprints, selected preset'),
     ).toBeOnTheScreen();
+    expect(screen.getByLabelText('Sprints, selected preset')).toHaveStyle({
+      backgroundColor: '#243b31',
+    });
+    expect(screen.getByLabelText('Sprints, selected preset')).toHaveProp(
+      'accessibilityState',
+      { selected: true },
+    );
+  });
+
+  it('does not select a preset when its Edit control is pressed', async () => {
+    const repository = createPresetRepository(new MemoryStorage());
+    await repository.save({
+      ...CLASSIC_CONFIGURATION,
+      id: USER_ID,
+      name: 'Sprints',
+    });
+    await render(
+      <PresetManager repository={repository} generateId={() => USER_ID} />,
+    );
+    await screen.findByText('Sprints');
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Edit Sprints' }));
+
+    await expect(repository.getLastSelectedId()).resolves.toBeNull();
+    expect(screen.getByLabelText('Workout name')).toBeOnTheScreen();
   });
 
   it('confirms deletion of user-created presets', async () => {
@@ -141,6 +167,7 @@ describe('<PresetManager />', () => {
     await fireEvent.press(
       screen.getByRole('button', { name: 'Delete Sprints' }),
     );
+    await expect(repository.getLastSelectedId()).resolves.toBeNull();
     expect(alertSpy).toHaveBeenCalledWith(
       'Delete Sprints?',
       expect.any(String),

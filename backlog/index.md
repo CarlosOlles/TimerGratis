@@ -25,7 +25,7 @@ Last reviewed: 2026-10-26
 | P-005 | [Provide reliable audio, haptic, and keep-awake behavior](P-005-cues-and-keep-awake.md) | In progress | P-002, P-003 | P-008, P-009 |
 | P-006 | [Support configuration editing and reusable presets](P-006-configuration-and-presets.md) | Done | P-001, P-002 | P-003, P-007, P-008 |
 | P-007 | [Persist workout history and session outcomes](P-007-workout-history.md) | Proposed | P-002, P-004, P-006 | P-008, P-009 |
-| P-008 | [Complete accessibility, localization, and visual polish](P-008-accessibility-localization-polish.md) | Proposed | P-003, P-005, P-006, P-007 | P-009 |
+| P-008 | [Complete accessibility, localization, and visual polish](P-008-accessibility-localization-polish.md) | In progress | P-003, P-005, P-006, P-007 | P-009 |
 | P-009 | [Establish and validate the iOS delivery pipeline](P-009-ios-delivery-pipeline.md) | Proposed | P-001, P-004, P-005, P-007, P-008 | P-010 |
 | P-010 | [Prepare the first public release](P-010-public-release-readiness.md) | Proposed | P-009 | — |
 
@@ -74,6 +74,16 @@ P-003 may begin with the Classic preset before P-006 is complete. Full configura
 2. [P-005-02 — Add haptics and keep-awake behavior](P-005-02-haptics-and-keep-awake.md) — Done
 3. [P-005-03 — Add licensed audio cues](P-005-03-audio-cues.md) — Done
 4. [P-005-04 — Verify cues on a physical iPhone](P-005-04-device-cue-matrix.md) — Ready
+5. [P-005-05 — Strengthen and differentiate audio cues](P-005-05-strengthen-audio-cues.md) — Done
+
+### P-006 follow-up tickets
+
+5. [P-006-05 — Make workout cues mandatory](P-006-05-mandatory-cues.md) — Done
+6. [P-006-06 — Select presets from the whole card](P-006-06-select-preset-card.md) — Done
+
+### P-008 child tickets
+
+1. [P-008-01 — Strengthen the active rest visual](P-008-01-strengthen-rest-visual.md) — Done
 
 ## Suggested delivery sequence
 

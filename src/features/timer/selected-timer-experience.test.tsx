@@ -45,7 +45,7 @@ describe('<SelectedTimerExperience />', () => {
       screen.getByRole('button', { name: 'Start workout' }),
     );
 
-    expect(screen.getByText('Work')).toBeOnTheScreen();
+    expect(screen.getByText('WORK')).toBeOnTheScreen();
     expect(screen.getByLabelText('45 seconds remaining')).toBeOnTheScreen();
   });
 
@@ -82,7 +82,7 @@ describe('<SelectedTimerExperience />', () => {
       />,
     );
 
-    expect(await screen.findByText('Work')).toBeOnTheScreen();
+    expect(await screen.findByText('WORK')).toBeOnTheScreen();
     expect(screen.getByLabelText('15 seconds remaining')).toBeOnTheScreen();
     jest.useRealTimers();
   });

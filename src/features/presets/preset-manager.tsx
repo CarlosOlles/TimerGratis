@@ -195,12 +195,15 @@ export function PresetManager({ repository, generateId }: PresetManagerProps) {
         const selected = preset.id === loadState.selectedId;
         const isClassic = preset.id === CLASSIC_CONFIGURATION.id;
         return (
-          <View
+          <Pressable
             accessibilityLabel={
               selected ? `${preset.name}, selected preset` : preset.name
             }
+            accessibilityRole="button"
+            accessibilityState={{ selected }}
             key={preset.id}
-            style={styles.preset}
+            onPress={() => void select(preset.id)}
+            style={[styles.preset, selected && styles.selectedPreset]}
           >
             <Text style={styles.presetName}>{preset.name}</Text>
             <Text style={styles.details}>
@@ -208,14 +211,7 @@ export function PresetManager({ repository, generateId }: PresetManagerProps) {
               {preset.roundsPerSet} rounds · {preset.setCount} sets
             </Text>
             <View style={styles.actionRow}>
-              {selected ? (
-                <Text style={styles.selected}>Selected</Text>
-              ) : (
-                <SmallButton
-                  label={`Select ${preset.name}`}
-                  onPress={() => void select(preset.id)}
-                />
-              )}
+              {selected ? <Text style={styles.selected}>Selected</Text> : null}
               <SmallButton
                 label={`Edit ${preset.name}`}
                 onPress={() => setEditing({ ...preset })}
@@ -241,7 +237,7 @@ export function PresetManager({ repository, generateId }: PresetManagerProps) {
                 />
               ) : null}
             </View>
-          </View>
+          </Pressable>
         );
       })}
     </ScrollView>
@@ -287,6 +283,11 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
     padding: spacing.md,
+  },
+  selectedPreset: {
+    backgroundColor: colors.selectedSurface,
+    borderColor: colors.work,
+    borderWidth: 2,
   },
   presetName: { color: colors.text, fontSize: 22, fontWeight: '800' },
   details: { color: colors.textMuted, fontSize: 16 },

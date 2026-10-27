@@ -26,8 +26,8 @@ describe('<ConfigurationEditor />', () => {
     expect(
       screen.getByLabelText('Rest between sets seconds'),
     ).toHaveDisplayValue('0');
-    expect(screen.getByRole('switch', { name: 'Sound cues' })).toBeChecked();
-    expect(screen.getByRole('switch', { name: 'Haptic cues' })).toBeChecked();
+    expect(screen.queryByRole('switch', { name: 'Sound cues' })).toBeNull();
+    expect(screen.queryByRole('switch', { name: 'Haptic cues' })).toBeNull();
   });
 
   it('submits a new configuration without mutating the input', async () => {
@@ -45,11 +45,6 @@ describe('<ConfigurationEditor />', () => {
       'Long rounds',
     );
     await fireEvent.changeText(screen.getByLabelText('Work seconds'), '45');
-    await fireEvent(
-      screen.getByRole('switch', { name: 'Sound cues' }),
-      'valueChange',
-      false,
-    );
     await fireEvent.press(
       screen.getByRole('button', { name: 'Use configuration' }),
     );
@@ -58,7 +53,8 @@ describe('<ConfigurationEditor />', () => {
       ...CLASSIC_CONFIGURATION,
       name: 'Long rounds',
       workSeconds: 45,
-      soundEnabled: false,
+      soundEnabled: true,
+      hapticsEnabled: true,
     });
     expect(initial).toEqual(CLASSIC_CONFIGURATION);
   });
@@ -96,26 +92,25 @@ describe('<ConfigurationEditor />', () => {
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
-  it('updates sound and haptic settings independently', async () => {
+  it('normalizes disabled input cues to enabled on submission', async () => {
     const onSubmit = jest.fn();
     await render(
       <ConfigurationEditor
-        initialConfiguration={CLASSIC_CONFIGURATION}
+        initialConfiguration={{
+          ...CLASSIC_CONFIGURATION,
+          soundEnabled: false,
+          hapticsEnabled: false,
+        }}
         onSubmit={onSubmit}
       />,
     );
 
-    await fireEvent(
-      screen.getByRole('switch', { name: 'Haptic cues' }),
-      'valueChange',
-      false,
-    );
     await fireEvent.press(
       screen.getByRole('button', { name: 'Use configuration' }),
     );
 
     expect(onSubmit).toHaveBeenCalledWith(
-      expect.objectContaining({ soundEnabled: true, hapticsEnabled: false }),
+      expect.objectContaining({ soundEnabled: true, hapticsEnabled: true }),
     );
   });
 });

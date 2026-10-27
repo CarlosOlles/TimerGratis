@@ -116,16 +116,16 @@ describe('<TimerScreen /> presentation', () => {
   });
 
   it.each([
-    [{ kind: 'preparation' } as const, 'Prepare', 'Round 1 of 8', 'Set 1 of 1'],
+    [{ kind: 'preparation' } as const, 'PREPARE', 'Round 1 of 8', 'Set 1 of 1'],
     [
       { kind: 'work', round: 3, set: 1 } as const,
-      'Work',
+      'WORK',
       'Round 3 of 8',
       'Set 1 of 1',
     ],
     [
       { kind: 'rest', round: 3, set: 1 } as const,
-      'Rest',
+      'REST',
       'Round 3 of 8',
       'Set 1 of 1',
     ],
@@ -146,6 +146,50 @@ describe('<TimerScreen /> presentation', () => {
     );
   });
 
+  it.each([
+    [{ kind: 'work', round: 1, set: 1 } as const, '#2f9e62'],
+    [{ kind: 'rest', round: 1, set: 1 } as const, '#b83b3b'],
+    [{ kind: 'betweenSets', completedSet: 1 } as const, '#b83b3b'],
+  ])('colors the full active screen for the %s phase', async (phase, color) => {
+    const configuration = { ...CLASSIC_CONFIGURATION, setCount: 2 };
+    await render(
+      <TimerScreen
+        configuration={configuration}
+        state={{ status: 'running', phase, phaseEndsAtMs: 10_000 }}
+        nowMs={4_000}
+      />,
+    );
+
+    expect(screen.getByTestId('timer-screen')).toHaveStyle({
+      backgroundColor: color,
+    });
+  });
+
+  it('alternates yellow and orange during the final three seconds', async () => {
+    const phase = { kind: 'work', round: 1, set: 1 } as const;
+    const { rerender } = await render(
+      <TimerScreen
+        configuration={CLASSIC_CONFIGURATION}
+        state={{ status: 'running', phase, phaseEndsAtMs: 10_000 }}
+        nowMs={7_000}
+      />,
+    );
+    expect(screen.getByTestId('timer-screen')).toHaveStyle({
+      backgroundColor: '#f5c542',
+    });
+
+    await rerender(
+      <TimerScreen
+        configuration={CLASSIC_CONFIGURATION}
+        state={{ status: 'running', phase, phaseEndsAtMs: 10_000 }}
+        nowMs={7_500}
+      />,
+    );
+    expect(screen.getByTestId('timer-screen')).toHaveStyle({
+      backgroundColor: '#ef7d22',
+    });
+  });
+
   it('presents between-set rest without relying on color', async () => {
     const configuration = { ...CLASSIC_CONFIGURATION, setCount: 2 };
     await render(
@@ -160,7 +204,7 @@ describe('<TimerScreen /> presentation', () => {
       />,
     );
 
-    expect(screen.getByText('Between sets')).toBeOnTheScreen();
+    expect(screen.getByText('REST')).toBeOnTheScreen();
     expect(screen.getByText('Next: Round 1 of 8')).toBeOnTheScreen();
     expect(screen.getByText('Next: Set 2 of 2')).toBeOnTheScreen();
   });
@@ -179,7 +223,7 @@ describe('<TimerScreen /> presentation', () => {
     );
 
     expect(screen.getByText('Paused')).toBeOnTheScreen();
-    expect(screen.getByText('Work')).toBeOnTheScreen();
+    expect(screen.getByText('WORK')).toBeOnTheScreen();
     expect(screen.getByLabelText('13 seconds remaining')).toHaveTextContent(
       '00:13',
     );
