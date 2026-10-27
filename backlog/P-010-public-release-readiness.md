@@ -44,3 +44,7 @@ Turn the validated MVP into a supportable, privacy-reviewed, legally distributab
 ## Blocking product decisions
 
 Settle HealthKit, Live Activities, analytics, crash reporting, monetization, final branding, privacy-policy hosting, and support-site ownership before release sign-off.
+
+## Child tickets
+
+- [P-010-01 — Investigate cost-recovery monetization](P-010-01-investigate-cost-recovery-monetization.md)

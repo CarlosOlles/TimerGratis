@@ -1,52 +1,119 @@
-# P-008 — Complete accessibility, localization, and visual polish
+# P-008 — Complete accessibility, localization, and whole-app UI/UX polish
 
 **Status:** In progress
-**Depends on:** P-003, P-005, P-006, P-007  
+**Depends on:** P-003, P-005, P-006, P-007
 **Enables:** P-009
 
 ## Outcome
 
-Make the complete MVP understandable and operable in English and Spanish across supported accessibility settings and realistic gym conditions.
+Make the complete MVP coherent, readable, and operable in English and Spanish
+across every route, timer state, overlay, supported layout, and accessibility
+setting in realistic gym conditions.
 
-## Scope
+The detailed current-state audit, standards comparison, page-by-page findings,
+priorities, design gate, and verification matrix are defined in
+[P-008-05 — Audit and refine the complete application UI/UX](P-008-05-refine-phase-label-and-language-control.md).
+That child ticket is the whole-app design and polish capstone for this parent,
+not only a fix for the rest label and language control.
 
+## Complete product scope
+
+- Audit and refine the navigation shell and every route: home/timer,
+  configuration, presets, and history.
+- Cover loading, error, empty, ready, active, paused, completed, selected, edit,
+  validation, and destructive-confirmation states.
 - Centralize and translate all user-facing strings in English and Spanish.
-- Add meaningful accessibility roles, names, values, hints, and focus behavior.
-- Verify sufficient contrast, Dynamic Type behavior, touch targets, and non-color state indicators.
-- Respect reduced-motion settings and avoid unnecessary active-timer animation.
-- Apply a consistent dark, gym-friendly design system and supported appearance behavior.
-- Resolve overflow and layout issues in key screens and states.
+- Define a consistent visual system for typography, spacing, surfaces, inputs,
+  buttons, focus, selection, destructive actions, and transient states.
+- Make information hierarchy and the primary action immediately clear on every
+  screen, especially during a workout.
+- Add meaningful accessibility roles, names, values, hints, focus behavior,
+  reading order, and timer announcements.
+- Verify safe areas, touch targets, contrast, Dynamic Type, reflow, keyboard
+  operation, and non-color status indicators.
+- Respect reduced motion and avoid unnecessary active-timer animation.
+- Establish a coherent dark-only or adaptive appearance policy; do not mix a
+  system-themed navigator with unrelated fixed-dark page styling.
+- Preserve an active timer that requires no scrolling at standard text size.
+- Support narrow iPhones first and constrain content sensibly on web/tablet.
 
-## Acceptance criteria
+## Governing standards
 
-- Every MVP screen and state is usable in English and Spanish without clipped critical content.
-- Core flows are operable with VoiceOver and expose current timer status meaningfully.
-- Phase meaning never relies on color alone, and contrast meets the chosen accessibility standard.
-- Supported Dynamic Type sizes preserve access to essential information and controls.
-- Reduced-motion preferences are honored and the active timer requires no scrolling.
+- Apple Human Interface Guidelines for layout, hierarchy, safe areas,
+  localization, Dynamic Type, and practical 44 × 44 pt touch targets.
+- WCAG 2.2 AA for use of color, text and non-text contrast, resize/reflow,
+  keyboard access, visible/unobscured focus, and minimum target size.
+- React Native accessibility semantics and the project conventions in
+  `AGENTS.md` and `memory.md`.
 
-## Verification
+The exact criteria and official references are recorded in P-008-05.
 
-- Automated tests detect missing translation keys and cover essential accessibility labels/states.
-- Manual checks cover both languages, large text, reduced motion, light/dark behavior, and contrast.
-- Physical-iPhone checks cover VoiceOver and readability at a typical gym viewing distance.
+## Parent acceptance criteria
 
-## Child-ticket themes for the next iteration
+- Every MVP page, window, and state in P-008-05's audit matrix has an approved
+  design and is usable in both languages without clipped critical content.
+- Each screen has one clear page hierarchy and primary action; navigation,
+  secondary actions, and destructive actions are consistent and subordinate.
+- Core flows are operable with VoiceOver and keyboard/web access, with correct
+  roles, names, state, focus order, focus restoration, and announcements.
+- Phase, selection, outcome, validation, and destructive meaning never relies
+  only on color; measured contrast meets the selected WCAG 2.2 AA thresholds.
+- Supported Dynamic Type sizes preserve essential information and controls.
+- The active timer is readable at gym distance and requires no scrolling at
+  standard text size on the smallest supported target iPhone.
+- English and Spanish layouts work across headers, forms, cards, dialogs, and
+  timer states, including full `DESCANSO` and compact accessible `EN`/`ES`.
+- Reduced-motion behavior, light/dark appearance policy, and responsive
+  web/tablet behavior are defined and verified.
+- Loading, error/retry, empty, populated, selected, pressed, focused, disabled,
+  validation, and confirmation states are covered where applicable.
+- Automated gates pass, browser comparison matches approved mockups, and the
+  physical-iPhone checklist is complete or explicitly handed to P-009.
 
-- Localization foundation and English/Spanish catalogs.
-- Accessible semantics and announcements.
-- Dynamic Type and responsive layout.
-- Contrast and non-color phase treatment.
-- Reduced-motion behavior.
-- Cross-screen visual-system polish.
+## Design and implementation procedure
 
-## Product decision
+1. Complete P-008-05's source-backed audit and record open product decisions.
+2. Use `frontend-ui-engineering` to produce the design contract and required
+   English/Spanish, standard/large-text, narrow-iPhone mockup matrix.
+3. Review and approve mockups before production UI changes.
+4. Split P-008-05 into P0/P1/P2 implementation children if one change would be
+   too large to review and verify safely; update `backlog/index.md` if split.
+5. Implement shared primitives and page changes without changing timer-domain
+   behavior, persistence guarantees, or active configuration snapshots.
+6. Use `browser-testing-with-devtools` for responsive, accessibility-tree,
+   keyboard, console, and screenshot comparison of the web export.
+7. Run required automated gates and complete the physical-iPhone matrix.
 
-Settle the final product name before the release localization pass; temporary working-name strings must remain centralized.
+## Verification summary
+
+- Automated tests cover affected routes/states, locales, semantics, validation,
+  confirmations, and behavior preservation.
+- Browser checks cover 320, 375, 390, 768, 1024, and 1440 CSS-pixel widths,
+  both locales, keyboard/focus, accessibility tree, contrast, and console.
+- Physical-iPhone checks cover safe areas, standard/large text, VoiceOver,
+  reduced motion, appearance, gym-distance reading, low-precision operation,
+  workout flow, and preset create/edit/select/delete flow.
+- Required commands are `npm.cmd test`, `npm.cmd run typecheck`,
+  `npm.cmd run lint`, `npm.cmd run format:check`, and
+  `npx.cmd expo export --platform web`.
+
+## Product decisions still requiring approval
+
+- Final product name before release localization.
+- Permanent Skip-control placement.
+- Dark-only versus adaptive light/dark appearance.
+- Largest supported Dynamic Type category and the approved active-screen
+  fallback at extreme sizes.
+
+Do not settle these implicitly during implementation.
 
 ## Child tickets
 
-- [P-008-01 — Strengthen the active rest visual](P-008-01-strengthen-rest-visual.md)
-- [P-008-02 — Fix the presets header and safe-area overlap](P-008-02-fix-presets-header-overlap.md)
-- [P-008-03 — Add English and Spanish language selection](P-008-03-add-english-spanish-language-control.md)
-- [P-008-04 — Show localized motivation after workout completion](P-008-04-show-localized-completion-motivation.md)
+- [P-008-01 — Strengthen the active rest visual](P-008-01-strengthen-rest-visual.md) — Done
+- [P-008-02 — Fix the presets header and safe-area overlap](P-008-02-fix-presets-header-overlap.md) — In progress
+- [P-008-03 — Add English and Spanish language selection](P-008-03-add-english-spanish-language-control.md) — In progress
+- [P-008-04 — Show localized motivation after workout completion](P-008-04-show-localized-completion-motivation.md) — In progress
+- [P-008-05 — Audit and refine the complete application UI/UX](P-008-05-refine-phase-label-and-language-control.md) — Ready
+
+P-008 cannot be marked Done until P-008-05's whole-app acceptance criteria and
+verification are complete, in addition to the earlier child-ticket outcomes.
