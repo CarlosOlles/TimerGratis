@@ -1,4 +1,4 @@
-# Tabata Gym Timer
+# TimerGratis
 
 An iPhone-first interval timer built with Expo, React Native, Expo Router, and strict TypeScript. Development is supported on Windows; iOS builds are produced with EAS and exercised on a physical iPhone.
 

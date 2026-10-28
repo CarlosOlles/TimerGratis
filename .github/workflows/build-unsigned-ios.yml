@@ -7,10 +7,6 @@ on:
         description: Full 40-character commit SHA to build
         required: true
         type: string
-      bundle_identifier:
-        description: Reverse-DNS iOS bundle identifier
-        required: true
-        type: string
 
 permissions:
   contents: read
@@ -24,7 +20,7 @@ jobs:
     runs-on: macos-26
     timeout-minutes: 60
     env:
-      IOS_BUNDLE_IDENTIFIER: ${{ inputs.bundle_identifier }}
+      IOS_BUNDLE_IDENTIFIER: com.colles.timergratis
       EXPECTED_COMMIT: ${{ inputs.commit_sha }}
       XCODE_PATH: /Applications/Xcode_26.4.1.app/Contents/Developer
     steps:
@@ -68,6 +64,7 @@ jobs:
           set -euo pipefail
           npm ci
           npx expo install --check
+          node -e "const c=require('./app.json'); if(c.expo.ios.bundleIdentifier!==process.env.IOS_BUNDLE_IDENTIFIER) process.exit(1)"
 
       - name: Generate the disposable iOS project
         shell: bash
@@ -106,8 +103,8 @@ jobs:
 
           mkdir -p artifact/Payload
           cp -R "$app" artifact/Payload/
-          ditto -c -k --sequesterRsrc --keepParent artifact/Payload artifact/tabata-gym-timer-unsigned.ipa
-          shasum -a 256 artifact/tabata-gym-timer-unsigned.ipa > artifact/tabata-gym-timer-unsigned.ipa.sha256
+          ditto -c -k --sequesterRsrc --keepParent artifact/Payload artifact/timer-gratis-unsigned.ipa
+          shasum -a 256 artifact/timer-gratis-unsigned.ipa > artifact/timer-gratis-unsigned.ipa.sha256
 
           {
             echo "source_commit=$(git rev-parse HEAD)"
@@ -124,8 +121,8 @@ jobs:
         with:
           name: unsigned-ios-${{ inputs.commit_sha }}
           path: |
-            artifact/tabata-gym-timer-unsigned.ipa
-            artifact/tabata-gym-timer-unsigned.ipa.sha256
+            artifact/timer-gratis-unsigned.ipa
+            artifact/timer-gratis-unsigned.ipa.sha256
             artifact/build-metadata.txt
           if-no-files-found: error
           retention-days: 3

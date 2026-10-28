@@ -6,14 +6,14 @@ This runbook is an experimental personal-device workflow, not App Store distribu
 
 1. Push the exact commit to GitHub and copy its full 40-character SHA with `git rev-parse HEAD`.
 2. In GitHub, open **Actions > Build unsigned iOS IPA > Run workflow**.
-3. Enter the full commit SHA and a reverse-DNS bundle identifier you control, such as `com.example.tabatagymtimer`. Reuse this exact value for every refresh. The final product identifier remains a P-009 decision.
+3. Confirm the workflow uses the settled `com.colles.timergratis` bundle identifier.
 4. Confirm the run used the requested commit and passed the toolchain, dependency, CNG, Release-build, bundle, and asset checks.
 5. Download the `unsigned-ios-<commit>` artifact before its three-day expiry.
 6. From PowerShell, compare its checksum:
 
    ```powershell
-   Get-FileHash .\tabata-gym-timer-unsigned.ipa -Algorithm SHA256
-   Get-Content .\tabata-gym-timer-unsigned.ipa.sha256
+   Get-FileHash .\timer-gratis-unsigned.ipa -Algorithm SHA256
+   Get-Content .\timer-gratis-unsigned.ipa.sha256
    ```
 
 The workflow intentionally contains no Apple or Expo credentials. Do not add them.

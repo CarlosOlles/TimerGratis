@@ -4,20 +4,20 @@ Do not mark a row passed without observed evidence from the target iPhone. Attac
 
 ## Build identity
 
-| Field                                  | Value   |
-| -------------------------------------- | ------- |
-| Test date/time and timezone            | Pending |
-| Tester                                 | Pending |
-| Git commit SHA                         | Pending |
-| IPA SHA-256                            | Pending |
-| GitHub Actions run URL                 | Pending |
-| Repository visibility / billed minutes | Pending |
-| Xcode / Node / npm / CocoaPods         | Pending |
-| Sideloadly version / source URL        | Pending |
-| iPhone model / iOS version             | Pending |
-| Requested bundle identifier            | Pending |
-| Effective signed identifier            | Pending |
-| Entitlements before / after signing    | Pending |
+| Field                                  | Value                   |
+| -------------------------------------- | ----------------------- |
+| Test date/time and timezone            | Pending                 |
+| Tester                                 | Pending                 |
+| Git commit SHA                         | Pending                 |
+| IPA SHA-256                            | Pending                 |
+| GitHub Actions run URL                 | Pending                 |
+| Repository visibility / billed minutes | Pending                 |
+| Xcode / Node / npm / CocoaPods         | Pending                 |
+| Sideloadly version / source URL        | Pending                 |
+| iPhone model / iOS version             | Pending                 |
+| Requested bundle identifier            | `com.colles.timergratis` |
+| Effective signed identifier            | Pending                 |
+| Entitlements before / after signing    | Pending                 |
 
 ## Installation and offline operation
 

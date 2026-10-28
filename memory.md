@@ -1,4 +1,4 @@
-# Tabata Gym Timer — Project Memory
+# TimerGratis — Project Memory
 
 ## Purpose of this document
 
@@ -12,9 +12,9 @@ P-009-01 now has a pinned, least-privilege GitHub Actions workflow for an
 unsigned standalone iOS Release IPA plus a Windows/Sideloadly runbook and
 device evidence matrix. The free-account path remains experimental: no GitHub
 build, Sideloadly install, seven-day refresh, data preservation, or physical
-iPhone result is accepted until recorded. The final bundle identifier remains
-open and is supplied as a manual build input; EAS/TestFlight remains the
-supported fallback.
+iPhone result is accepted until recorded. Builds use the settled
+`com.colles.timergratis` identifier; EAS/TestFlight remains the supported
+fallback.
 
 The 2026-10-28 P-010-01 product direction keeps the app free to download and
 use, with ads eligible only during rest, between-set rest, and after durable
@@ -30,7 +30,8 @@ Build an iPhone-first Tabata and interval-training app for gym use. It should be
 
 The product is inspired by the behavior of [timertabata.com](https://timertabata.com/), but it is not intended to reproduce the site's branding, source code, artwork, affiliate content, analytics, or implementation defects.
 
-Working name: **Tabata Gym Timer**. The final product name, bundle identifier, icon, and brand system are undecided.
+Product name: **TimerGratis**. The iOS bundle identifier is
+`com.colles.timergratis`. The final icon and broader brand system remain open.
 
 ## Primary user and context
 

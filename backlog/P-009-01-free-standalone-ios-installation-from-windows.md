@@ -67,7 +67,8 @@ Record and re-check these observations when implementation begins:
   `false`. Current cues are short foreground sound effects. Enabling iOS audio
   background mode is a separate product/technical decision and must not be
   treated as a guarantee that JavaScript timers will continue executing.
-- The icon configuration exists, but the final app name, bundle identifier,
+- The app name is TimerGratis and its iOS bundle identifier is
+  `com.colles.timergratis`. The icon configuration exists, but the final icon
   and minimum supported iOS version remain P-009 decisions.
 
 ## Functional and technical requirements
@@ -362,8 +363,8 @@ On 2026-10-28, the repository-side portion entered device validation:
   pins Node 22.23.2, Xcode 26.4.1, CocoaPods 1.17.0, and GitHub actions by full
   commit SHA; validates the embedded bundle and audio assets; and retains only
   the IPA, checksum, and non-secret metadata for three days.
-- `app.config.js` accepts a validated `IOS_BUNDLE_IDENTIFIER` at build time so
-  the still-open final bundle-identifier decision is not silently resolved.
+- `app.json` records TimerGratis and the settled `com.colles.timergratis`
+  identifier; the workflow verifies and uses that identifier.
 - `docs/ios-free-installation-feasibility.md` records the dated source,
   security, and conditional go/no-go assessment.
 - `docs/ios-free-installation-runbook.md` covers build, installation, refresh,

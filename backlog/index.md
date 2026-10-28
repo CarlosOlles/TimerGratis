@@ -1,4 +1,4 @@
-# Tabata Gym Timer — Backlog
+# TimerGratis — Backlog
 
 This backlog tracks high-level parent tickets derived from [`../memory.md`](../memory.md). These tickets define implementation outcomes and dependency boundaries; they are intentionally too large to implement directly. A later planning iteration should split each parent into small, independently verifiable implementation tickets.
 
