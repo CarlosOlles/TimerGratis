@@ -171,8 +171,11 @@ export function TimerScreen({
           <Text style={styles.phaseName}>{presentation.phaseName}</Text>
         ) : null}
         <Text
+          accessibilityRole="timer"
           accessibilityLabel={t('secondsRemaining', { count: seconds })}
-          accessibilityLiveRegion="polite"
+          adjustsFontSizeToFit
+          minimumFontScale={0.55}
+          numberOfLines={1}
           style={styles.time}
         >
           {formatTime(seconds)}
@@ -284,7 +287,12 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     textAlign: 'center',
   },
-  activeStatus: { fontSize: 64, fontWeight: '900' },
+  activeStatus: {
+    flexShrink: 1,
+    fontSize: 56,
+    fontWeight: '900',
+    maxWidth: '100%',
+  },
   phaseName: { color: colors.text, fontSize: 28, fontWeight: '800' },
   time: {
     color: colors.text,
@@ -292,6 +300,7 @@ const styles = StyleSheet.create({
     fontVariant: ['tabular-nums'],
     fontWeight: '900',
     letterSpacing: -3,
+    maxWidth: '100%',
   },
   progressGroup: { gap: spacing.xs },
   progress: {

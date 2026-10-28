@@ -179,7 +179,11 @@ export function PresetManager({
   };
 
   return (
-    <ScrollView contentContainerStyle={styles.content}>
+    <ScrollView
+      contentInsetAdjustmentBehavior="automatic"
+      contentContainerStyle={styles.content}
+      testID="preset-list"
+    >
       {showPageHeader ? (
         <View style={styles.headerRow}>
           <Text accessibilityRole="header" style={styles.title}>
@@ -275,7 +279,13 @@ function SmallButton({
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
-  content: { gap: spacing.md, padding: spacing.lg },
+  content: {
+    alignSelf: 'center',
+    gap: spacing.md,
+    maxWidth: 720,
+    padding: spacing.lg,
+    width: '100%',
+  },
   center: {
     flex: 1,
     justifyContent: 'center',

@@ -1,6 +1,6 @@
 # P-010-01 — Investigate cost-recovery monetization
 
-**Status:** Proposed  
+**Status:** In progress
 **Parent:** [P-010](P-010-public-release-readiness.md)  
 **Depends on:** P-003
 
@@ -10,24 +10,28 @@ Identify a proportionate way for the app to recover the mandatory €99 annual
 Apple Developer Program fee without turning profit maximization into a product
 goal or compromising the timer experience.
 
-The preferred hypothesis to evaluate first is showing ads only while the timer
-is in a rest or between-set-rest phase. An ad must never pause, delay, obscure,
-reset, or otherwise affect the countdown.
+The selected direction to evaluate is keeping the app free to download and use,
+showing ads only during rest, between-set rest, or after durable workout
+completion, and offering a one-time in-app purchase that removes ads. An ad
+must never pause, delay, obscure, reset, or otherwise affect the countdown or
+completion experience. A low-price paid app is rejected because it conflicts
+with free access.
 
 ## Investigation scope
 
 - Estimate the usage and ad impressions required to recover approximately €99
   per year, including ad-network and App Store deductions where applicable.
-- Evaluate rest-only ads against less intrusive alternatives such as a tip jar,
-  optional one-time support purchase, or another cost-recovery model.
+- Evaluate rest-and-completion ads with a one-time Remove Ads purchase against
+  less intrusive alternatives such as a tip jar, support-only purchase, or no
+  monetization.
 - Check current Apple App Review, privacy, consent, age-rating, and advertising
   requirements, and document the sources and the date reviewed.
 - Assess candidate ad providers for Expo SDK 58 and CNG compatibility, native
   dependency and EAS-build impact, maintenance, privacy/data collection,
   consent requirements, geographic availability, minimum payout, and licensing.
-- Prototype or mock the rest-state placement closely enough to determine
-  whether the timer, phase label, progress, and controls remain continuously
-  visible and accessible on the target iPhone.
+- Prototype or mock the rest and post-completion placements closely enough to
+  determine whether timer information, completion results, navigation, and
+  controls remain continuously visible and accessible on the target iPhone.
 - Define failure behavior for unavailable, slow, malformed, or blocked ads. The
   timer must continue normally and the layout must remain usable without an ad.
 - Compare expected revenue with implementation, compliance, moderation,
@@ -35,18 +39,20 @@ reset, or otherwise affect the countdown.
 
 ## Acceptance criteria
 
-- A dated decision brief compares rest-only advertising with at least two less
-  intrusive cost-recovery options and recommends adoption, a different model,
-  or no monetization.
+- A dated decision brief compares rest-and-completion advertising with a
+  one-time Remove Ads purchase against at least two alternatives and recommends
+  adoption, a different model, or no monetization.
 - Revenue estimates state their assumptions and show whether recovering the
   €99 annual fee is realistically achievable without designing for profit.
-- The rest-only ad assessment proves that ad loading and display are isolated
-  from timer state, deadlines, reconciliation, cues, and controls.
+- The ad assessment defines a mandatory Definition of Done proving that ad
+  loading, display, failure, and purchase state are isolated from timer state,
+  deadlines, reconciliation, cues, completion persistence, and controls.
 - The brief records applicable Apple and provider rules, privacy disclosures,
   consent needs, data flows, age-rating implications, and Expo/EAS integration
   constraints using current primary sources.
-- A rest-screen mockup covers standard and large Dynamic Type, VoiceOver,
-  narrow-iPhone layout, failed/no-fill loading, and both English and Spanish.
+- Rest and completion mockups cover standard and large Dynamic Type, VoiceOver,
+  narrow-iPhone layout, Remove Ads, failed/no-fill loading, and both English and
+  Spanish.
 - Any recommended implementation is split into separately reviewable backlog
   tickets and remains blocked until the product owner approves the model.
 
@@ -61,6 +67,30 @@ reset, or otherwise affect the countdown.
 - Confirm that this investigation introduces no SDK, tracking, consent flow,
   account system, or production ad code.
 
+## Optional implementation skills
+
+- Use `ui-skills-root` to select only the UI-skills context needed for the rest
+  and completion mockups.
+- `improve-ui` may help assess the mockup against the existing timer hierarchy;
+  `baseline-ui` may help refine spacing, typography, and placement without
+  reducing countdown or control prominence.
+- `fixing-accessibility` may support the mockup's large-text, VoiceOver,
+  keyboard/web, contrast, focus, and no-fill/error-state review. Native React
+  Native semantics and the required physical-iPhone handoff remain
+  authoritative.
+- `fixing-motion-performance` may be used if a candidate format includes
+  motion, so ad animation cannot degrade timer rendering or conflict with
+  reduced-motion behavior.
+- `create-design-md` may capture an approved monetization-surface design
+  contract if the investigation recommends implementation.
+- `fixing-metadata` is relevant only to a separately approved public HTML
+  support, privacy, or marketing surface; it does not expand this ticket's
+  scope or authorize creating that surface.
+
+These skills are optional aids. They do not authorize an ad SDK, tracking,
+production monetization, or a decision that bypasses current Apple/provider
+sources and explicit product-owner approval.
+
 ## Boundaries
 
 - This ticket investigates and recommends; it does not authorize monetization
@@ -68,8 +98,9 @@ reset, or otherwise affect the countdown.
 - Do not collect or share personal, health, workout, or device data merely to
   improve ad targeting. Contextual/non-personalized advertising is the default
   hypothesis if advertising remains viable.
-- Do not show ads during preparation, work, pause, completion, configuration,
-  or destructive confirmation flows without a later explicit product decision.
+- Do not show ads during preparation, work, pause, configuration, or destructive
+  confirmation flows. Post-completion is eligible only after completion is
+  durably recorded and results, controls, and navigation remain unobstructed.
 - Do not let ad availability, rendering, or interaction influence timer-domain
   state or the absolute deadline used for the countdown.
 
@@ -81,3 +112,19 @@ reset, or otherwise affect the countdown.
   the product owner approves a monetization model.
 
 **Estimated scope:** Small (research and product decision; no production code)
+
+## Investigation result (2026-10-28)
+
+The dated decision brief is in
+`docs/product/monetization-decision-brief.md`; the rest-state concept and
+accessibility/failure specification are in
+`docs/product/rest-ad-mockup.md`. The selected direction is a free app with ads
+limited to rest and post-completion surfaces plus a one-time Remove Ads
+purchase. A low-price paid app is rejected. No SDK, StoreKit product, tracking,
+consent flow, account, or production ad code was added.
+
+This ticket remains In progress until completion and Remove Ads states are
+added to the mockup/specification and it receives its
+narrow-viewport/physical-iPhone review. Monetization implementation remains
+blocked on separately reviewable product, compliance, implementation, and
+verification tickets.

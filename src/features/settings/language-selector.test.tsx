@@ -28,6 +28,9 @@ describe('<LanguageSelector />', () => {
       'accessibilityState',
       { selected: true },
     );
+    expect(screen.getByText('EN')).toBeOnTheScreen();
+    expect(screen.getByText('ES')).toBeOnTheScreen();
+    expect(screen.queryByText('English')).not.toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('radio', { name: 'Spanish' }));
     expect(setLocale).toHaveBeenCalledWith('es');
   });
@@ -54,5 +57,6 @@ describe('<LanguageSelector />', () => {
       'accessibilityState',
       { selected: true },
     );
+    expect(screen.getByText('ES')).toBeOnTheScreen();
   });
 });

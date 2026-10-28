@@ -4,9 +4,25 @@
 
 This file is the durable project context for humans and coding agents. Read it before planning or changing the application. Keep it current when product requirements, architecture, tooling, or important constraints change.
 
-Last updated: 2026-10-27
+Last updated: 2026-10-28
 
-Implementation status: P-001, P-002, and P-003 are complete on Expo SDK 58 (`expo` 58.0.19), React 19.3, React Native 0.88, and TypeScript 6.0. P-006's functional preset work and selected-card label cleanup are implemented. P-004 recovery code is complete pending its physical-iPhone lifecycle checkpoint. P-005 now has independent haptic, keep-awake, original audio cue implementations, and per-cue volume balancing; its controlled physical-iPhone cue matrix remains. The app provides deterministic workout controls, confirmed reset and abandonment, editable and versioned local presets, last-selection restoration, direct Classic editing, immutable active configuration snapshots, timestamp-based recovery across foregrounding and relaunch, and failure-isolated workout cues. English/Spanish localization, the single-header presets layout, and localized completion motivation are implemented pending physical-iPhone accessibility and layout checks. Workout history remains pending. Physical-iPhone UI, lifecycle, and cue checks remain assigned to P-009.
+Implementation status: P-001, P-002, and P-003 are complete on Expo SDK 58 (`expo` 58.0.20), React 19.3, React Native 0.88, and TypeScript 6.0. P-006's functional preset work and selected-card label cleanup are implemented. P-004 recovery code is complete pending its physical-iPhone lifecycle checkpoint. P-005 now has independent haptic, keep-awake, original audio cue implementations, and per-cue volume balancing; its controlled physical-iPhone cue matrix remains. The app provides deterministic workout controls, confirmed reset and abandonment, editable and versioned local presets, last-selection restoration, direct Classic editing, immutable active configuration snapshots, timestamp-based recovery across foregrounding and relaunch, and failure-isolated workout cues. English/Spanish localization, the single-header presets layout, localized completion motivation, compact accessible language controls, and initial responsive UI constraints are implemented pending the remaining P-008 design approvals, browser audit, and physical-iPhone accessibility/layout checks. Workout history remains pending. Physical-iPhone UI, lifecycle, and cue checks remain assigned to P-009.
+
+P-009-01 now has a pinned, least-privilege GitHub Actions workflow for an
+unsigned standalone iOS Release IPA plus a Windows/Sideloadly runbook and
+device evidence matrix. The free-account path remains experimental: no GitHub
+build, Sideloadly install, seven-day refresh, data preservation, or physical
+iPhone result is accepted until recorded. The final bundle identifier remains
+open and is supplied as a manual build input; EAS/TestFlight remains the
+supported fallback.
+
+The 2026-10-28 P-010-01 product direction keeps the app free to download and
+use, with ads eligible only during rest, between-set rest, and after durable
+workout completion, plus an optional one-time Remove Ads purchase. A low-price
+paid app is rejected. Ads and purchase state must never stop or alter the timer
+or gate its completion experience. This direction does not yet approve
+StoreKit, an ad SDK, tracking, or consent flows; those require separate product,
+privacy, implementation, and physical-device verification tickets.
 
 ## Product vision
 

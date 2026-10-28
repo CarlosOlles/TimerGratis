@@ -89,11 +89,15 @@ P-003 may begin with the Classic preset before P-006 is complete. Full configura
 2. [P-008-02 — Fix the presets header and safe-area overlap](P-008-02-fix-presets-header-overlap.md) — In progress
 3. [P-008-03 — Add English and Spanish language selection](P-008-03-add-english-spanish-language-control.md) — In progress
 4. [P-008-04 — Show localized motivation after workout completion](P-008-04-show-localized-completion-motivation.md) — In progress
-5. [P-008-05 — Audit and refine the complete application UI/UX](P-008-05-refine-phase-label-and-language-control.md) — Ready
+5. [P-008-05 — Audit and refine the complete application UI/UX](P-008-05-refine-phase-label-and-language-control.md) — In progress
+
+### P-009 child tickets
+
+1. [P-009-01 — Implement Free Standalone iOS Installation and Deployment from Windows](P-009-01-free-standalone-ios-installation-from-windows.md) — In progress
 
 ### P-010 child tickets
 
-1. [P-010-01 — Investigate cost-recovery monetization](P-010-01-investigate-cost-recovery-monetization.md) — Proposed
+1. [P-010-01 — Investigate cost-recovery monetization](P-010-01-investigate-cost-recovery-monetization.md) — In progress
 
 ## Suggested delivery sequence
 

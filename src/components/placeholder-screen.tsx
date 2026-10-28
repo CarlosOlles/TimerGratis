@@ -24,7 +24,15 @@ export function PlaceholderScreen({
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: '#101214' },
-  content: { flex: 1, justifyContent: 'center', padding: 24, gap: 12 },
+  content: {
+    alignSelf: 'center',
+    flex: 1,
+    justifyContent: 'center',
+    maxWidth: 720,
+    padding: 24,
+    gap: 12,
+    width: '100%',
+  },
   title: { color: '#ffffff', fontSize: 32, fontWeight: '800' },
   description: { color: '#c5cbd3', fontSize: 18, lineHeight: 26 },
 });

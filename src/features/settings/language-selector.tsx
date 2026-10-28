@@ -15,12 +15,14 @@ export function LanguageSelector() {
       <Text style={styles.label}>{t('language')}</Text>
       <View style={styles.options}>
         <LanguageOption
+          code="EN"
           label={t('english')}
           locale="en"
           selected={locale === 'en'}
           onPress={setLocale}
         />
         <LanguageOption
+          code="ES"
           label={t('spanish')}
           locale="es"
           selected={locale === 'es'}
@@ -32,11 +34,13 @@ export function LanguageSelector() {
 }
 
 function LanguageOption({
+  code,
   label,
   locale,
   selected,
   onPress,
 }: {
+  code: string;
   label: string;
   locale: AppLocale;
   selected: boolean;
@@ -44,23 +48,34 @@ function LanguageOption({
 }) {
   return (
     <Pressable
+      accessibilityLabel={label}
       accessibilityRole="radio"
       accessibilityState={{ selected }}
       onPress={() => onPress(locale)}
       style={[styles.option, selected && styles.selected]}
     >
-      <Text style={styles.optionLabel}>{label}</Text>
+      <Text style={styles.optionLabel}>{code}</Text>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  group: { gap: spacing.sm },
-  label: { color: colors.text, fontSize: 18, fontWeight: '700' },
+  group: {
+    alignItems: 'flex-end',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    gap: spacing.sm,
+  },
+  label: {
+    color: colors.textMuted,
+    flexShrink: 1,
+    fontSize: 16,
+    fontWeight: '700',
+  },
   options: { flexDirection: 'row', gap: spacing.sm },
   option: {
-    minHeight: 48,
-    flex: 1,
+    minHeight: 44,
+    minWidth: 52,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,
@@ -71,5 +86,5 @@ const styles = StyleSheet.create({
     borderColor: colors.work,
     backgroundColor: colors.selectedSurface,
   },
-  optionLabel: { color: colors.text, fontSize: 17, fontWeight: '700' },
+  optionLabel: { color: colors.text, fontSize: 16, fontWeight: '800' },
 });

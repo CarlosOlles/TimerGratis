@@ -108,8 +108,10 @@ export function ConfigurationEditor({
   return (
     <ScrollView
       automaticallyAdjustKeyboardInsets
+      contentInsetAdjustmentBehavior="automatic"
       contentContainerStyle={styles.content}
       keyboardShouldPersistTaps="handled"
+      testID="configuration-scroll-view"
     >
       <Text accessibilityRole="header" style={styles.title}>
         {t('newConfiguration')}
@@ -184,9 +186,12 @@ function FieldError({ error }: { error?: ConfigurationValidationError }) {
 
 const styles = StyleSheet.create({
   content: {
+    alignSelf: 'center',
     backgroundColor: colors.background,
     gap: spacing.md,
+    maxWidth: 720,
     padding: spacing.lg,
+    width: '100%',
   },
   title: { color: colors.text, fontSize: 32, fontWeight: '800' },
   field: { gap: spacing.xs },

@@ -5,6 +5,20 @@ import { CLASSIC_CONFIGURATION } from '@/domain/timer/validation';
 import { ConfigurationEditor } from './configuration-editor';
 
 describe('<ConfigurationEditor />', () => {
+  it('lets the native header inset its scrollable content', async () => {
+    await render(
+      <ConfigurationEditor
+        initialConfiguration={CLASSIC_CONFIGURATION}
+        onSubmit={jest.fn()}
+      />,
+    );
+
+    expect(screen.getByTestId('configuration-scroll-view')).toHaveProp(
+      'contentInsetAdjustmentBehavior',
+      'automatic',
+    );
+  });
+
   it('shows every configuration field with Classic defaults', async () => {
     await render(
       <ConfigurationEditor

@@ -122,6 +122,23 @@ describe('<PresetManager />', () => {
     ).not.toBeOnTheScreen();
   });
 
+  it('lets the native header inset its scrollable content', async () => {
+    const repository = createPresetRepository(new MemoryStorage());
+    await render(
+      <PresetManager
+        repository={repository}
+        generateId={() => USER_ID}
+        showPageHeader={false}
+      />,
+    );
+
+    await screen.findByText('Classic Tabata');
+    expect(screen.getByTestId('preset-list')).toHaveProp(
+      'contentInsetAdjustmentBehavior',
+      'automatic',
+    );
+  });
+
   it('selects a preset and restores that selection on remount', async () => {
     const repository = createPresetRepository(new MemoryStorage());
     await repository.save({

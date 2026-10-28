@@ -84,6 +84,31 @@ The exact criteria and official references are recorded in P-008-05.
    keyboard, console, and screenshot comparison of the web export.
 7. Run required automated gates and complete the physical-iPhone matrix.
 
+## Optional UI-skills support
+
+The installed UI skills may support implementation when selected for the
+specific surface under review:
+
+- Start with `ui-skills-root` to load only the smallest useful UI-skills
+  context.
+- Use `improve-ui` for evidence-based whole-surface audits and actionable
+  implementation findings, and `baseline-ui` for focused hierarchy, spacing,
+  typography, and layout cleanup.
+- Use `fixing-accessibility` for web accessibility checks and as an audit aid
+  for names, roles, focus, keyboard operation, contrast, and forms. React
+  Native accessibility APIs, Apple guidance, WCAG 2.2 AA, and physical-device
+  verification remain authoritative.
+- Use `fixing-motion-performance` when auditing countdown or transition motion,
+  reduced-motion behavior, and web animation performance.
+- Use `create-design-md` if the approved design contract should be captured or
+  refreshed in `DESIGN.md`.
+- Use `fixing-metadata` only for an HTML/web surface that actually owns document
+  metadata; it does not apply to native Expo Router screen metadata.
+
+These are optional implementation aids, not new dependencies or substitutes
+for `frontend-ui-engineering`, `browser-testing-with-devtools`, Expo SDK 58
+documentation, or this ticket's acceptance and verification requirements.
+
 ## Verification summary
 
 - Automated tests cover affected routes/states, locales, semantics, validation,

@@ -1,6 +1,6 @@
 # P-008-05 — Audit and refine the complete application UI/UX
 
-**Status:** Ready
+**Status:** In progress
 **Parent:** [P-008](P-008-accessibility-localization-polish.md)
 **Depends on:** P-003-01, P-006-01, P-006-03, P-008-03
 **Blocks:** P-008 completion and P-009 physical-device UI validation
@@ -293,6 +293,29 @@ Review and approve the mockups before coding. Record approved decisions here or
 in a linked artifact. Do not silently choose language location, Skip placement,
 appearance policy, or the large-text fallback.
 
+## Optional implementation skills
+
+- Start with `ui-skills-root` to choose the smallest relevant UI-skills context
+  for each audit or implementation slice.
+- `improve-ui` may support the source- and evidence-based whole-app audit;
+  `baseline-ui` may support implementation of the approved typography,
+  spacing, hierarchy, and layout refinements.
+- `fixing-accessibility` may support accessibility review of the web export and
+  provide a checklist for labels, focus, keyboard use, contrast, and errors.
+  Translate its findings to React Native deliberately and retain the native
+  VoiceOver and physical-iPhone verification in this ticket.
+- `fixing-motion-performance` may support the countdown/reduced-motion audit
+  and web animation checks.
+- `create-design-md` may be used to record the approved design system and
+  interface rules in `DESIGN.md` when that artifact is useful to subsequent
+  implementation slices.
+- `fixing-metadata` is relevant only if this work introduces or audits an HTML
+  document surface with metadata; it is not a native-screen requirement.
+
+These skills do not authorize unapproved product decisions, replace
+`frontend-ui-engineering` or `browser-testing-with-devtools`, or weaken the
+measurable criteria and verification matrix below.
+
 ## Prioritized actionable items
 
 ### P0 — accessibility and core workout usability
@@ -421,3 +444,18 @@ own final device execution, but incomplete checks must be explicitly handed off.
 
 **Estimated scope:** Large; split into approved P0/P1/P2 child tickets before
 implementation if one change would be difficult to review or verify.
+
+## Implementation note (2026-10-27)
+
+The repository now has a design contract in `DESIGN.md`; compact `EN`/`ES`
+labels retain full localized radio names and selected state; timer text uses
+fit-to-width behavior for critical one-line content; and long-form screens use
+a centered web/tablet content width. The Expo Router header remains the single
+presets page header. Focused automated tests cover the language and timer
+behavior.
+
+This ticket remains In progress. The product owner has not yet approved the
+open Skip-placement, appearance, extreme Dynamic Type, or product-name
+decisions; P-007 populated history is not implemented; and the required full
+browser matrix, approved visual mockups, VoiceOver run, contrast measurements,
+and physical-iPhone checks remain.
