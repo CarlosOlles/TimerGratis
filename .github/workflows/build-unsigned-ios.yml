@@ -1,5 +1,7 @@
 name: Build unsigned iOS IPA
 
+# Manual only: building macOS artifacts consumes the account's included Actions quota.
+
 on:
   workflow_dispatch:
     inputs:
