@@ -2,7 +2,7 @@
 
 **Status:** Done  
 **Depends on:** None  
-**Enables:** P-002, P-003, P-004, P-005, P-006, P-007
+**Enables:** P-002, P-003, P-004, P-005, P-006
 
 ## Outcome
 
@@ -20,7 +20,7 @@ Establish a maintainable React Native, Expo, and strict TypeScript application t
 
 - The app starts successfully through the documented Windows development workflow.
 - Type checking, linting, formatting checks, and a baseline automated test run successfully.
-- Navigation has stable placeholders for timer/home, configuration, presets, and history.
+- Navigation has stable routes for timer/home, configuration, and presets (history removed by P-011-02).
 - No credentials, certificates, provisioning profiles, or machine-specific secrets are committed.
 - Setup and verification instructions are documented for future contributors.
 

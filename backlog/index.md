@@ -2,7 +2,7 @@
 
 This backlog tracks high-level parent tickets derived from [`../memory.md`](../memory.md). These tickets define implementation outcomes and dependency boundaries; they are intentionally too large to implement directly. A later planning iteration should split each parent into small, independently verifiable implementation tickets.
 
-Last reviewed: 2026-10-27
+Last reviewed: 2026-10-30
 
 ## Status legend
 
@@ -12,22 +12,24 @@ Last reviewed: 2026-10-27
 | Ready | Dependencies and blocking decisions are resolved |
 | In progress | At least one child implementation ticket is underway |
 | Blocked | Work cannot proceed until the listed blocker is resolved |
+| Superseded | A later explicit decision replaces this ticket; do not implement it |
 | Done | All acceptance criteria and child tickets are complete |
 
 ## Parent tickets
 
 | ID | Parent ticket | Status | Depends on | Enables |
 | --- | --- | --- | --- | --- |
-| P-001 | [Bootstrap the Expo application and quality foundation](P-001-bootstrap-application.md) | Done | — | P-002, P-003, P-004, P-005, P-006, P-007 |
-| P-002 | [Build the deterministic timer domain](P-002-deterministic-timer-domain.md) | Done | P-001 | P-003, P-004, P-005, P-007 |
+| P-001 | [Bootstrap the Expo application and quality foundation](P-001-bootstrap-application.md) | Done | — | P-002, P-003, P-004, P-005, P-006 |
+| P-002 | [Build the deterministic timer domain](P-002-deterministic-timer-domain.md) | Done | P-001 | P-003, P-004, P-005 |
 | P-003 | [Deliver the core workout timer experience](P-003-core-workout-experience.md) | Done | P-001, P-002 | P-004, P-005, P-008 |
-| P-004 | [Recover active workouts across app lifecycle changes](P-004-lifecycle-recovery.md) | Done | P-002, P-003 | P-007, P-008, P-009 |
+| P-004 | [Recover active workouts across app lifecycle changes](P-004-lifecycle-recovery.md) | Done | P-002, P-003 | P-008, P-009 |
 | P-005 | [Provide reliable audio, haptic, and keep-awake behavior](P-005-cues-and-keep-awake.md) | In progress | P-002, P-003 | P-008, P-009 |
-| P-006 | [Support configuration editing and reusable presets](P-006-configuration-and-presets.md) | In progress | P-001, P-002 | P-003, P-007, P-008 |
-| P-007 | [Persist workout history and session outcomes](P-007-workout-history.md) | Proposed | P-002, P-004, P-006 | P-008, P-009 |
-| P-008 | [Complete accessibility, localization, and whole-app UI/UX polish](P-008-accessibility-localization-polish.md) | In progress | P-003, P-005, P-006, P-007 | P-009 |
-| P-009 | [Establish and validate the iOS delivery pipeline](P-009-ios-delivery-pipeline.md) | Proposed | P-001, P-004, P-005, P-007, P-008 | P-010 |
+| P-006 | [Support configuration editing and reusable presets](P-006-configuration-and-presets.md) | In progress | P-001, P-002 | P-003, P-008 |
+| P-007 | [Persist workout history and session outcomes](P-007-workout-history.md) | Superseded | — | — |
+| P-008 | [Complete accessibility, localization, and whole-app UI/UX polish](P-008-accessibility-localization-polish.md) | In progress | P-003, P-005, P-006 | P-009 |
+| P-009 | [Establish and validate the iOS delivery pipeline](P-009-ios-delivery-pipeline.md) | Proposed | P-001, P-004, P-005, P-008, P-011 | P-010 |
 | P-010 | [Prepare the first public release](P-010-public-release-readiness.md) | Proposed | P-009 | — |
+| P-011 | [Address physical-iPhone workout test findings](P-011-address-physical-iphone-test-findings.md) | In progress | P-003, P-005, P-006 | P-009, P-010 |
 
 ## Dependency overview
 
@@ -37,10 +39,12 @@ P-001 Application foundation
 │   ├── P-003 Core workout experience
 │   │   ├── P-004 Lifecycle recovery
 │   │   └── P-005 Cues and keep-awake
-│   ├── P-006 Configuration and presets
-│   └── P-007 Workout history ── requires P-004 and P-006
+│   └── P-006 Configuration and presets
 └── P-008 Accessibility/localization/polish
-    └── requires the user-facing feature parents P-003, P-005, P-006, and P-007
+    └── requires the user-facing feature parents P-003, P-005, and P-006
+
+P-007 Workout history — superseded by the 2026-10-30 product decision
+P-011 Physical-iPhone findings — requires P-003, P-005, and P-006
 
 P-009 iOS delivery validation
 └── requires the MVP behavior needed for meaningful physical-device testing
@@ -75,7 +79,7 @@ P-003 may begin with the Classic preset before P-006 is complete. Full configura
 3. [P-005-03 — Add licensed audio cues](P-005-03-audio-cues.md) — Done
 4. [P-005-04 — Verify cues on a physical iPhone](P-005-04-device-cue-matrix.md) — Ready
 5. [P-005-05 — Strengthen and differentiate audio cues](P-005-05-strengthen-audio-cues.md) — Done
-6. [P-005-06 — Balance countdown cue volume](P-005-06-balance-countdown-volume.md) — In progress
+6. [P-005-06 — Balance countdown cue volume](P-005-06-balance-countdown-volume.md) — Superseded by P-011-03
 
 ### P-006 follow-up tickets
 
@@ -99,6 +103,15 @@ P-003 may begin with the Classic preset before P-006 is complete. Full configura
 
 1. [P-010-01 — Investigate cost-recovery monetization](P-010-01-investigate-cost-recovery-monetization.md) — In progress
 
+### P-011 child tickets
+
+1. [P-011-01 — Make countdown beep playback deterministic](P-011-01-deterministic-countdown-beeps.md) — In progress (implemented; device verification pending)
+2. [P-011-02 — Remove workout history](P-011-02-remove-workout-history.md) — In progress (implemented; device verification pending)
+3. [P-011-03 — Increase workout cue loudness](P-011-03-increase-cue-loudness.md) — In progress (implemented; device verification pending)
+4. [P-011-04 — Configure the selected workout](P-011-04-configure-selected-workout.md) — In progress (implemented; device verification pending)
+5. [P-011-05 — Return home after workout selection](P-011-05-return-home-after-workout-selection.md) — In progress (implemented; device verification pending)
+6. [P-011-06 — Use a stable orange countdown background](P-011-06-stable-orange-countdown-background.md) — In progress (implemented; device verification pending)
+
 ## Suggested delivery sequence
 
 1. Foundation: P-001.
@@ -106,8 +119,8 @@ P-003 may begin with the Classic preset before P-006 is complete. Full configura
 3. First usable vertical slice: P-003 with the built-in Classic preset.
 4. Data entry and reuse: P-006.
 5. Reliability capabilities: P-004 and P-005; these can progress in parallel after P-003.
-6. Durable outcomes: P-007.
-7. Cross-cutting product quality: P-008.
+6. Cross-cutting product quality: P-008.
+7. Resolve physical-device findings: P-011.
 8. Physical-device and cloud-build validation: P-009.
 9. Store and operational readiness: P-010.
 
@@ -115,8 +128,8 @@ P-003 may begin with the Classic preset before P-006 is complete. Full configura
 
 These decisions are recorded in the relevant parent ticket and should become dedicated decision or implementation tickets during decomposition:
 
-- Persistence library and versioned schema approach (P-004, P-006, P-007).
-- Skip-control placement and abandoned-session history behavior (P-003, P-007).
+- Persistence library and versioned schema approach (P-004, P-006).
+- Skip-control placement (P-003).
 - Final product name, bundle identifier, and minimum iOS version (P-009).
 - HealthKit, Live Activities, analytics, crash reporting, monetization, privacy policy, and support-site decisions (P-010).
 

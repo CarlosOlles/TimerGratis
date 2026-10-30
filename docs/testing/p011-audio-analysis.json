@@ -1,0 +1,70 @@
+{
+  "sourceRevision": "a491951abb26fba2250c092f2f2f24975c7ad6ff",
+  "processor": "ffmpeg version 6.1.1-essentials_build-www.gyan.dev Copyright (c) 2000-2023 the FFmpeg developers",
+  "decision": "2026-10-30: product owner approved bell remaster with peak control after +20% exceeded full scale.",
+  "assets": [
+    {
+      "name": "transition.wav",
+      "filter": "volume=1.2",
+      "command": "ffmpeg -v error -y -i source-transition.wav -af volume=1.2 -c:a pcm_s16le -map_metadata -1 transition.wav",
+      "sourceSha256": "5425b98556aba53af81318e47836bcc6b68106f9c97e6b43c7ce42453ab0777c",
+      "outputSha256": "c99be575da17167bccf0e75284f88359830abbbec21da85902632822daf81ebc",
+      "before": {
+        "peakDbfs": -9.897630003167105,
+        "rmsDbfs": -14.400447990750763,
+        "samples": 9702,
+        "clippedSamples": 0
+      },
+      "after": {
+        "peakDbfs": -8.314005082214608,
+        "rmsDbfs": -12.816807717562217,
+        "samples": 9702,
+        "clippedSamples": 0
+      },
+      "oversampledPeakDbfs": -8.313202865742335,
+      "unboundedGainPeakDbfs": -8.314005082214608
+    },
+    {
+      "name": "completion.wav",
+      "filter": "volume=1.2",
+      "command": "ffmpeg -v error -y -i source-completion.wav -af volume=1.2 -c:a pcm_s16le -map_metadata -1 completion.wav",
+      "sourceSha256": "0d7ea6adbe214fbfaa8d2c4c99fdd900d2fac3291e1bae24e0bb046d54d3a981",
+      "outputSha256": "8a57db91d5e264bb0fe2b35093ef266c02787c265e6fcd2521b6fa5c91e5e65c",
+      "before": {
+        "peakDbfs": -9.37051521459366,
+        "rmsDbfs": -13.349965222635625,
+        "samples": 21168,
+        "clippedSamples": 0
+      },
+      "after": {
+        "peakDbfs": -7.787020233422274,
+        "rmsDbfs": -11.766340623594822,
+        "samples": 21168,
+        "clippedSamples": 0
+      },
+      "oversampledPeakDbfs": -7.786397834439269,
+      "unboundedGainPeakDbfs": -7.786890293641163
+    },
+    {
+      "name": "bell.mp3",
+      "filter": "volume=1.2,alimiter=limit=0.9:attack=5:release=50:level=false:latency=true",
+      "command": "ffmpeg -v error -y -i source-bell.mp3 -af volume=1.2,alimiter=limit=0.9:attack=5:release=50:level=false:latency=true -c:a libmp3lame -b:a 320k -map_metadata -1 bell.mp3",
+      "sourceSha256": "59f014e197957636c208a2e89beba7a302758bd1658fedb26d6998be2d8344a6",
+      "outputSha256": "a5c032353314bc293abffbf22b7dd39d139281682622d1bafb8885e5d387501e",
+      "before": {
+        "peakDbfs": -0.0017930472245636915,
+        "rmsDbfs": -12.540589498102864,
+        "samples": 384040,
+        "clippedSamples": 0
+      },
+      "after": {
+        "peakDbfs": -0.9131990336237804,
+        "rmsDbfs": -11.599238164912437,
+        "samples": 384040,
+        "clippedSamples": 0
+      },
+      "oversampledPeakDbfs": -0.8914805524360672,
+      "unboundedGainPeakDbfs": 1.5818318737279327
+    }
+  ]
+}

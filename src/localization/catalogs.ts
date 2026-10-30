@@ -2,10 +2,8 @@ export const en = {
   timer: 'Timer',
   configure: 'Configure',
   presets: 'Presets',
-  history: 'History',
   configureWorkout: 'Configure workout',
   savedPresets: 'Saved presets',
-  workoutHistory: 'Workout history',
   language: 'Language',
   english: 'English',
   spanish: 'Spanish',
@@ -83,7 +81,6 @@ export const en = {
   wholeNumber: 'must be a whole number',
   between: 'must be between {{minimum}} and {{maximum}}{{unit}}',
   secondsUnit: ' seconds',
-  historyDescription: 'Completed and abandoned sessions will appear here.',
   unableLoadSelection: 'Unable to load selection',
 } as const;
 
@@ -94,10 +91,8 @@ export const es: Catalog = {
   timer: 'Temporizador',
   configure: 'Configurar',
   presets: 'Preajustes',
-  history: 'Historial',
   configureWorkout: 'Configurar entrenamiento',
   savedPresets: 'Preajustes guardados',
-  workoutHistory: 'Historial de entrenamientos',
   language: 'Idioma',
   english: 'English',
   spanish: 'Español',
@@ -176,7 +171,6 @@ export const es: Catalog = {
   wholeNumber: 'debe ser un número entero',
   between: 'debe estar entre {{minimum}} y {{maximum}}{{unit}}',
   secondsUnit: ' segundos',
-  historyDescription: 'Las sesiones completadas y abandonadas aparecerán aquí.',
   unableLoadSelection: 'No se pudo cargar la selección',
 };
 

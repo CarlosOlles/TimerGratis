@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Alert,
   Pressable,
@@ -19,6 +19,7 @@ type PresetManagerProps = {
   repository: PresetRepository;
   generateId: () => string;
   showPageHeader?: boolean;
+  onSelected?: () => void;
 };
 
 type LoadState =
@@ -50,10 +51,13 @@ export function PresetManager({
   repository,
   generateId,
   showPageHeader = true,
+  onSelected,
 }: PresetManagerProps) {
   const { t } = useLocalization();
   const [loadState, setLoadState] = useState<LoadState>({ status: 'loading' });
   const [editing, setEditing] = useState<TabataConfiguration | null>(null);
+  const [selectionError, setSelectionError] = useState(false);
+  const selecting = useRef(false);
 
   const reload = async () => {
     try {
@@ -99,14 +103,17 @@ export function PresetManager({
   };
 
   const select = async (id: string) => {
+    if (selecting.current) return;
+    selecting.current = true;
+    setSelectionError(false);
     try {
       await repository.setLastSelectedId(id);
-      await reload();
+      if (onSelected) onSelected();
+      else await reload();
     } catch {
-      setLoadState({
-        status: 'error',
-        message: t('unableSelectPreset'),
-      });
+      setSelectionError(true);
+    } finally {
+      selecting.current = false;
     }
   };
 
@@ -184,6 +191,11 @@ export function PresetManager({
       contentContainerStyle={styles.content}
       testID="preset-list"
     >
+      {selectionError ? (
+        <Text accessibilityRole="alert" style={styles.body}>
+          {t('unableSelectPreset')}
+        </Text>
+      ) : null}
       {showPageHeader ? (
         <View style={styles.headerRow}>
           <Text accessibilityRole="header" style={styles.title}>

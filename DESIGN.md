@@ -44,8 +44,8 @@ points on wide surfaces.
   physical VoiceOver testing must confirm the final announcement policy.
 - Loading, errors, selection, validation, and destructive confirmation remain
   explicit states rather than color-only changes.
-- No non-essential animation is introduced. The existing final-three-second
-  color alternation remains subject to the reduced-motion/device audit.
+- No non-essential animation is introduced. P-011-06 uses the same orange
+  background throughout the final three seconds, including reduced-motion use.
 
 ## Responsive and localization rules
 

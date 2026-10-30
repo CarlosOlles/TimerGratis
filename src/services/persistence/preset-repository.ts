@@ -1,5 +1,8 @@
 import { TabataConfiguration } from '@/domain/timer/model';
-import { validateConfiguration } from '@/domain/timer/validation';
+import {
+  CLASSIC_CONFIGURATION,
+  validateConfiguration,
+} from '@/domain/timer/validation';
 
 export const PRESET_STORAGE_KEY = 'tabata-gym-timer:preset-state';
 
@@ -11,6 +14,10 @@ export type StorageAdapter = {
   getItem(key: string): Promise<string | null>;
   setItem(key: string, value: string): Promise<void>;
 };
+
+// Route-level repositories share one storage adapter. Serialize their writes so
+// an edit cannot resurrect a preset deleted while its form was open.
+const mutations = new WeakMap<StorageAdapter, Promise<void>>();
 
 type StoredPresetState = {
   schemaVersion: typeof CURRENT_SCHEMA_VERSION;
@@ -150,33 +157,83 @@ export function createPresetRepository(storage: StorageAdapter) {
     await storage.setItem(PRESET_STORAGE_KEY, JSON.stringify(state));
   };
 
+  const mutate = (operation: () => Promise<void>): Promise<void> => {
+    const next = (mutations.get(storage) ?? Promise.resolve()).then(operation);
+    mutations.set(
+      storage,
+      next.catch(() => undefined),
+    );
+    return next;
+  };
+
+  const selectedConfiguration = (
+    state: StoredPresetState,
+  ): TabataConfiguration => {
+    const id = state.lastSelectedPresetId ?? CLASSIC_CONFIGURATION.id;
+    const selected = state.presets.find((preset) => preset.id === id);
+    if (selected) return { ...selected };
+    if (id === CLASSIC_CONFIGURATION.id) return { ...CLASSIC_CONFIGURATION };
+    throw new PresetStorageError('Selected preset no longer exists');
+  };
+
   return {
     async list(): Promise<TabataConfiguration[]> {
       const state = await read();
       return state.presets.map((preset) => ({ ...preset }));
     },
 
+    async getSelected(): Promise<TabataConfiguration> {
+      return selectedConfiguration(await read());
+    },
+
+    async updateSelected(configuration: TabataConfiguration): Promise<void> {
+      validateForSave(configuration);
+      return mutate(async () => {
+        const state = await read();
+        if (selectedConfiguration(state).id !== configuration.id) {
+          throw new PresetStorageError('Selected preset changed while editing');
+        }
+        const normalized = enableMandatoryCues(configuration);
+        const presets = state.presets.some(({ id }) => id === configuration.id)
+          ? state.presets.map((preset) =>
+              preset.id === configuration.id ? normalized : preset,
+            )
+          : [...state.presets, normalized];
+        await write({
+          ...state,
+          presets,
+          lastSelectedPresetId: configuration.id,
+        });
+      });
+    },
+
     async save(configuration: TabataConfiguration): Promise<void> {
       validateForSave(configuration);
       const normalizedConfiguration = enableMandatoryCues(configuration);
-      const state = await read();
-      const existingIndex = state.presets.findIndex(
-        ({ id }) => id === normalizedConfiguration.id,
-      );
-      const presets = state.presets.map((preset) => ({ ...preset }));
-      if (existingIndex === -1) presets.push(normalizedConfiguration);
-      else presets[existingIndex] = normalizedConfiguration;
-      await write({ ...state, presets });
+      return mutate(async () => {
+        const state = await read();
+        const existingIndex = state.presets.findIndex(
+          ({ id }) => id === normalizedConfiguration.id,
+        );
+        const presets = state.presets.map((preset) => ({ ...preset }));
+        if (existingIndex === -1) presets.push(normalizedConfiguration);
+        else presets[existingIndex] = normalizedConfiguration;
+        await write({ ...state, presets });
+      });
     },
 
     async remove(id: string): Promise<void> {
       assertUuid(id, 'Preset identifier');
-      const state = await read();
-      await write({
-        ...state,
-        presets: state.presets.filter((preset) => preset.id !== id),
-        lastSelectedPresetId:
-          state.lastSelectedPresetId === id ? null : state.lastSelectedPresetId,
+      return mutate(async () => {
+        const state = await read();
+        await write({
+          ...state,
+          presets: state.presets.filter((preset) => preset.id !== id),
+          lastSelectedPresetId:
+            state.lastSelectedPresetId === id
+              ? null
+              : state.lastSelectedPresetId,
+        });
       });
     },
 
@@ -186,8 +243,17 @@ export function createPresetRepository(storage: StorageAdapter) {
 
     async setLastSelectedId(id: string | null): Promise<void> {
       if (id !== null) assertUuid(id, 'Selected preset identifier');
-      const state = await read();
-      await write({ ...state, lastSelectedPresetId: id });
+      return mutate(async () => {
+        const state = await read();
+        if (
+          id !== null &&
+          id !== CLASSIC_CONFIGURATION.id &&
+          !state.presets.some((preset) => preset.id === id)
+        ) {
+          throw new PresetStorageError('Cannot select a missing preset');
+        }
+        await write({ ...state, lastSelectedPresetId: id });
+      });
     },
   };
 }

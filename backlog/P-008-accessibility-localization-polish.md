@@ -1,7 +1,7 @@
 # P-008 — Complete accessibility, localization, and whole-app UI/UX polish
 
 **Status:** In progress
-**Depends on:** P-003, P-005, P-006, P-007
+**Depends on:** P-003, P-005, P-006
 **Enables:** P-009
 
 ## Outcome
@@ -18,8 +18,8 @@ not only a fix for the rest label and language control.
 
 ## Complete product scope
 
-- Audit and refine the navigation shell and every route: home/timer,
-  configuration, presets, and history.
+- Audit and refine the navigation shell and retained routes: home/timer,
+  configuration, and presets. P-011-02 removes workout history.
 - Cover loading, error, empty, ready, active, paused, completed, selected, edit,
   validation, and destructive-confirmation states.
 - Centralize and translate all user-facing strings in English and Spanish.

@@ -1,6 +1,7 @@
 import { AudioPlayer, createAudioPlayer, setAudioModeAsync } from 'expo-audio';
 
 import { createSoundCueService } from './sound-cue-service';
+import { createRestartableSound } from './restartable-sound';
 
 let audioModeReady: Promise<void> | undefined;
 
@@ -34,7 +35,7 @@ const players = {
 Object.values(players).forEach((player) => {
   player.volume = 1;
 });
-players.countdown.volume = 0.6;
+const countdown = createRestartableSound(players.countdown, configureAudio);
 
 async function replay(player: AudioPlayer): Promise<void> {
   await configureAudio();
@@ -42,8 +43,8 @@ async function replay(player: AudioPlayer): Promise<void> {
   player.play();
 }
 
-export const deviceSoundCueService = createSoundCueService({
-  countdown: () => replay(players.countdown),
+const soundCueService = createSoundCueService({
+  countdown: () => countdown.replay(),
   transition: (phase) =>
     replay(
       phase.kind === 'rest' || phase.kind === 'betweenSets'
@@ -52,3 +53,11 @@ export const deviceSoundCueService = createSoundCueService({
     ),
   completion: () => replay(players.completion),
 });
+
+export const deviceSoundCueService: typeof soundCueService = {
+  async deliver(event) {
+    // Never let a delayed countdown start after a pause or phase boundary.
+    if (event.type !== 'countdown') countdown.stop();
+    await soundCueService.deliver(event);
+  },
+};

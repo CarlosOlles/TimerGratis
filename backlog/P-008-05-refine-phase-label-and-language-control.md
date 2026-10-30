@@ -36,7 +36,8 @@ The user should be able to answer immediately:
 
 ## Audit scope: every page, window, and state
 
-- Root stack and navigation headers: home, configure, presets, and history.
+- Root stack and navigation headers: home, configure, and presets. P-011-02
+  removes workout history.
 - Home/timer: loading, load error, idle/ready, preparation, work, normal rest,
   between-set rest, paused, countdown emphasis, and completed states.
 - Home secondary actions and the English/Spanish language control.
@@ -45,8 +46,6 @@ The user should be able to answer immediately:
   locales.
 - Presets: loading, load error, list, selected and unselected cards, Classic and
   user presets, edit mode, delete confirmation, and no-user-presets state.
-- History: the current placeholder/empty state and the future populated,
-  loading, and error states required by P-007.
 - Native confirmation windows: reset workout, end workout, and delete preset.
 - Narrow and wide layouts, portrait and supported landscape behavior, standard
   and accessibility text sizes, light/dark appearance, web keyboard use,
@@ -78,15 +77,15 @@ References:
 
 ### Information architecture
 
-The app uses a four-route stack. Home combines the selected workout, timer,
-language preference, and navigation to configuration, presets, and history.
-Configure is a create-preset form. Presets combines selection, management, and
-inline editing. History is a centered placeholder. Starting a workout replaces
+The app currently uses a three-route stack. Home combines the selected workout,
+timer, language preference, and navigation to configuration and presets.
+Configure edits the selected workout; Add preset explicitly creates a new one.
+Presets combines selection, management, and inline editing. Starting a workout replaces
 the home route's secondary actions with active timer controls.
 
 This is functionally economical, but idle home has two competing jobs: start
 the selected workout and act as the app menu. The language selector has the
-visual weight of a primary action group, and the three destinations do not
+visual weight of a primary action group, and the two destinations do not
 communicate relative frequency or importance.
 
 ### Existing strengths
@@ -112,6 +111,9 @@ communicate relative frequency or importance.
 - There is no maximum content width for web/tablet forms and lists.
 - Contrast is unmeasured for preparation, work, rest, countdown, completed,
   danger, borders, focus rings, and muted text combinations.
+  P-011 measured the unchanged countdown text/orange pair at 2.59:1, below
+  the large-text minimum. Remediation remains in this ticket; see
+  [`p011-verification.md`](../docs/testing/p011-verification.md).
 - Reduced-motion support is required but has no defined treatment or test.
 
 ## Page-by-page findings and actions
@@ -121,7 +123,7 @@ communicate relative frequency or importance.
 Current organization:
 
 - Home hides the native header; other routes use stack headers.
-- Configure and history can show a native title plus a different in-content
+- Configure can show a native title plus a different in-content
   heading, creating redundant hierarchy.
 - Presets customizes the header action and hides its in-content title.
 
@@ -170,7 +172,7 @@ Current organization:
 - Active phase labels jump from 32 to 64 px. Spanish `DESCANSO` is reported to
   wrap on the target iPhone.
 - Pause/Resume, Skip, Reset, and End use similar full-width treatments.
-- The final three seconds alternate the full background every 500 ms.
+- The final three seconds use stable orange (P-011-06); no alternation remains.
 
 Risks and actions:
 
@@ -184,7 +186,7 @@ Risks and actions:
   decision.
 - Make Reset and End visually and semantically distinct and avoid adjacent
   destructive targets while retaining confirmation.
-- Design a reduced-motion countdown alternative; verify that text, color,
+- Verify the stable, motion-free countdown treatment and that text, color,
   sound, and haptics provide redundant information.
 - Replace a potentially high-frequency live timer announcement with a deliberate
   VoiceOver policy: announce phase transitions and meaningful intervals while
@@ -237,23 +239,7 @@ Risks and actions:
   logically after it closes.
 - Provide empty guidance when no user presets exist while retaining Classic.
 
-### 6. History
-
-Current organization:
-
-- A centered title and sentence duplicate the native stack's title.
-
-Actions:
-
-- Replace the placeholder with a purposeful empty state explaining how history
-  is created and offering a relevant path to start a workout.
-- Coordinate the future P-007 hierarchy: newest-first session, outcome, workout
-  name, date/time, duration/progress, and non-color completed/abandoned status.
-- Define loading, error/retry, empty, and populated structures together.
-- Keep P-007 persistence out of this ticket; deliver only the design contract
-  and placeholder refinement if history implementation is not ready.
-
-### 7. Confirmation windows and transient states
+### 6. Confirmation windows and transient states
 
 - Audit reset, end-workout, and delete-preset dialogs for localized copy,
   destructive/cancel ordering, clear consequence, VoiceOver focus, and web
@@ -287,7 +273,6 @@ Mockup matrix:
 | Paused/completed | Yes | Yes | Yes | Yes | Yes |
 | Configure form + errors | Yes | Yes | Yes | Yes | Yes |
 | Presets list + edit/delete | Yes | Yes | Yes | Yes | Yes |
-| History empty/future list | Yes | Yes | Yes | Yes | Yes |
 
 Review and approve the mockups before coding. Record approved decisions here or
 in a linked artifact. Do not silently choose language location, Skip placement,
@@ -337,7 +322,7 @@ measurable criteria and verification matrix below.
 ### P2 — polish and future-proofing
 
 - Add web/tablet maximum widths and responsive layouts.
-- Refine history empty state and establish the P-007 populated-state contract.
+- Remove history from this ticket's UI contract; P-011-02 owns deletion.
 - Standardize feedback, focus restoration, loading/error, and transient states.
 - Complete coherent light/dark behavior after policy approval.
 
@@ -420,7 +405,7 @@ own final device execution, but incomplete checks must be explicitly handed off.
 - Do not change timer-domain behavior or abbreviate phase names.
 - Do not weaken language accessibility to make its control smaller.
 - Do not add a styling/design dependency solely for this work.
-- Do not implement P-007 history persistence as visual polish.
+- Do not implement or refine workout history; P-011-02 owns removal.
 - Do not silently settle Skip placement, appearance policy, or the largest
   supported Dynamic Type category; record those decisions after mockup review.
 - Do not copy another timer's proprietary layout, branding, text, or assets.
@@ -431,8 +416,6 @@ own final device execution, but incomplete checks must be explicitly handed off.
 - `src/app/index.tsx`
 - `src/app/configure.tsx`
 - `src/app/presets.tsx`
-- `src/app/history.tsx`
-- `src/components/placeholder-screen.tsx`
 - `src/design/tokens.ts`
 - `src/features/settings/language-selector.tsx`
 - `src/features/timer/timer-screen.tsx`
@@ -456,6 +439,6 @@ behavior.
 
 This ticket remains In progress. The product owner has not yet approved the
 open Skip-placement, appearance, extreme Dynamic Type, or product-name
-decisions; P-007 populated history is not implemented; and the required full
+decisions; and the required full
 browser matrix, approved visual mockups, VoiceOver run, contrast measurements,
 and physical-iPhone checks remain.

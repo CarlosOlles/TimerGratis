@@ -7,7 +7,6 @@ export const colors = {
   preparation: '#d69e2e',
   work: '#2f9e62',
   rest: '#b83b3b',
-  countdownYellow: '#f5c542',
   countdownOrange: '#ef7d22',
   selectedSurface: '#243b31',
   paused: '#66717c',

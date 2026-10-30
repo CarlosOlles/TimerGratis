@@ -6,6 +6,7 @@ import HomeScreen from '@/app/index';
 jest.mock('expo-audio', () => ({
   createAudioPlayer: jest.fn(() => ({
     play: jest.fn(),
+    pause: jest.fn(),
     seekTo: jest.fn(async () => undefined),
   })),
   setAudioModeAsync: jest.fn(async () => undefined),
@@ -31,11 +32,11 @@ jest.mock('expo-router', () => {
 });
 
 describe('<HomeScreen />', () => {
-  it('offers navigation to every planned MVP destination', async () => {
+  it('offers configuration and presets without a history entry', async () => {
     await render(<HomeScreen />);
 
     expect(await screen.findByText('Configure workout')).toBeOnTheScreen();
     expect(screen.getByText('Saved presets')).toBeOnTheScreen();
-    expect(screen.getByText('Workout history')).toBeOnTheScreen();
+    expect(screen.queryByText('Workout history')).not.toBeOnTheScreen();
   });
 });

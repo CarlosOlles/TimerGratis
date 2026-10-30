@@ -55,7 +55,7 @@ If automatic refresh fails before expiry:
 
 1. Connect and trust the iPhone over USB.
 2. Open Sideloadly, load the same checksum-verified IPA, use the same Apple Account/effective identifier, keep refresh enrollment enabled, and install again.
-3. Verify presets, language, recovery state, and history data before deleting any previous installation.
+3. Verify presets, language, and recovery state before deleting any previous installation.
 
 If the profile has expired, reconnect by USB and repeat the same process. Do not uninstall first: uninstalling normally removes the app container and its data. If Sideloadly changes the effective identifier or replaces rather than updates the app, stop and record the data-loss risk.
 

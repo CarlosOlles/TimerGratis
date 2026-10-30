@@ -2,7 +2,7 @@
 
 **Status:** Done  
 **Depends on:** P-001  
-**Enables:** P-003, P-004, P-005, P-007
+**Enables:** P-003, P-004, P-005
 
 ## Outcome
 

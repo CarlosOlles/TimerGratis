@@ -8,13 +8,20 @@ const presetRepository = createDevicePresetRepository();
 
 export default function ConfigureScreen() {
   const router = useRouter();
-  const { returnTo } = useLocalSearchParams<{ returnTo?: string }>();
+  const { returnTo, mode } = useLocalSearchParams<{
+    returnTo?: string;
+    mode?: string;
+  }>();
+  const leave = () =>
+    router.dismissTo(returnTo === 'presets' ? '/presets' : '/');
 
   return (
     <NewPresetEditor
       repository={presetRepository}
       generateId={randomUUID}
-      onSaved={() => router.replace(returnTo === 'presets' ? '/presets' : '/')}
+      mode={mode === 'create' ? 'create' : 'selected'}
+      onSaved={leave}
+      onCancel={leave}
     />
   );
 }

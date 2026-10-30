@@ -1,7 +1,7 @@
 # P-009 — Establish and validate the iOS delivery pipeline
 
 **Status:** Proposed  
-**Depends on:** P-001, P-004, P-005, P-007, P-008  
+**Depends on:** P-001, P-004, P-005, P-008, P-011
 **Enables:** P-010
 
 ## Outcome

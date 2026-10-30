@@ -25,7 +25,6 @@ function LocalizedLayout() {
         />
         <Stack.Screen name="configure" options={{ title: t('configure') }} />
         <Stack.Screen name="presets" options={{ title: t('presets') }} />
-        <Stack.Screen name="history" options={{ title: t('history') }} />
       </Stack>
       <StatusBar style="auto" />
     </ThemeProvider>

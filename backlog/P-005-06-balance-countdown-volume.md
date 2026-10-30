@@ -1,6 +1,6 @@
 # P-005-06 — Balance countdown cue volume
 
-**Status:** In progress
+**Status:** Superseded
 **Parent:** [P-005](P-005-cues-and-keep-awake.md)
 **Depends on:** P-005-05
 
@@ -42,4 +42,8 @@ completion players at `1.0`.
 ## Implementation note
 
 Implemented and covered by automated tests on 2026-10-27. Speaker and Bluetooth comparison on a physical iPhone remains required before marking this ticket Done.
+
+Superseded on 2026-10-30 by the physical-device loudness decision in
+[P-011-03](P-011-03-increase-cue-loudness.md), which requires maximum player
+volume for every cue and controlled source-gain increases where needed.
 

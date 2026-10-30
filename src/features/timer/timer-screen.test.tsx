@@ -4,6 +4,7 @@ import { TimerScreen } from './timer-screen';
 import { LocalizationContext } from '@/localization/localization-context';
 import { translate } from '@/localization/catalogs';
 import { CLASSIC_CONFIGURATION } from './timer-screen.constants';
+import { colors } from '@/design/tokens';
 
 describe('<TimerScreen /> presentation', () => {
   it('presents the idle Classic workout', async () => {
@@ -167,30 +168,44 @@ describe('<TimerScreen /> presentation', () => {
     });
   });
 
-  it('alternates yellow and orange during the final three seconds', async () => {
-    const phase = { kind: 'work', round: 1, set: 1 } as const;
-    const { rerender } = await render(
-      <TimerScreen
-        configuration={CLASSIC_CONFIGURATION}
-        state={{ status: 'running', phase, phaseEndsAtMs: 10_000 }}
-        nowMs={7_000}
-      />,
-    );
-    expect(screen.getByTestId('timer-screen')).toHaveStyle({
-      backgroundColor: '#f5c542',
-    });
+  it.each([
+    [{ kind: 'preparation' } as const, colors.preparation],
+    [{ kind: 'work', round: 1, set: 1 } as const, colors.work],
+    [{ kind: 'rest', round: 1, set: 1 } as const, colors.rest],
+    [{ kind: 'betweenSets', completedSet: 1 } as const, colors.rest],
+  ])(
+    'keeps %s orange throughout 3, 2, and 1 seconds',
+    async (phase, normalColor) => {
+      const { rerender } = await render(
+        <TimerScreen
+          configuration={CLASSIC_CONFIGURATION}
+          state={{ status: 'running', phase, phaseEndsAtMs: 10_000 }}
+          nowMs={6_000}
+        />,
+      );
+      expect(screen.getByTestId('timer-screen')).toHaveStyle({
+        backgroundColor: normalColor,
+      });
 
-    await rerender(
-      <TimerScreen
-        configuration={CLASSIC_CONFIGURATION}
-        state={{ status: 'running', phase, phaseEndsAtMs: 10_000 }}
-        nowMs={7_500}
-      />,
-    );
-    expect(screen.getByTestId('timer-screen')).toHaveStyle({
-      backgroundColor: '#ef7d22',
-    });
-  });
+      for (const nowMs of [7_000, 7_500, 8_000, 8_500, 9_000, 9_500]) {
+        await rerender(
+          <TimerScreen
+            configuration={CLASSIC_CONFIGURATION}
+            state={{ status: 'running', phase, phaseEndsAtMs: 10_000 }}
+            nowMs={nowMs}
+          />,
+        );
+        expect(screen.getByTestId('timer-screen')).toHaveStyle({
+          backgroundColor: colors.countdownOrange,
+        });
+        expect(
+          screen.getByLabelText(
+            `${Math.ceil((10_000 - nowMs) / 1000)} seconds remaining`,
+          ),
+        ).toBeOnTheScreen();
+      }
+    },
+  );
 
   it('presents between-set rest without relying on color', async () => {
     const configuration = { ...CLASSIC_CONFIGURATION, setCount: 2 };

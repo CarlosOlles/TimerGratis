@@ -25,7 +25,7 @@ export default function PresetsScreen() {
               onPress={() =>
                 router.push({
                   pathname: '/configure',
-                  params: { returnTo: 'presets' },
+                  params: { returnTo: 'presets', mode: 'create' },
                 })
               }
               style={styles.headerAction}
@@ -41,6 +41,7 @@ export default function PresetsScreen() {
         repository={presetRepository}
         generateId={randomUUID}
         showPageHeader={false}
+        onSelected={() => router.dismissTo('/')}
       />
     </>
   );

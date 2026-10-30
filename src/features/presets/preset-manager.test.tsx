@@ -8,6 +8,7 @@ import {
 } from '@/services/persistence/preset-repository';
 
 import { PresetManager } from './preset-manager';
+import { SelectedTimerExperience } from '@/features/timer/selected-timer-experience';
 
 class MemoryStorage implements StorageAdapter {
   private values = new Map<string, string>();
@@ -31,6 +32,79 @@ describe('<PresetManager />', () => {
   });
 
   afterEach(() => alertSpy.mockRestore());
+
+  it('returns home only after selection is durable and Start uses that preset', async () => {
+    const storage = new MemoryStorage();
+    const repository = createPresetRepository(storage);
+    await repository.save({
+      ...CLASSIC_CONFIGURATION,
+      id: USER_ID,
+      name: 'Sprints',
+      preparationSeconds: 0,
+      workSeconds: 45,
+    });
+    const original = repository.setLastSelectedId;
+    let finish!: () => void;
+    const gate = new Promise<void>((resolve) => {
+      finish = resolve;
+    });
+    jest
+      .spyOn(repository, 'setLastSelectedId')
+      .mockImplementation(async (id) => {
+        await gate;
+        await original(id);
+      });
+    const onSelected = jest.fn();
+    const view = await render(
+      <PresetManager
+        repository={repository}
+        generateId={() => USER_ID}
+        onSelected={onSelected}
+      />,
+    );
+    await fireEvent.press(await screen.findByLabelText('Sprints'));
+    expect(onSelected).not.toHaveBeenCalled();
+    await act(async () => {
+      finish();
+      await gate;
+    });
+    expect(onSelected).toHaveBeenCalledTimes(1);
+    await view.unmount();
+    await render(
+      <SelectedTimerExperience repository={createPresetRepository(storage)} />,
+    );
+    expect(await screen.findByText('Sprints')).toBeOnTheScreen();
+    await fireEvent.press(
+      screen.getByRole('button', { name: 'Start workout' }),
+    );
+    expect(screen.getByLabelText('45 seconds remaining')).toBeOnTheScreen();
+  });
+
+  it('stays on the preset screen with an error when selection fails', async () => {
+    const repository = createPresetRepository(new MemoryStorage());
+    await repository.save({
+      ...CLASSIC_CONFIGURATION,
+      id: USER_ID,
+      name: 'Sprints',
+    });
+    jest
+      .spyOn(repository, 'setLastSelectedId')
+      .mockRejectedValue(new Error('Storage full'));
+    const onSelected = jest.fn();
+    await render(
+      <PresetManager
+        repository={repository}
+        generateId={() => USER_ID}
+        onSelected={onSelected}
+      />,
+    );
+    await fireEvent.press(await screen.findByLabelText('Sprints'));
+    expect(
+      await screen.findByText('Unable to select preset'),
+    ).toBeOnTheScreen();
+    expect(onSelected).not.toHaveBeenCalled();
+    await expect(repository.getLastSelectedId()).resolves.toBeNull();
+  });
 
   it('always presents editable but non-deletable Classic', async () => {
     await render(

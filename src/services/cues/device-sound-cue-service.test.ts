@@ -5,6 +5,7 @@ import { deviceSoundCueService } from './device-sound-cue-service';
 jest.mock('expo-audio', () => ({
   createAudioPlayer: jest.fn(() => ({
     play: jest.fn(),
+    pause: jest.fn(),
     seekTo: jest.fn().mockResolvedValue(undefined),
   })),
   setAudioModeAsync: jest.fn().mockResolvedValue(undefined),
@@ -46,7 +47,7 @@ describe('deviceSoundCueService', () => {
     );
   });
 
-  it('balances countdown volume while keeping other cues at full volume', async () => {
+  it('uses maximum supported volume for every cue', async () => {
     const players = mockedCreateAudioPlayer.mock.results.map(
       ({ value }) => value,
     );
@@ -56,7 +57,7 @@ describe('deviceSoundCueService', () => {
       phase: { kind: 'work', round: 1, set: 1 },
     });
 
-    expect(players.map((player) => player.volume)).toEqual([0.6, 1, 1, 1]);
+    expect(players.map((player) => player.volume)).toEqual([1, 1, 1, 1]);
     expect(mockedSetAudioModeAsync).toHaveBeenCalledWith({
       playsInSilentMode: true,
       interruptionMode: 'mixWithOthers',

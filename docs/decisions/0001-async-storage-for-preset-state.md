@@ -4,6 +4,11 @@
 
 Accepted
 
+2026-10-30 scope update: P-011-02 removes workout history. Historical references
+below to a future history store or SQLite decision are superseded; no history
+schema, persistence, migration, or query work is planned. The preset decision
+remains accepted.
+
 ## Date
 
 2026-10-26

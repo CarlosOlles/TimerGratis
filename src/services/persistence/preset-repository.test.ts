@@ -27,6 +27,60 @@ const USER_PRESET: TabataConfiguration = {
 };
 
 describe('preset repository', () => {
+  it('rejects corrupt or dangling selected data without writing', async () => {
+    const storage = new MemoryStorage();
+    const repository = createPresetRepository(storage);
+    for (const payload of [
+      'broken json',
+      JSON.stringify({
+        schemaVersion: 1,
+        presets: [],
+        lastSelectedPresetId: USER_PRESET.id,
+      }),
+    ]) {
+      storage.values.set(PRESET_STORAGE_KEY, payload);
+      await expect(repository.getSelected()).rejects.toThrow(
+        PresetStorageError,
+      );
+      await expect(repository.updateSelected(USER_PRESET)).rejects.toThrow(
+        PresetStorageError,
+      );
+      expect(storage.values.get(PRESET_STORAGE_KEY)).toBe(payload);
+    }
+  });
+
+  it('serializes deletion and edits across repository instances without resurrection', async () => {
+    const storage = new MemoryStorage();
+    const editor = createPresetRepository(storage);
+    const manager = createPresetRepository(storage);
+    await editor.save(USER_PRESET);
+    await editor.setLastSelectedId(USER_PRESET.id);
+    const deletion = manager.remove(USER_PRESET.id);
+    const saving = editor.updateSelected({ ...USER_PRESET, name: 'Old draft' });
+    await deletion;
+    await expect(saving).rejects.toThrow(PresetStorageError);
+    await expect(editor.list()).resolves.toEqual([]);
+    await expect(editor.getLastSelectedId()).resolves.toBeNull();
+  });
+
+  it('never overwrites a different selection and preserves preset order', async () => {
+    const repository = createPresetRepository(new MemoryStorage());
+    await repository.save(USER_PRESET);
+    await repository.save(CLASSIC_CONFIGURATION);
+    await repository.setLastSelectedId(USER_PRESET.id);
+    await repository.updateSelected({ ...USER_PRESET, name: 'Edited' });
+    expect((await repository.list()).map(({ id }) => id)).toEqual([
+      USER_PRESET.id,
+      CLASSIC_CONFIGURATION.id,
+    ]);
+    await repository.setLastSelectedId(CLASSIC_CONFIGURATION.id);
+    await expect(repository.updateSelected(USER_PRESET)).rejects.toThrow(
+      PresetStorageError,
+    );
+    await expect(repository.getSelected()).resolves.toEqual(
+      CLASSIC_CONFIGURATION,
+    );
+  });
   it('starts with version-one empty storage', async () => {
     const storage = new MemoryStorage();
     const repository = createPresetRepository(storage);

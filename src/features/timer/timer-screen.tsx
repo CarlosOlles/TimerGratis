@@ -28,15 +28,9 @@ type TimerScreenProps = {
   selectMotivationMessage?: (messages: readonly unknown[]) => string | null;
 };
 
-function screenColor(
-  state: TimerState,
-  seconds: number,
-  nowMs: number,
-): string {
+function screenColor(state: TimerState, seconds: number): string {
   if (state.status === 'running' && seconds > 0 && seconds <= 3) {
-    return Math.floor(nowMs / 500) % 2 === 0
-      ? colors.countdownYellow
-      : colors.countdownOrange;
+    return colors.countdownOrange;
   }
 
   if (state.status === 'running') {
@@ -148,7 +142,7 @@ export function TimerScreen({
   const presentation = statePresentation(state, t);
   const seconds = displaySeconds(state, configuration, nowMs);
   const progress = progressText(presentation.phase, configuration, t);
-  const backgroundColor = screenColor(state, seconds, nowMs);
+  const backgroundColor = screenColor(state, seconds);
 
   return (
     <SafeAreaView

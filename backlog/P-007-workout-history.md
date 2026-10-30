@@ -1,8 +1,11 @@
 # P-007 — Persist workout history and session outcomes
 
-**Status:** Proposed  
-**Depends on:** P-002, P-004, P-006  
-**Enables:** P-008, P-009
+**Status:** Superseded
+**Depends on:** None (superseded)
+**Enables:** None
+
+All scope, criteria, verification, and the former blocking decision below are
+archival and superseded by P-011-02. They are not future requirements.
 
 ## Outcome
 
@@ -42,3 +45,10 @@ Record completed and abandoned workouts locally and present a trustworthy histor
 ## Blocking product decision
 
 Decide whether abandoned sessions appear in normal history, a filtered view, or are retained only for aggregate statistics.
+
+## Superseded decision
+
+On 2026-10-30, the product owner removed workout history from the product rather
+than repairing or implementing its persistence. [P-011-02](P-011-02-remove-workout-history.md)
+owns removal of the existing placeholder surface and stale requirements. No
+P-007 implementation work should begin.

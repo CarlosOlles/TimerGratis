@@ -20,7 +20,6 @@ export default function HomeScreen() {
   const destinations = [
     { href: '/configure' as const, label: t('configureWorkout') },
     { href: '/presets' as const, label: t('savedPresets') },
-    { href: '/history' as const, label: t('workoutHistory') },
   ];
 
   useFocusEffect(

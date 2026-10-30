@@ -2,7 +2,7 @@
 
 **Status:** Done
 **Depends on:** P-002, P-003  
-**Enables:** P-007, P-008, P-009
+**Enables:** P-008, P-009
 
 ## Outcome
 
@@ -12,7 +12,7 @@ Ensure an active workout reconstructs the correct state after backgrounding, scr
 
 - Persist a versioned active-session recovery snapshot with the configuration and progress required for reconstruction.
 - Reconcile elapsed time from timestamps on foreground and relaunch.
-- Advance across all expired phases while preventing duplicate transitions, cues, and completion records.
+- Advance across all expired phases while preventing duplicate transitions, cues, and completion events.
 - Define safe handling for corrupt, incompatible, or incomplete recovery data.
 - Integrate app lifecycle changes without contaminating the pure domain layer.
 
@@ -21,8 +21,8 @@ Ensure an active workout reconstructs the correct state after backgrounding, scr
 - Foregrounding after short and long suspensions yields the same logical state as uninterrupted execution.
 - Relaunch can restore a valid active or paused workout from persisted data.
 - Missed countdown cues are not replayed in a burst after a long suspension.
-- The same recovered workout cannot produce duplicate completion records.
-- Invalid recovery data fails safely and does not crash or invent workout history.
+- The same recovered workout cannot produce duplicate completion events.
+- Invalid recovery data fails safely and does not crash or invent workout state.
 
 ## Verification
 
@@ -47,9 +47,9 @@ process-relaunch matrix remains explicitly handed off to P-009.
 
 ## Product/architecture decision
 
-Select the lightweight persistence library and migration convention shared with P-006 and P-007.
+Select the lightweight persistence library and migration convention shared with P-006.
 
-Decision: use the established AsyncStorage adapter and versioned JSON migration convention from ADR-001 for active-session recovery. Workout history remains a separate structured-storage decision.
+Decision: use the established AsyncStorage adapter and versioned JSON migration convention from ADR-001 for active-session recovery. Workout history was removed from scope by P-011-02.
 
 ## Child tickets
 

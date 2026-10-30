@@ -119,7 +119,7 @@ Record and re-check these observations when implementation begins:
 - Demonstrate that the same IPA can be re-signed and refreshed without a new CI
   build when application code and native configuration are unchanged.
 - Verify with before/after evidence whether AsyncStorage presets, preferences,
-  active-session recovery state, and later workout history survive refresh.
+  and active-session recovery state survive refresh.
   Data preservation is not accepted from vendor claims or assumptions alone.
 - Document a manual USB refresh and recovery procedure when automatic refresh
   fails. The workflow is not “automatic” unless it is observed across at least
@@ -304,9 +304,9 @@ It must answer:
 
 - [ ] A dated feasibility note records tool versions, source links, verified
       observations, assumptions, and a go/no-go recommendation.
-- [ ] An IPA is generated from an explicit repository commit on a GitHub-hosted
+- [x] An IPA is generated from an explicit repository commit on a GitHub-hosted
       macOS runner without a locally available Mac or committed native projects.
-- [ ] The reproducible workflow uses an SDK-58-compatible Xcode version, pinned
+- [x] The reproducible workflow uses an SDK-58-compatible Xcode version, pinned
       actions, least-privilege permissions, `npm ci`, and secret-safe logs and
       artifacts.
 - [ ] The IPA contains the Release JS bundle and all required local assets and
@@ -327,8 +327,8 @@ It must answer:
 - [ ] Sideloadly automatic refresh is observed successfully across at least two
       renewal cycles, or its exact limitations and required manual refresh steps
       are documented and accepted.
-- [ ] Presets, language/settings, recovery state, and any implemented workout
-      history survive a signature refresh, with before/after evidence.
+- [ ] Presets, language/settings, and recovery state survive a signature
+      refresh, with before/after evidence.
 - [ ] Installation, renewal, expiry recovery, build failure, signing failure,
       device-trust, Developer Mode, and Wi-Fi discovery troubleshooting are
       documented for Windows.
@@ -373,9 +373,21 @@ On 2026-10-28, the repository-side portion entered device validation:
   GitHub build, Sideloadly signing, offline operation, lifecycle/cues, and two
   renewal cycles.
 
-The workflow has not yet run on GitHub, and no signing, installation, refresh,
-data-preservation, or physical-iPhone result is claimed. The ticket remains in
-progress until those external acceptance criteria are observed.
+The first GitHub-hosted build passed on 2026-10-28 in [Actions run
+40669705829](https://github.com/CarlosOlles/TimerGratis/actions/runs/40669705829),
+as confirmed by the product owner. This proves the repository-side workflow can
+generate and inspect its unsigned Release IPA on the selected runner. The
+downloaded artifact for commit
+`a491951abb26fba2250c092f2f2f24975c7ad6ff` was independently inspected on
+Windows: its computed SHA-256
+`3b06afc801c6d90d07df72d489d864dfed952d91820457038a3260cb3e9144d9`
+matches the supplied checksum, its metadata matches the pinned toolchain, and
+it contains the production JavaScript bundle and four expected audio assets
+without a development launcher, code signature, or provisioning profile.
+Account-specific Actions usage remains unrecorded. No Sideloadly signing,
+installation, refresh, data-preservation, or physical-iPhone result is claimed.
+The ticket remains in progress until those external acceptance criteria are
+observed.
 
 ## References and relevant documentation
 

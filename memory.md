@@ -4,17 +4,28 @@
 
 This file is the durable project context for humans and coding agents. Read it before planning or changing the application. Keep it current when product requirements, architecture, tooling, or important constraints change.
 
-Last updated: 2026-10-28
+Last updated: 2026-10-30
 
-Implementation status: P-001, P-002, and P-003 are complete on Expo SDK 58 (`expo` 58.0.20), React 19.3, React Native 0.88, and TypeScript 6.0. P-006's functional preset work and selected-card label cleanup are implemented. P-004 recovery code is complete pending its physical-iPhone lifecycle checkpoint. P-005 now has independent haptic, keep-awake, original audio cue implementations, and per-cue volume balancing; its controlled physical-iPhone cue matrix remains. The app provides deterministic workout controls, confirmed reset and abandonment, editable and versioned local presets, last-selection restoration, direct Classic editing, immutable active configuration snapshots, timestamp-based recovery across foregrounding and relaunch, and failure-isolated workout cues. English/Spanish localization, the single-header presets layout, localized completion motivation, compact accessible language controls, and initial responsive UI constraints are implemented pending the remaining P-008 design approvals, browser audit, and physical-iPhone accessibility/layout checks. Workout history remains pending. Physical-iPhone UI, lifecycle, and cue checks remain assigned to P-009.
+Implementation status: P-001, P-002, and P-003 are complete on Expo SDK 58 (`expo` 58.0.20), React 19.3, React Native 0.88, and TypeScript 6.0. P-006's functional preset work and selected-card label cleanup are implemented. P-004 recovery code is complete pending its physical-iPhone lifecycle checkpoint. P-005 now has independent haptic, keep-awake, and original audio cue implementations; its controlled physical-iPhone cue matrix remains. The app provides deterministic workout controls, confirmed reset and abandonment, editable and versioned local presets, last-selection restoration, direct Classic editing, immutable active configuration snapshots, timestamp-based recovery across foregrounding and relaunch, and failure-isolated workout cues. English/Spanish localization, the single-header presets layout, localized completion motivation, compact accessible language controls, and initial responsive UI constraints are implemented pending the remaining P-008 design approvals, browser audit, and physical-iPhone accessibility/layout checks. P-011 implements deterministic countdown replay, louder cues with an approved bell remaster, selected-workout editing, return-home selection, stable orange countdowns, and complete removal of workout-history UI and types. Repository checks and physical-device handoff are recorded in docs/testing/p011-verification.md; device and listening acceptance remain pending. Physical-iPhone UI, lifecycle, and cue checks remain assigned to P-009.
+
+Physical-iPhone testing on 2026-10-29 produced six P-011 follow-ups:
+countdown beeps can overlap, become uneven, or be reduced to two audible beeps;
+all cues are too quiet in gym noise; Configure workout opens a new preset rather
+than the selected workout; selecting a preset does not return home; the final
+three seconds alternate yellow and orange instead of staying orange; and the
+unused workout-history feature should be removed rather than repaired.
 
 P-009-01 now has a pinned, least-privilege GitHub Actions workflow for an
 unsigned standalone iOS Release IPA plus a Windows/Sideloadly runbook and
-device evidence matrix. The free-account path remains experimental: no GitHub
-build, Sideloadly install, seven-day refresh, data preservation, or physical
-iPhone result is accepted until recorded. Builds use the settled
-`com.colles.timergratis` identifier; EAS/TestFlight remains the supported
-fallback.
+device evidence matrix. The first repository-side build passed in GitHub
+Actions run 40669705829 on 2026-10-28. Its downloaded source SHA, IPA checksum,
+and toolchain metadata were verified before signing; the computed IPA SHA-256
+matches the workflow's checksum, and package inspection found the production
+bundle and expected audio assets with no signature or provisioning profile.
+The free-account path remains experimental: no Sideloadly install, seven-day
+refresh, data preservation, or physical-iPhone result is accepted until
+recorded. Builds use the settled `com.colles.timergratis` identifier;
+EAS/TestFlight remains the supported fallback.
 
 The 2026-10-28 P-010-01 product direction keeps the app free to download and
 use, with ads eligible only during rest, between-set rest, and after durable
@@ -26,7 +37,7 @@ privacy, implementation, and physical-device verification tickets.
 
 ## Product vision
 
-Build an iPhone-first Tabata and interval-training app for gym use. It should be faster and more reliable than a browser timer, remain readable at a distance, provide unmistakable audio and haptic cues, and record completed workouts.
+Build an iPhone-first Tabata and interval-training app for gym use. It should be faster and more reliable than a browser timer, remain readable at a distance, and provide unmistakable audio and haptic cues.
 
 The product is inspired by the behavior of [timertabata.com](https://timertabata.com/), but it is not intended to reproduce the site's branding, source code, artwork, affiliate content, analytics, or implementation defects.
 
@@ -84,7 +95,6 @@ Official references:
 - Jest for domain/unit tests
 - React Native Testing Library for component behavior
 - AsyncStorage 2.2.0 with a versioned JSON document for settings and presets (ADR-001)
-- SQLite or another structured local store only when workout history requires it
 
 Use the current stable Expo SDK selected by `create-expo-app`; do not copy a stale version number from this file. Install Expo-compatible packages with `npx expo install` so package versions match the selected SDK.
 
@@ -182,7 +192,7 @@ The static semantic pass exhausted its configured heap while parsing the minifie
 - Three-second countdown cues before a phase transition.
 - Correct recovery after the app is backgrounded or the screen is locked.
 - Save reusable presets locally.
-- Record completed and abandoned workout sessions locally.
+- Keep active-session recovery; do not record completed or abandoned workouts.
 - Accessible labels, sufficient contrast, and Dynamic Type behavior where practical.
 - English and Spanish localization from the beginning.
 
@@ -236,16 +246,6 @@ type TimerState =
   | { status: 'paused'; phase: ActivePhase; remainingMs: number }
   | { status: 'completed'; completedAtMs: number };
 
-type WorkoutSession = {
-  id: string;
-  configurationSnapshot: TabataConfiguration;
-  startedAt: string;
-  endedAt: string;
-  outcome: 'completed' | 'abandoned';
-  completedWorkIntervals: number;
-  plannedWorkIntervals: number;
-  activeSeconds: number;
-};
 ```
 
 No normal rest occurs after the final work round of a set. A non-final set transitions only to its optional configurable between-set rest; the final set completes immediately. This decision was confirmed on 2026-10-26 and is enforced by the timer-domain tests.
@@ -265,8 +265,8 @@ Rules:
 7. Resume by creating a new deadline from the captured remaining duration.
 8. Keep configuration immutable during an active workout. Use a snapshot.
 9. Emit domain events for cues and persistence; do not play sounds inside the reducer.
-10. Make reset and abandon separate concepts. Reset returns to idle; abandon may persist an incomplete session after user confirmation.
-11. Prevent duplicate transitions and duplicate completion records.
+10. Make reset and abandon separate concepts with distinct confirmation copy. Both clear active recovery; neither persists an outcome record.
+11. Prevent duplicate transitions and duplicate completion events.
 
 Expected events include:
 
@@ -302,7 +302,6 @@ app/
   index.tsx                 # Timer/home screen
   configure.tsx
   presets.tsx
-  history.tsx
 src/
   domain/
     timer/
@@ -317,7 +316,6 @@ src/
     timer/
     configuration/
     presets/
-    history/
   services/
     audio/
     haptics/
@@ -364,7 +362,7 @@ Proposed phase colors are a design starting point, not a fixed brand decision:
 - Paused: neutral gray
 - Completion: purple or celebratory accent
 
-Physical-device feedback on 2026-10-26 settled the active-timer treatment: work uses a full-screen green background, rest and between-set rest use red, and the last three seconds of preparation, work, and rest alternate yellow and orange. Active phase labels use large uppercase text, and the selected preset uses a distinct surface treatment. The observation was made on an iPhone 16e running iOS 26.6.1 through Expo Go.
+Physical-device feedback on 2026-10-26 settled the active-timer treatment: work uses a full-screen green background, rest and between-set rest use red, and the final three seconds receive countdown emphasis. Follow-up testing on 2026-10-29 settled that emphasis as a stable orange background at 3, 2, and 1 seconds; yellow/orange alternation is rejected. Active phase labels use large uppercase text, and the selected preset uses a distinct surface treatment. The original observation was made on an iPhone 16e running iOS 26.6.1 through Expo Go; device/build details for the follow-up run were not recorded.
 
 ## Audio, haptics, and background behavior
 
@@ -383,8 +381,18 @@ Physical-device feedback on 2026-10-26 settled the active-timer treatment: work 
   implementation.
 - Cue asset mapping is countdown `beep_v2.mp3`, work start `transition.wav`,
   rest/between-set-rest start `completion.wav`, and workout completion
-  `bell.mp3`. The countdown player uses volume `0.6`; the other players remain
-  at Expo Audio's documented maximum of `1.0`. No unsupported gain is applied.
+  `bell.mp3`. Every player uses Expo Audio's documented maximum volume. Assets
+  already played at maximum receive a reproducible 20% source-gain increase
+  after clipping/distortion checks; this 2026-10-30 decision supersedes the
+  earlier countdown-player value of `0.6`.
+- The supplied bell lacked headroom for unrestricted 20% gain. On 2026-10-30
+  the product owner approved remastering it with peak control while preserving
+  its character. The offline processor uses 1.2 input gain and a lookahead
+  limiter; no runtime dependency or system-volume change is introduced.
+  Objective peak/sample-count checks pass; listening acceptance remains pending.
+- Each 3, 2, and 1 countdown event must stop any still-playing or delayed
+  countdown beep before restarting the same asset from the beginning. Audio
+  latency must not accumulate across the sequence or alter timer deadlines.
 - Test lock-screen and background behavior on a real iPhone.
 - Schedule platform notifications only if needed for long background intervals; do not assume JavaScript timers will run continuously in the background.
 - On foreground/resume, reconcile state from timestamps before rendering or emitting new cues.
@@ -395,7 +403,7 @@ Live Activities and HealthKit are separate milestones because they introduce nat
 
 ## Persistence
 
-Preset persistence uses AsyncStorage behind an injectable repository adapter. Schema version 1 stores validated user-owned presets and the last selected preset UUID in one JSON document. Corrupt or unsupported data fails explicitly rather than being silently reset. Workout-history storage remains a separate decision; see [`docs/decisions/0001-async-storage-for-preset-state.md`](docs/decisions/0001-async-storage-for-preset-state.md).
+Preset persistence uses AsyncStorage behind an injectable repository adapter. Schema version 1 stores validated user-owned presets and the last selected preset UUID in one JSON document. Corrupt or unsupported data fails explicitly rather than being silently reset. Workout history is not a product feature and must not introduce another persistence store; see [`docs/decisions/0001-async-storage-for-preset-state.md`](docs/decisions/0001-async-storage-for-preset-state.md).
 
 The app supports English and Spanish through centralized, type-checked catalogs. A version-one AsyncStorage preference records an explicit language choice; first launch uses `expo-localization` device language for English or Spanish and otherwise falls back to English. Runtime catalog fallback is English, and user-authored preset names are never translated.
 
@@ -409,11 +417,12 @@ Persist:
 - Saved presets
 - Last selected preset
 - Active-session recovery snapshot
-- Workout history
 
 Do not persist a running `setInterval` concept. Persist enough state to reconstruct the session from its phase, deadline, configuration snapshot, and progress indices.
 
-Version stored data from the first implementation. Migrations must preserve history or explicitly document why a destructive development-only reset is safe.
+Version stored data from the first implementation. Migrations must preserve
+supported user preferences, presets, and active-session recovery state or
+explicitly document why a destructive development-only reset is safe.
 
 No cloud storage or personal account is required for the MVP. Health data must never be collected before the user explicitly enables the relevant integration.
 
@@ -533,9 +542,9 @@ Prefer `npx eas-cli@latest` over a global installation so developer machines do 
 4. Add lifecycle reconciliation and active-session recovery.
 5. Add audio, haptics, and keep-awake behavior.
 6. Add configuration editing and local presets.
-7. Add workout-history persistence.
-8. Produce and test an EAS iOS development build on a physical iPhone.
-9. Complete accessibility, localization, and visual polish.
+7. Complete accessibility, localization, and visual polish.
+8. Resolve recorded physical-iPhone findings.
+9. Produce and test an EAS iOS development build on a physical iPhone.
 10. Decide whether Live Activities and HealthKit belong before or after the first public release.
 
 ## Open decisions
@@ -547,9 +556,7 @@ Resolve these with explicit product decisions rather than silently guessing:
 - Whether the first public release includes HealthKit
 - Whether the first public release includes Live Activities
 - Whether skip is always visible or placed in an overflow control
-- Whether abandoned sessions appear in history
 - Whether exercise names are part of the MVP
-- Local persistence library and schema
 - Analytics and crash-reporting policy
 - Privacy policy and support-site location
 - Monetization, if any
