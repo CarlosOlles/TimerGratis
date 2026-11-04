@@ -45,9 +45,13 @@
       [
         "expo-localization",
         {
-          "supportedLocales": ["en", "es"]
+          "supportedLocales": [
+            "en",
+            "es"
+          ]
         }
-      ]
+      ],
+      "expo-image"
     ],
     "experiments": {
       "typedRoutes": true,
