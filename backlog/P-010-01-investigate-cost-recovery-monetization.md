@@ -1,6 +1,6 @@
 # P-010-01 — Investigate cost-recovery monetization
 
-**Status:** In progress
+**Status:** Blocked
 **Parent:** [P-010](P-010-public-release-readiness.md)  
 **Depends on:** P-003
 
@@ -128,3 +128,34 @@ added to the mockup/specification and it receives its
 narrow-viewport/physical-iPhone review. Monetization implementation remains
 blocked on separately reviewable product, compliance, implementation, and
 verification tickets.
+
+## Repository handoff (2026-11-03)
+
+- Refreshed the brief against current Apple, Google and Invertase primary
+  sources; added conservative low-volume/fill assumptions and the distinction
+  between non-personalized advertising and no data collection.
+- Added [the interactive review mockup](../docs/product/monetization-mockup.html)
+  and extended [the specification](../docs/product/rest-ad-mockup.md) to rest,
+  completion and Remove Ads in English/Spanish, standard/150% text, and loaded,
+  pending, cancelled/no-fill, failed, restored and unknown-entitlement states.
+- Split separately gated proposals into P-010-02 through P-010-05. These do not
+  authorize a dependency, SDK, StoreKit product or privacy/data-flow choice.
+- Identified a prerequisite: completion ads need an approved durable
+  acknowledgment without recreating workout history. A pure completed domain
+  transition alone does not satisfy durable recording.
+- Static verification passed: JavaScript syntax, unique/referenced HTML IDs,
+  absence of external mockup resources, local document links and revenue
+  arithmetic. Prettier passed for the three product artifacts; backlog files
+  are excluded by the repository formatter. The scoped diff whitespace check
+  passed. No production code or dependencies changed, so Jest and native
+  rebuilds were not required for this documentation-only ticket work.
+
+Remaining acceptance is blocked on a working browser-control environment for
+rendered narrow-viewport, keyboard/focus and accessibility-tree review, followed
+by the handed-off physical-iPhone/Dynamic Type/VoiceOver matrix. The connected
+browser host was unavailable during this batch; no screenshot, layout fit or
+device pass is claimed. The text-scale option is a layout-pressure concept,
+not a native Dynamic Type simulation. Restore browser access and run the
+mockup's full state matrix at 320/375/390px, then record build/device-specific
+native review before marking Done. Source/static checks cannot substitute for
+these results.

@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TimerGratis monetization review</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: system-ui, sans-serif;
+        background: #0b0e11;
+        color: #f7f8fa;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 16px;
+      }
+      h1 {
+        font-size: 1.25rem;
+      }
+      label {
+        display: grid;
+        gap: 4px;
+      }
+      select,
+      button {
+        font: inherit;
+        min-height: 44px;
+        border-radius: 8px;
+      }
+      select {
+        width: 100%;
+        padding: 8px;
+        background: #171c21;
+        color: inherit;
+        border: 1px solid #b7c0c9;
+      }
+      button {
+        padding: 8px 16px;
+        color: #0b0e11;
+        background: #f7f8fa;
+        border: 2px solid transparent;
+      }
+      button:focus-visible,
+      select:focus-visible {
+        outline: 3px solid #ef7d22;
+        outline-offset: 3px;
+      }
+      p {
+        margin: 0;
+      }
+      .review {
+        max-width: 640px;
+        margin: 0 auto 24px;
+      }
+      .options {
+        display: grid;
+        gap: 16px;
+      }
+      .notice {
+        color: #b7c0c9;
+        margin: 16px 0;
+      }
+      .phone {
+        max-width: 390px;
+        min-width: 0;
+        margin: auto;
+        padding: 16px;
+        border: 2px solid #b7c0c9;
+        border-radius: 16px;
+        display: grid;
+        gap: 16px;
+      }
+      .phone h2 {
+        font-size: 1.25rem;
+        margin: 0;
+        overflow-wrap: anywhere;
+      }
+      .phase {
+        font-size: 1.75rem;
+        font-weight: 800;
+      }
+      .time {
+        font-size: 4rem;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+        line-height: 1.1;
+      }
+      .summary {
+        display: grid;
+        gap: 8px;
+      }
+      .controls {
+        display: grid;
+        gap: 8px;
+      }
+      .secondary {
+        background: #171c21;
+        color: #f7f8fa;
+        border-color: #b7c0c9;
+      }
+      .slot {
+        height: 84px;
+        border: 1px solid #b7c0c9;
+        padding: 8px;
+        display: grid;
+        gap: 4px;
+        align-content: center;
+        font-size: 0.875rem;
+      }
+      .slot.empty {
+        visibility: hidden;
+      }
+      .purchase {
+        display: grid;
+        gap: 12px;
+      }
+      .large {
+        font-size: 1.5rem;
+      }
+      .large .slot {
+        display: none;
+      }
+      .large .phase {
+        font-size: 2rem;
+      }
+      .large .time {
+        font-size: 3.5rem;
+      }
+      .large .phone h2 {
+        font-size: 1.5rem;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (min-width: 640px) {
+        .options {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+      @media (max-height: 740px) {
+        .phone .slot {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="review">
+      <h1>TimerGratis · monetization review</h1>
+      <p class="notice">
+        Investigation mockup. Static timer; no ads, purchases, storage, or
+        network requests. Text scaling approximates layout pressure, not native
+        Dynamic Type.
+      </p>
+      <div class="options">
+        <label
+          >Language / Idioma<select id="locale">
+            <option value="en">English</option>
+            <option value="es">Español</option>
+          </select></label
+        >
+        <label
+          >Presentation<select id="screen">
+            <option value="rest">Rest</option>
+            <option value="complete">Completed</option>
+            <option value="purchase">Remove Ads</option>
+          </select></label
+        >
+        <label
+          >Text size<select id="scale">
+            <option value="standard">Standard</option>
+            <option value="large">Large (150%)</option>
+          </select></label
+        >
+        <label
+          >Ad / purchase state<select id="state">
+            <option value="loaded">Ad available / offer</option>
+            <option value="loading">Loading / purchase pending</option>
+            <option value="no-fill">No fill / cancelled</option>
+            <option value="failed">Failed / restore failed</option>
+            <option value="removed">Ads removed / restored</option>
+            <option value="unknown">
+              Unknown entitlement / store unavailable
+            </option>
+          </select></label
+        >
+      </div>
+      <p class="notice" id="review-note"></p>
+    </header>
+    <main class="phone" id="preview" aria-label="Workout preview">
+      <h2 id="workout">Classic Tabata</h2>
+      <div id="summary" class="summary">
+        <p class="phase" id="phase"></p>
+        <p class="time" id="time"></p>
+        <p id="progress"></p>
+        <p id="motivation" hidden></p>
+      </div>
+      <div id="slot" class="slot" aria-label="Advertisement">
+        <strong id="ad-label"></strong><span id="ad-content"></span>
+      </div>
+      <div class="controls" id="controls"></div>
+      <section class="purchase" id="purchase" hidden>
+        <p id="purchase-copy"></p>
+        <p id="purchase-state" role="status"></p>
+        <button id="buy" type="button"></button>
+        <button id="restore" type="button" class="secondary"></button>
+        <button id="back" type="button" class="secondary"></button>
+      </section>
+    </main>
+    <script>
+      const copy = {
+        en: {
+          rest: 'REST',
+          complete: 'COMPLETE',
+          progress: 'Round 3 of 8 · Set 1 of 1',
+          completed: '8 rounds · 1 set',
+          motivation: 'finished as expected',
+          pause: 'Pause',
+          skip: 'Skip',
+          reset: 'Reset workout',
+          end: 'End workout',
+          done: 'Done',
+          remove: 'Remove Ads',
+          restore: 'Restore purchases',
+          back: 'Back',
+          ad: 'Advertisement',
+          creative: 'Example static creative',
+          purchase:
+            'One payment removes ads. Every timer feature remains free. Final price comes from the App Store before confirmation.',
+          buy: 'View App Store price',
+          loaded: 'Review the price before buying.',
+          loading: 'Purchase pending. You can return to the timer.',
+          'no-fill': 'Purchase cancelled. Nothing has changed.',
+          failed: 'Could not restore purchases. Try again later.',
+          removed: 'Ads removed. Purchase restored.',
+          unknown: 'Store unavailable. Try again later.',
+          note: 'No-fill, loading and failed ads reserve empty space silently. Ads are omitted at large text sizes and on short viewports. Unknown entitlement suppresses ad requests until resolved.',
+        },
+        es: {
+          rest: 'DESCANSO',
+          complete: 'COMPLETADO',
+          progress: 'Ronda 3 de 8 · Serie 1 de 1',
+          completed: '8 rondas · 1 serie',
+          motivation: 'terminado',
+          pause: 'Pausar',
+          skip: 'Saltar',
+          reset: 'Reiniciar entrenamiento',
+          end: 'Terminar entrenamiento',
+          done: 'Listo',
+          remove: 'Eliminar anuncios',
+          restore: 'Restaurar compras',
+          back: 'Volver',
+          ad: 'Anuncio',
+          creative: 'Ejemplo de anuncio estático',
+          purchase:
+            'Un solo pago elimina los anuncios. Todas las funciones del temporizador siguen siendo gratuitas. El precio final aparece en el App Store antes de confirmar.',
+          buy: 'Ver precio del App Store',
+          loaded: 'Revisa el precio antes de comprar.',
+          loading: 'Compra pendiente. Puedes volver al temporizador.',
+          'no-fill': 'Compra cancelada. Nada ha cambiado.',
+          failed:
+            'No se han podido restaurar las compras. Inténtalo más tarde.',
+          removed: 'Anuncios eliminados. Compra restaurada.',
+          unknown: 'Tienda no disponible. Inténtalo más tarde.',
+          note: 'Los anuncios sin inventario, en carga o fallidos reservan espacio vacío sin avisos. Se omiten con texto grande y pantallas bajas. Un derecho de compra desconocido impide solicitar anuncios hasta que se resuelva.',
+        },
+      };
+      const ids = ['locale', 'screen', 'scale', 'state'];
+      const params = new URLSearchParams(location.search);
+      ids.forEach((id) => {
+        const select = document.getElementById(id);
+        if (
+          [...select.options].some((option) => option.value === params.get(id))
+        )
+          select.value = params.get(id);
+      });
+      function render() {
+        const get = (id) => document.getElementById(id);
+        const locale = get('locale').value;
+        const screen = get('screen').value;
+        const state = get('state').value;
+        const t = copy[locale];
+        get('workout').textContent =
+          screen === 'purchase' ? t.remove : 'Classic Tabata';
+        document.documentElement.lang = locale;
+        get('preview').classList.toggle(
+          'large',
+          get('scale').value === 'large',
+        );
+        get('preview').setAttribute(
+          'aria-label',
+          locale === 'en'
+            ? 'Workout preview'
+            : 'Vista previa del entrenamiento',
+        );
+        get('review-note').textContent = t.note;
+        get('summary').hidden = screen === 'purchase';
+        get('purchase').hidden = screen !== 'purchase';
+        get('controls').hidden = screen === 'purchase';
+        get('phase').textContent = screen === 'complete' ? t.complete : t.rest;
+        get('time').textContent = screen === 'complete' ? '04:00' : '00:08';
+        get('progress').textContent =
+          screen === 'complete' ? t.completed : t.progress;
+        get('motivation').hidden = screen !== 'complete';
+        get('motivation').textContent = t.motivation;
+        get('slot').hidden =
+          screen === 'purchase' || state === 'removed' || state === 'unknown';
+        get('slot').classList.toggle('empty', state !== 'loaded');
+        get('slot').setAttribute('aria-label', t.ad);
+        get('ad-label').textContent = t.ad;
+        get('ad-content').textContent = t.creative;
+        get('controls').replaceChildren();
+        const buttons =
+          screen === 'complete'
+            ? [t.done, t.remove]
+            : [t.pause, t.skip, t.reset, t.end];
+        buttons.forEach((text, i) => {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.textContent = text;
+          if (i > 0) button.className = 'secondary';
+          if (text === t.remove)
+            button.onclick = () => {
+              get('screen').value = 'purchase';
+              render();
+              get('buy').focus();
+            };
+          get('controls').append(button);
+        });
+        get('purchase-copy').textContent = t.purchase;
+        get('purchase-state').textContent = t[state];
+        get('buy').textContent = t.buy;
+        get('buy').disabled = ['loading', 'removed', 'unknown'].includes(state);
+        get('restore').textContent = t.restore;
+        get('back').textContent = t.back;
+      }
+      document.getElementById('back').onclick = () => {
+        document.getElementById('screen').value = 'complete';
+        render();
+        document.querySelector('#controls button').focus();
+      };
+      ids.forEach((id) =>
+        document.getElementById(id).addEventListener('change', render),
+      );
+      render();
+    </script>
+  </body>
+</html>

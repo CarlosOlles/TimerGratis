@@ -1,6 +1,7 @@
 # Cost-recovery monetization decision brief
 
-**Reviewed:** 2026-10-28  
+**Reviewed:** 2026-11-03 (primary-source refresh; not implementation approval)
+
 **Ticket:** P-010-01  
 **Decision:** Keep the app free to download and use. Investigate an ad-supported
 version with ads limited to eligible rest and post-completion surfaces, plus an
@@ -20,9 +21,9 @@ Advertising revenue is estimated as:
 `required impressions = 99 / eCPM * 1,000`
 
 Because no provider promises an eCPM, the table is a sensitivity analysis, not
-a forecast. Apple does not take an App Store commission from third-party ad
-revenue, but provider adjustments, invalid traffic, tax, and exchange-rate
-effects can reduce realized proceeds.
+a forecast. The eCPM assumption represents publisher proceeds after the ad
+network's share, before tax, currency conversion, and later adjustments; do not
+subtract an App Store purchase commission from this advertising calculation.
 
 | Assumed publisher eCPM | Annual impressions for EUR 99 | Monthly Classic workouts at 7 rest + 1 completion impression |
 | ---------------------: | ----------------------------: | -----------------------------------------------------------: |
@@ -35,6 +36,17 @@ normal rests and one after completion, perfect fill, no blocked/failed loads,
 and no frequency limit. Those assumptions are deliberately optimistic. AdMob's
 EUR payment threshold is EUR 70, so even revenue that eventually covers the fee
 may remain unpaid for most of a low-volume year.
+
+A more conservative planning case allows four eligible opportunities per
+workout and 50% fill, yielding two impressions per completed workout. At EUR
+2 eCPM, 100 monthly workouts produce EUR 4.80 annually; 500 produce EUR 24;
+about 2,063 monthly workouts would be needed to cover EUR 99. Consent refusal,
+large-text suppression, purchases, short rests, and frequency limits reduce
+delivery further. These are scenario inputs, not measured fill or revenue.
+One rest is not automatically one payable impression: provider visibility and
+refresh rules still apply. Google documents refresh only while its banner is
+visible; never force a request per phase to manufacture inventory.
+[Google banner guidance](https://developers.google.com/admob/ios/banner).
 
 For a voluntary in-app support purchase, Apple's published commission is 30%,
 or 15% for eligible Small Business Program participants. Ignoring VAT, price
@@ -64,8 +76,12 @@ timeout, no-fill, malformed creative, offline state, or blocked request leaves a
 neutral empty surface and the timer continues unchanged.
 
 Only normal rest, between-set rest, and post-completion are eligible. Completion
-becomes eligible only after the timer domain has durably entered its completed
-state and completion persistence does not depend on the ad request or result.
+becomes eligible only after an approved durable completion acknowledgment, and
+completion persistence must not depend on the ad request or result. A pure
+domain transition is not durable storage. Workout history has been removed and
+must stay removed: defining the minimum acknowledgment, retention, idempotency,
+and migration behavior is a prerequisite of P-010-02, not permission to add a
+workout-history store. Until that gate is resolved, completion ads stay disabled.
 The completed summary, repeat/new-workout actions, and navigation remain
 immediately visible and operable; an ad must not gate, delay, replace, or cover
 them. Preparation, work, pause, configuration, and confirmation states are not
@@ -104,6 +120,35 @@ EAS development builds, physical-device validation, an AdMob account, app IDs,
 and consent handling. It is not bundled in Expo Go. No package or SDK is added
 by this investigation.
 
+### Candidate assessment and release gates
+
+| Candidate                                          | Compatibility / operational assessment                                                                                                                                                                                                                                                                                                                                                                                 | Outcome                                                                                  |
+| -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| AdMob via Invertase React Native Google Mobile Ads | Maintainer documents a config plugin and development builds; current prerequisites include RN 0.86+, New Architecture and iOS 15.1+. The project's RN 0.88 meets the listed RN floor, but this is not proof of Expo 58 compatibility. A pinned-version CNG/EAS spike, license/SDK-terms inventory and device tests are required. EUR payout threshold is EUR 70; account eligibility depends on country and sanctions. | Leading candidate for a separately approved spike, not an approved dependency.           |
+| Direct Google Mobile Ads iOS SDK                   | Official native iOS SDK; requires a maintained Expo-compatible native adapter/config plugin and cross-platform fallback. Avoiding a community bridge transfers maintenance, privacy manifest and native upgrade work to this project.                                                                                                                                                                                  | Excessive integration ownership for the small target unless the maintained bridge fails. |
+| No advertising provider                            | No native ad code, payout threshold, consent infrastructure, creative moderation, or provider SDK data flows. Owner funds renewal or separately approves a support-only IAP.                                                                                                                                                                                                                                           | Operational fallback if any safety, privacy or accessible-layout gate fails.             |
+
+The bridge is Apache-2.0 licensed; Google's SDK terms are separate. Pin and
+record both before shipping. Verify the owner's account country against
+Google's availability list (Spain is listed), sanctioned-market restrictions,
+payment verification and tax requirements; availability does not promise fill.
+The reviewed maintainer docs demonstrate active documentation, not a support
+SLA or guaranteed future maintenance. No precise bundle-size claim is made:
+measure the signed release IPA delta and launch/render performance in the spike.
+[Prerequisites](https://docs.page/invertase/react-native-google-mobile-ads/prerequisites),
+[Expo installation](https://docs.page/invertase/react-native-google-mobile-ads/installation/expo),
+[bridge license](https://github.com/invertase/react-native-google-mobile-ads/blob/main/LICENSE),
+[AdMob availability](https://support.google.com/admob/answer/16451422),
+[country restrictions](https://support.google.com/admob/answer/6163675).
+
+Installed `expo` is `~58.0.20`; the [SDK 58 reference](https://docs.expo.dev/versions/v58.0.0/)
+and [Expo agent index](https://docs.expo.dev/llms.txt) were checked before the
+compatibility assessment. The index's
+[development-build guide](https://docs.expo.dev/develop/development-builds/introduction/)
+confirms that native capabilities need a rebuilt development client. The
+future integration must use CNG/config plugins and cloud builds, with no
+hand-edited generated native projects in this repository.
+
 ## Privacy, consent, age rating, and review
 
 - Apple guideline 2.5.18 requires ads to match the app age rating, disclose
@@ -127,15 +172,27 @@ by this investigation.
   requires restoration support. It removes ads only; it buys no timer
   capability, priority, or workout content.
 
+Non-personalized is not synonymous with no data collection or no consent.
+Google's disclosure guide lists network/device and diagnostic data, advertising
+interactions, and identifiers among SDK data practices. The privacy review
+must trace device → provider/consent endpoints and device → App Store purchase
+services separately, inventory any optional mediation, prohibit workout names,
+durations, health data and session identifiers in ad requests, and reconcile
+actual SDK configuration with App Privacy and the privacy policy. Do not
+initialize an ad SDK merely to discover that the user already owns Remove Ads.
+Resolve entitlement first; unknown state suppresses requests while timer access
+remains free. Consent forms and purchase sheets must not open during a workout.
+[Google data disclosure](https://developers.google.com/admob/ios/privacy/data-disclosure).
+
 ## Accessibility and failure requirements
 
-The companion mockup in `rest-ad-mockup.md` covers the rest surface in
-English/Spanish, standard and large text, VoiceOver order, and
-loading/no-fill/failure states. A future implementation must extend that
-specification to post-completion and Remove Ads states, pass a 320-pixel web
-layout check, and pass a real-iPhone check. Animated creatives are incompatible
-with the current reduced-motion posture unless the provider can guarantee an
-acceptable static path.
+The [companion specification](rest-ad-mockup.md) and
+[interactive review mockup](monetization-mockup.html) cover rest, completion and
+Remove Ads in English/Spanish, standard/large text and loading/no-fill/failure
+states. They describe VoiceOver order; browser semantics cannot establish a
+native VoiceOver pass. The physical-iPhone review remains required. Animated
+creatives are excluded from this concept; a provider that cannot guarantee the
+approved non-disruptive behavior is unsuitable.
 
 ## Primary sources
 
@@ -143,6 +200,8 @@ acceptable static path.
   https://developer.apple.com/help/account/membership/program-enrollment
 - Apple program commissions:
   https://developer.apple.com/programs/whats-included/
+- Apple Small Business Program:
+  https://developer.apple.com/app-store/small-business-program/
 - Apple App Review Guidelines (2.5.18, 3.1.1, 5.1.1):
   https://developer.apple.com/app-store/review/guidelines/
 - Apple age-rating setup:
@@ -165,3 +224,9 @@ StoreKit/ad-adapter, UI, localization, automated-test, EAS-build, and
 physical-device verification tickets. Implementation remains blocked until
 those tickets define the provider, consent/data flows, purchase price and
 restoration behavior, eligible layouts, and release verification.
+
+The bounded proposals are P-010-02 (provider/privacy and durable-completion
+gate), P-010-03 (isolated ad/purchase adapters), P-010-04 (accessible localized
+surfaces), and P-010-05 (release/device evidence). All remain Blocked by their
+explicit approval or dependency gates. P-010-01 research and mockups do not
+authorize implementing those proposals.

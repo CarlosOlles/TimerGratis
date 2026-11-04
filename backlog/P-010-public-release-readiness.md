@@ -1,6 +1,6 @@
 # P-010 — Prepare the first public release
 
-**Status:** Proposed  
+**Status:** Blocked
 **Depends on:** P-009  
 **Enables:** None
 
@@ -45,6 +45,20 @@ Turn the validated MVP into a supportable, privacy-reviewed, legally distributab
 
 Settle HealthKit, Live Activities, analytics, crash reporting, monetization, final branding, privacy-policy hosting, and support-site ownership before release sign-off.
 
+## Orchestration checkpoint — 2026-11-03
+
+Release work remains blocked on P-009 validation, the listed explicit scope
+and hosting decisions, asset distribution rights, and the account/access
+requirements for a signed release candidate and App Store metadata. The
+accepted free-app/Remove Ads direction does not approve an ad SDK, StoreKit,
+tracking, or consent implementation. P-010-01 may complete its independent
+research artifacts before those release prerequisites; no public submission
+or production monetization is authorized by that investigation.
+
 ## Child tickets
 
 - [P-010-01 — Investigate cost-recovery monetization](P-010-01-investigate-cost-recovery-monetization.md)
+- [P-010-02 — Resolve provider, privacy, and completion acknowledgment gates](P-010-02-provider-privacy-gate.md)
+- [P-010-03 — Implement approved isolated ad and purchase adapters](P-010-03-isolated-monetization-adapters.md)
+- [P-010-04 — Implement approved accessible localized monetization surfaces](P-010-04-accessible-monetization-surfaces.md)
+- [P-010-05 — Validate monetization safety and release evidence](P-010-05-monetization-release-evidence.md)
