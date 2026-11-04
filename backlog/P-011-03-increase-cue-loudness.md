@@ -1,6 +1,6 @@
 # P-011-03 — Increase workout cue loudness
 
-**Status:** In progress  
+**Status:** Blocked
 **Parent:** [P-011](P-011-address-physical-iphone-test-findings.md)  
 **Depends on:** P-005-03, P-005-05
 
@@ -60,4 +60,7 @@ checks. This supersedes P-005-06's countdown-volume value of `0.6`.
 Repository implementation is complete. Automated results, compatibility evidence,
 and the remaining physical-iPhone/listening checklist are recorded in
 [`p011-verification.md`](../docs/testing/p011-verification.md).
-Status remains In progress until the required device acceptance is observed.
+Status is Blocked until the required device acceptance is observed. The
+2026-11-03 orchestration review confirms the next action is the documented
+physical-iPhone/listening retest against an identified build. Objective gain
+and peak checks do not establish audible acceptance in gym noise.

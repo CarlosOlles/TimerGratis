@@ -1,6 +1,6 @@
 # P-009-01 — Implement Free Standalone iOS Installation and Deployment from Windows
 
-**Status:** In progress  
+**Status:** Blocked
 **Parent:** [P-009](P-009-ios-delivery-pipeline.md)  
 **Depends on:** P-001, P-004, P-005  
 
@@ -386,8 +386,16 @@ it contains the production JavaScript bundle and four expected audio assets
 without a development launcher, code signature, or provisioning profile.
 Account-specific Actions usage remains unrecorded. No Sideloadly signing,
 installation, refresh, data-preservation, or physical-iPhone result is claimed.
-The ticket remains in progress until those external acceptance criteria are
-observed.
+The ticket is blocked until those external acceptance criteria are observed.
+
+2026-11-03 orchestration review: repository build automation, artifact
+inspection, feasibility note, runbook, and matrix already exist. Remaining
+work requires the account-specific billing record, Windows/Sideloadly signing
+and installation, physical-iPhone offline/lifecycle/cue results, and observed
+renewal/data-preservation evidence across the specified cycles. An old
+successful IPA does not verify later code or icon changes; build a new explicit
+source commit before testing those changes. No additional build or device
+result is claimed.
 
 ## References and relevant documentation
 

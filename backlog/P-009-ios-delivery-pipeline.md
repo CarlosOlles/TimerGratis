@@ -1,6 +1,6 @@
 # P-009 — Establish and validate the iOS delivery pipeline
 
-**Status:** Proposed  
+**Status:** Blocked
 **Depends on:** P-001, P-004, P-005, P-008, P-011
 **Enables:** P-010
 
@@ -43,3 +43,14 @@ Produce reproducible signed iOS development and preview builds from Windows, the
 
 - Decide the final app name, bundle identifier, and minimum supported iOS version.
 - Confirm Expo access, active Apple Developer Program membership, and availability of a physical iPhone.
+
+## Orchestration checkpoint — 2026-11-03
+
+The product name and bundle identifier are settled as TimerGratis and
+`com.colles.timergratis`; the older decision list above is superseded for those
+two facts by `memory.md`. Minimum supported iOS remains an explicit product
+decision. The existing unsigned-build workflow does not prove signed EAS or
+TestFlight acceptance. Unblock with the required account/project access,
+signing and registered-device prerequisites, a candidate containing the current
+assets/code, completed P-005/P-008/P-011 acceptance, and observed iPhone results.
+No account login, signing, device test, or store upload is claimed in this run.

@@ -1,6 +1,6 @@
 # P-006 — Support configuration editing and reusable presets
 
-**Status:** In progress
+**Status:** Blocked
 **Depends on:** P-001, P-002  
 **Enables:** P-003, P-008
 
@@ -56,3 +56,9 @@ Select the local persistence library and decide whether the Classic preset is im
 Completed 2026-10-26. Users can create, rename, edit, select, and remove user-owned presets; directly edit Classic; restore the last selection; and start workouts from immutable snapshots. Preset state uses the versioned AsyncStorage repository in ADR-001.
 
 Reopened 2026-10-27 for the pending selected-card label cleanup in P-006-07.
+
+2026-11-03 orchestration review: the cleanup is implemented and automated
+coverage exists. Parent completion is blocked on P-006-07's physical-iPhone
+standard/large-text acceptance; no additional repository implementation was
+identified. AsyncStorage and directly editable Classic are settled decisions
+in ADR-001 and `memory.md`, superseding the earlier decision prompt.

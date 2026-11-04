@@ -1,6 +1,6 @@
 # P-011-02 — Remove workout history
 
-**Status:** In progress  
+**Status:** Blocked
 **Parent:** [P-011](P-011-address-physical-iphone-test-findings.md)  
 **Depends on:** P-003, P-008-05
 
@@ -41,4 +41,6 @@ completion persistence.
 Repository implementation is complete. Automated results, compatibility evidence,
 and the remaining physical-iPhone/listening checklist are recorded in
 [`p011-verification.md`](../docs/testing/p011-verification.md).
-Status remains In progress until the required device acceptance is observed.
+Status is Blocked until the required device acceptance is observed. The
+2026-11-03 orchestration review confirms the next action is the documented
+physical-iPhone retest against an identified build, not another implementation.

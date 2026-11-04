@@ -1,6 +1,6 @@
 # P-005 — Provide reliable audio, haptic, and keep-awake behavior
 
-**Status:** In progress
+**Status:** Blocked
 **Depends on:** P-002, P-003  
 **Enables:** P-008, P-009
 
@@ -52,3 +52,11 @@ Cues respect silent mode, use the system-selected output route including connect
 - [P-005-04 — Verify cues on a physical iPhone](P-005-04-device-cue-matrix.md)
 - [P-005-05 — Strengthen and differentiate audio cues](P-005-05-strengthen-audio-cues.md)
 - [P-005-06 — Balance countdown cue volume](P-005-06-balance-countdown-volume.md)
+
+## Orchestration checkpoint — 2026-11-03
+
+All eligible repository implementation is present. P-005-04 requires observed
+physical-iPhone cue/keep-awake evidence before this parent can complete.
+The earlier optional-cue and respect-silent-mode wording is superseded by
+mandatory cues (P-006-05) and audible-in-silent-mode playback (ADR-004 and
+`memory.md`); do not restore the older behavior during verification.

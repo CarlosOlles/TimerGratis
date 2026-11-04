@@ -2,7 +2,7 @@
 
 This backlog tracks high-level parent tickets derived from [`../memory.md`](../memory.md). These tickets define implementation outcomes and dependency boundaries; they are intentionally too large to implement directly. A later planning iteration should split each parent into small, independently verifiable implementation tickets.
 
-Last reviewed: 2026-10-30
+Last reviewed: 2026-11-04
 
 ## Status legend
 
@@ -23,13 +23,13 @@ Last reviewed: 2026-10-30
 | P-002 | [Build the deterministic timer domain](P-002-deterministic-timer-domain.md) | Done | P-001 | P-003, P-004, P-005 |
 | P-003 | [Deliver the core workout timer experience](P-003-core-workout-experience.md) | Done | P-001, P-002 | P-004, P-005, P-008 |
 | P-004 | [Recover active workouts across app lifecycle changes](P-004-lifecycle-recovery.md) | Done | P-002, P-003 | P-008, P-009 |
-| P-005 | [Provide reliable audio, haptic, and keep-awake behavior](P-005-cues-and-keep-awake.md) | In progress | P-002, P-003 | P-008, P-009 |
-| P-006 | [Support configuration editing and reusable presets](P-006-configuration-and-presets.md) | In progress | P-001, P-002 | P-003, P-008 |
+| P-005 | [Provide reliable audio, haptic, and keep-awake behavior](P-005-cues-and-keep-awake.md) | Blocked | P-002, P-003 | P-008, P-009 |
+| P-006 | [Support configuration editing and reusable presets](P-006-configuration-and-presets.md) | Blocked | P-001, P-002 | P-003, P-008 |
 | P-007 | [Persist workout history and session outcomes](P-007-workout-history.md) | Superseded | — | — |
-| P-008 | [Complete accessibility, localization, and whole-app UI/UX polish](P-008-accessibility-localization-polish.md) | In progress | P-003, P-005, P-006 | P-009 |
-| P-009 | [Establish and validate the iOS delivery pipeline](P-009-ios-delivery-pipeline.md) | Proposed | P-001, P-004, P-005, P-008, P-011 | P-010 |
-| P-010 | [Prepare the first public release](P-010-public-release-readiness.md) | Proposed | P-009 | — |
-| P-011 | [Address physical-iPhone workout test findings](P-011-address-physical-iphone-test-findings.md) | In progress | P-003, P-005, P-006 | P-009, P-010 |
+| P-008 | [Complete accessibility, localization, and whole-app UI/UX polish](P-008-accessibility-localization-polish.md) | Blocked | P-003, P-005, P-006 | P-009 |
+| P-009 | [Establish and validate the iOS delivery pipeline](P-009-ios-delivery-pipeline.md) | Blocked | P-001, P-004, P-005, P-008, P-011 | P-010 |
+| P-010 | [Prepare the first public release](P-010-public-release-readiness.md) | Blocked | P-009 | — |
+| P-011 | [Address physical-iPhone workout test findings](P-011-address-physical-iphone-test-findings.md) | Blocked | P-003, P-005, P-006 | P-009, P-010 |
 
 ## Dependency overview
 
@@ -77,7 +77,7 @@ P-003 may begin with the Classic preset before P-006 is complete. Full configura
 1. [P-005-01 — Dispatch timer cues safely](P-005-01-cue-dispatch.md) — Done
 2. [P-005-02 — Add haptics and keep-awake behavior](P-005-02-haptics-and-keep-awake.md) — Done
 3. [P-005-03 — Add licensed audio cues](P-005-03-audio-cues.md) — Done
-4. [P-005-04 — Verify cues on a physical iPhone](P-005-04-device-cue-matrix.md) — Ready
+4. [P-005-04 — Verify cues on a physical iPhone](P-005-04-device-cue-matrix.md) — Blocked (installed build and observed device matrix)
 5. [P-005-05 — Strengthen and differentiate audio cues](P-005-05-strengthen-audio-cues.md) — Done
 6. [P-005-06 — Balance countdown cue volume](P-005-06-balance-countdown-volume.md) — Superseded by P-011-03
 
@@ -85,32 +85,57 @@ P-003 may begin with the Classic preset before P-006 is complete. Full configura
 
 5. [P-006-05 — Make workout cues mandatory](P-006-05-mandatory-cues.md) — Done
 6. [P-006-06 — Select presets from the whole card](P-006-06-select-preset-card.md) — Done
-7. [P-006-07 — Remove the redundant selected-preset label](P-006-07-remove-selected-preset-label.md) — In progress
+7. [P-006-07 — Remove the redundant selected-preset label](P-006-07-remove-selected-preset-label.md) — Blocked (implemented; iPhone text-size acceptance)
 
 ### P-008 child tickets
 
 1. [P-008-01 — Strengthen the active rest visual](P-008-01-strengthen-rest-visual.md) — Done
-2. [P-008-02 — Fix the presets header and safe-area overlap](P-008-02-fix-presets-header-overlap.md) — In progress
-3. [P-008-03 — Add English and Spanish language selection](P-008-03-add-english-spanish-language-control.md) — In progress
-4. [P-008-04 — Show localized motivation after workout completion](P-008-04-show-localized-completion-motivation.md) — In progress
-5. [P-008-05 — Audit and refine the complete application UI/UX](P-008-05-refine-phase-label-and-language-control.md) — In progress
+2. [P-008-02 — Fix the presets header and safe-area overlap](P-008-02-fix-presets-header-overlap.md) — Blocked (implemented; native header retest)
+3. [P-008-03 — Add English and Spanish language selection](P-008-03-add-english-spanish-language-control.md) — Blocked (implemented; iPhone/VoiceOver acceptance)
+4. [P-008-04 — Show localized motivation after workout completion](P-008-04-show-localized-completion-motivation.md) — Blocked (implemented; iPhone completion acceptance)
+5. [P-008-05 — Audit and refine the complete application UI/UX](P-008-05-refine-phase-label-and-language-control.md) — Blocked (review artifacts ready; approvals and runtime/device evidence)
+6. [P-008-06 — Set the neon stopwatch artwork as the app icon](P-008-06-set-neon-stopwatch-app-icon.md) — Blocked (integrated; distribution rights and installed-iPhone acceptance)
 
 ### P-009 child tickets
 
-1. [P-009-01 — Implement Free Standalone iOS Installation and Deployment from Windows](P-009-01-free-standalone-ios-installation-from-windows.md) — In progress
+1. [P-009-01 — Implement Free Standalone iOS Installation and Deployment from Windows](P-009-01-free-standalone-ios-installation-from-windows.md) — Blocked (workflow implemented; signing/install/renewal/device evidence)
 
 ### P-010 child tickets
 
-1. [P-010-01 — Investigate cost-recovery monetization](P-010-01-investigate-cost-recovery-monetization.md) — In progress
+1. [P-010-01 — Investigate cost-recovery monetization](P-010-01-investigate-cost-recovery-monetization.md) — Blocked (research/mockups ready; rendered and physical review)
+2. [P-010-02 — Resolve provider, privacy, and completion acknowledgment gates](P-010-02-provider-privacy-gate.md) — Blocked (explicit product/privacy decisions)
+3. [P-010-03 — Implement approved isolated ad and purchase adapters](P-010-03-isolated-monetization-adapters.md) — Blocked (P-010-02 and SDK/StoreKit approval)
+4. [P-010-04 — Implement approved accessible localized monetization surfaces](P-010-04-accessible-monetization-surfaces.md) — Blocked (P-010-02/03 and approved layouts/text policy)
+5. [P-010-05 — Validate monetization safety and release evidence](P-010-05-monetization-release-evidence.md) — Blocked (implementation, signed build, provider/store test setup)
 
 ### P-011 child tickets
 
-1. [P-011-01 — Make countdown beep playback deterministic](P-011-01-deterministic-countdown-beeps.md) — In progress (implemented; device verification pending)
-2. [P-011-02 — Remove workout history](P-011-02-remove-workout-history.md) — In progress (implemented; device verification pending)
-3. [P-011-03 — Increase workout cue loudness](P-011-03-increase-cue-loudness.md) — In progress (implemented; device verification pending)
-4. [P-011-04 — Configure the selected workout](P-011-04-configure-selected-workout.md) — In progress (implemented; device verification pending)
-5. [P-011-05 — Return home after workout selection](P-011-05-return-home-after-workout-selection.md) — In progress (implemented; device verification pending)
-6. [P-011-06 — Use a stable orange countdown background](P-011-06-stable-orange-countdown-background.md) — In progress (implemented; device verification pending)
+1. [P-011-01 — Make countdown beep playback deterministic](P-011-01-deterministic-countdown-beeps.md) — Blocked (implemented; device verification pending)
+2. [P-011-02 — Remove workout history](P-011-02-remove-workout-history.md) — Blocked (implemented; device verification pending)
+3. [P-011-03 — Increase workout cue loudness](P-011-03-increase-cue-loudness.md) — Blocked (implemented; device verification pending)
+4. [P-011-04 — Configure the selected workout](P-011-04-configure-selected-workout.md) — Blocked (implemented; device verification pending)
+5. [P-011-05 — Return home after workout selection](P-011-05-return-home-after-workout-selection.md) — Blocked (implemented; device verification pending)
+6. [P-011-06 — Use a stable orange countdown background](P-011-06-stable-orange-countdown-background.md) — Blocked (implemented; device verification pending)
+
+## Orchestration checkpoint — 2026-11-03
+
+Three independent backlog workers completed the remaining eligible icon
+integration, UI audit/mockup package, and monetization research/mockup package.
+No ticket was newly marked Done because required approvals or acceptance
+evidence remain unavailable. All 25 remaining tickets (six parents and 19
+children, including four newly gated monetization proposals) are Blocked with
+specific unblock actions. Done and Superseded work was preserved.
+
+See the [batch verification and blocker handoff](../docs/testing/backlog-orchestration-2026-11-03.md)
+for checks, review artifacts, source-of-truth conflicts, and next actions.
+
+### UI review response — 2026-11-04
+
+The product owner requested revised P-008-05 mockups and selected adaptive
+light/dark appearance. The extreme Dynamic Type policy is explicitly deferred
+and production UI implementation remains Blocked. Skip placement and language
+location are unapproved. The [review package](../docs/design/p008-review.md)
+records the revision; this response changes no ticket status or device gate.
 
 ## Suggested delivery sequence
 
@@ -128,9 +153,9 @@ P-003 may begin with the Classic preset before P-006 is complete. Full configura
 
 These decisions are recorded in the relevant parent ticket and should become dedicated decision or implementation tickets during decomposition:
 
-- Persistence library and versioned schema approach (P-004, P-006).
+- Persistence library and versioned schema approach are settled in ADR-001 and ADR-002 (P-004, P-006).
 - Skip-control placement (P-003).
-- Final product name, bundle identifier, and minimum iOS version (P-009).
+- Product name and bundle identifier are settled; minimum supported iOS remains open (P-009).
 - HealthKit, Live Activities, analytics, crash reporting, monetization, privacy policy, and support-site decisions (P-010).
 
 ## Backlog maintenance rules

@@ -1,6 +1,6 @@
 # P-006-07 — Remove the redundant selected-preset label
 
-**Status:** In progress
+**Status:** Blocked
 **Parent:** [P-006](P-006-configuration-and-presets.md)
 **Depends on:** P-006-06
 
@@ -38,4 +38,8 @@ preserving the selected card treatment and non-visual accessibility semantics.
 ## Implementation note
 
 Implemented and covered by automated tests on 2026-10-27. Standard and large-text physical-iPhone verification remains required before marking this ticket Done.
+
+2026-11-03 orchestration review: no remaining repository implementation was
+identified. Unblock by recording the required standard/large-text iPhone
+selection, accessibility, Edit, and Delete results against an identified build.
 

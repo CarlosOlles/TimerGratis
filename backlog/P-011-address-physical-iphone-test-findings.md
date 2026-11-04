@@ -1,6 +1,6 @@
 # P-011 — Address physical-iPhone workout test findings
 
-**Status:** In progress  
+**Status:** Blocked
 **Depends on:** P-003, P-005, P-006  
 **Enables:** P-009, P-010
 
@@ -66,4 +66,8 @@ countdown visual is stable, and workout history is removed from the product.
 Repository implementation is complete. Automated results, compatibility evidence,
 and the remaining physical-iPhone/listening checklist are recorded in
 [`p011-verification.md`](../docs/testing/p011-verification.md).
-Status remains In progress until the required device acceptance is observed.
+Status is Blocked until the required device acceptance is observed. The
+2026-11-03 orchestration review found no additional eligible implementation;
+all six children require the existing physical-iPhone/listening retest against
+an identified candidate. Record those results in the P-009 matrix before
+marking this parent Done.

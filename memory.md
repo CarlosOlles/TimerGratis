@@ -4,7 +4,7 @@
 
 This file is the durable project context for humans and coding agents. Read it before planning or changing the application. Keep it current when product requirements, architecture, tooling, or important constraints change.
 
-Last updated: 2026-10-30
+Last updated: 2026-11-04
 
 Implementation status: P-001, P-002, and P-003 are complete on Expo SDK 58 (`expo` 58.0.20), React 19.3, React Native 0.88, and TypeScript 6.0. P-006's functional preset work and selected-card label cleanup are implemented. P-004 recovery code is complete pending its physical-iPhone lifecycle checkpoint. P-005 now has independent haptic, keep-awake, and original audio cue implementations; its controlled physical-iPhone cue matrix remains. The app provides deterministic workout controls, confirmed reset and abandonment, editable and versioned local presets, last-selection restoration, direct Classic editing, immutable active configuration snapshots, timestamp-based recovery across foregrounding and relaunch, and failure-isolated workout cues. English/Spanish localization, the single-header presets layout, localized completion motivation, compact accessible language controls, and initial responsive UI constraints are implemented pending the remaining P-008 design approvals, browser audit, and physical-iPhone accessibility/layout checks. P-011 implements deterministic countdown replay, louder cues with an approved bell remaster, selected-workout editing, return-home selection, stable orange countdowns, and complete removal of workout-history UI and types. Repository checks and physical-device handoff are recorded in docs/testing/p011-verification.md; device and listening acceptance remain pending. Physical-iPhone UI, lifecycle, and cue checks remain assigned to P-009.
 
@@ -42,7 +42,23 @@ Build an iPhone-first Tabata and interval-training app for gym use. It should be
 The product is inspired by the behavior of [timertabata.com](https://timertabata.com/), but it is not intended to reproduce the site's branding, source code, artwork, affiliate content, analytics, or implementation defects.
 
 Product name: **TimerGratis**. The iOS bundle identifier is
-`com.colles.timergratis`. The final icon and broader brand system remain open.
+`com.colles.timergratis`. On 2026-10-30 the product owner selected the supplied
+neon blue/orange stopwatch artwork as the app icon. Integration is tracked in
+[P-008-06](backlog/P-008-06-set-neon-stopwatch-app-icon.md), with the original
+image preserved alongside the ticket. Platform assets and provenance/preparation
+documentation are implemented in `assets/images/APP-ICONS.md`; shared/iOS,
+Android adaptive, and web configuration now use its derivatives. Distribution
+rights and a newly installed iPhone's Home Screen/App Library acceptance remain
+unverified; the broader brand system remains open.
+
+The 2026-11-03 backlog orchestration completed eligible P-008-05 UI audit/mockup
+and P-010-01 monetization research/mockup work. Both remain draft review
+artifacts; no production UI redesign, ad SDK, StoreKit, or tracking was added.
+P-010-02 through P-010-05 are gated proposals, including a required durable
+completion acknowledgment decision that must not restore workout history.
+All remaining tickets are Blocked on explicit decisions, runtime/device
+acceptance, licensing, or delivery prerequisites. Current verification and
+unblock actions are in `docs/testing/backlog-orchestration-2026-11-03.md`.
 
 ## Primary user and context
 
@@ -351,7 +367,9 @@ Design principles:
 - Keep the screen awake during an active workout when the platform permits it.
 - Avoid scrolling on the active timer screen.
 - Confirm destructive reset or abandonment when progress exists.
-- Prefer a dark gym-friendly appearance, while supporting system appearance if inexpensive.
+- Use adaptive light and dark appearance across navigation and feature surfaces.
+  This product policy was selected on 2026-11-04; the revised mockups remain
+  unapproved and production UI implementation remains blocked.
 - Respect reduced-motion settings.
 
 Proposed phase colors are a design starting point, not a fixed brand decision:
@@ -363,6 +381,14 @@ Proposed phase colors are a design starting point, not a fixed brand decision:
 - Completion: purple or celebratory accent
 
 Physical-device feedback on 2026-10-26 settled the active-timer treatment: work uses a full-screen green background, rest and between-set rest use red, and the final three seconds receive countdown emphasis. Follow-up testing on 2026-10-29 settled that emphasis as a stable orange background at 3, 2, and 1 seconds; yellow/orange alternation is rejected. Active phase labels use large uppercase text, and the selected preset uses a distinct surface treatment. The original observation was made on an iPhone 16e running iOS 26.6.1 through Expo Go; device/build details for the follow-up run were not recorded.
+
+On 2026-11-04, the product owner requested revision of the P-008-05 mockups
+before implementation and selected adaptive light/dark appearance. The largest
+supported Dynamic Type category and extreme-size layout policy were explicitly
+deferred, with UI implementation to remain blocked. Visible Skip and idle EN/ES
+placement were not approved by the revision response and remain open. Revise
+the review artifacts for the settled appearance policy without changing
+production UI or inferring approval of other design decisions.
 
 ## Audio, haptics, and background behavior
 
@@ -551,7 +577,7 @@ Prefer `npx eas-cli@latest` over a global installation so developer machines do 
 
 Resolve these with explicit product decisions rather than silently guessing:
 
-- Final app name and bundle identifier
+- App name and bundle identifier are settled as TimerGratis and `com.colles.timergratis`.
 - Minimum supported iOS version
 - Whether the first public release includes HealthKit
 - Whether the first public release includes Live Activities
@@ -559,7 +585,7 @@ Resolve these with explicit product decisions rather than silently guessing:
 - Whether exercise names are part of the MVP
 - Analytics and crash-reporting policy
 - Privacy policy and support-site location
-- Monetization, if any
+- Monetization provider, privacy/consent/data flows, purchase product/price, and implementation approval; the free-app/Remove Ads direction is settled.
 
 ## Working agreements for future agents
 
