@@ -1,0 +1,634 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TimerGratis — P-008 UI review</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --background: #f5f7fa;
+        --surface: #ffffff;
+        --ink: #101820;
+        --muted: #455260;
+        --outline: #52606d;
+        --accent: #17653e;
+        --accent-ink: #ffffff;
+        --selected: #e0f1e7;
+        --danger: #a02121;
+        --focus: #17653e;
+        font-family: system-ui, sans-serif;
+        background: var(--background);
+        color: var(--ink);
+      }
+      :root[data-appearance='dark'] {
+        color-scheme: dark;
+        --background: #0b0e11;
+        --surface: #171c21;
+        --ink: #f7f8fa;
+        --muted: #b7c0c9;
+        --outline: #b7c0c9;
+        --accent: #a8e6c2;
+        --accent-ink: #0b0e11;
+        --selected: #243b31;
+        --danger: #ffc7c7;
+        --focus: #f7f8fa;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 24px;
+      }
+      h1 {
+        font-size: 1.7rem;
+        margin: 0 0 8px;
+      }
+      p {
+        line-height: 1.5;
+      }
+      .intro {
+        max-width: 850px;
+      }
+      a {
+        color: var(--accent);
+      }
+      .tools {
+        display: flex;
+        gap: 16px;
+        flex-wrap: wrap;
+        padding: 16px 0 24px;
+      }
+      .tools label {
+        display: grid;
+        gap: 8px;
+      }
+      select,
+      button,
+      input {
+        font: inherit;
+      }
+      select {
+        min-height: 44px;
+        padding: 8px;
+        background: var(--surface);
+        color: var(--ink);
+        border: 1px solid var(--outline);
+      }
+      :focus-visible {
+        outline: 3px solid var(--focus);
+        outline-offset: 4px;
+      }
+      #matrix {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+        gap: 32px;
+        align-items: start;
+      }
+      #matrix.wide {
+        grid-template-columns: 1fr;
+      }
+      article {
+        min-width: 0;
+      }
+      h2 {
+        font-size: 1rem;
+        font-weight: 650;
+        color: var(--muted);
+      }
+      .frame {
+        max-width: 100%;
+        overflow-x: auto;
+        padding: 4px;
+      }
+      .phone {
+        width: var(--phone-width);
+        height: 844px;
+        border: 1px solid var(--outline);
+        background: var(--background);
+        color: var(--ink);
+        font-size: calc(16px * var(--scale));
+      }
+      .safe {
+        height: 32px;
+        flex-shrink: 0;
+      }
+      .content {
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        height: calc(100% - 32px);
+        max-width: 720px;
+        margin-inline: auto;
+        overflow-y: auto;
+      }
+      .active .content {
+        overflow: hidden;
+        justify-content: space-between;
+      }
+      .name {
+        text-align: center;
+        font-size: 1.25em;
+        font-weight: 750;
+        margin: 0;
+        overflow-wrap: anywhere;
+      }
+      .readout {
+        text-align: center;
+      }
+      .phase {
+        margin: 0;
+        font-size: 2.2em;
+        font-weight: 900;
+        line-height: 1.1;
+      }
+      .time {
+        font-size: 4.25em;
+        font-weight: 900;
+        line-height: 1.1;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: -0.045em;
+      }
+      .progress {
+        text-align: center;
+        font-weight: 650;
+        line-height: 1.35;
+      }
+      .actions {
+        display: grid;
+        gap: 8px;
+      }
+      button {
+        min-height: 44px;
+        padding: 10px 12px;
+        background: var(--surface);
+        color: var(--ink);
+        border: 2px solid var(--outline);
+        font-weight: 650;
+        cursor: pointer;
+        overflow-wrap: anywhere;
+      }
+      button:hover {
+        background: var(--selected);
+      }
+      button:active {
+        transform: scale(0.98);
+      }
+      button:disabled {
+        opacity: 0.6;
+        cursor: default;
+      }
+      button.primary {
+        min-height: 56px;
+        background: var(--accent);
+        color: var(--accent-ink);
+        border-color: var(--accent);
+      }
+      button.danger {
+        color: var(--danger);
+        border-color: var(--danger);
+      }
+      .secondary {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .language {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .language span {
+        font-size: 0.875em;
+      }
+      .language [aria-checked='true'] {
+        border-width: 3px;
+        border-color: var(--accent);
+        background: var(--selected);
+      }
+      .navigation {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        border-bottom: 1px solid var(--outline);
+        padding-bottom: 12px;
+      }
+      .navigation strong {
+        flex: 1;
+      }
+      .navigation button {
+        padding-inline: 8px;
+      }
+      .field {
+        display: grid;
+        gap: 6px;
+      }
+      input {
+        min-height: 52px;
+        background: var(--surface);
+        color: var(--ink);
+        border: 1px solid var(--outline);
+        padding: 10px;
+        width: 100%;
+      }
+      .error {
+        color: var(--danger);
+        margin: 0;
+      }
+      .card {
+        padding: 16px;
+        border: 1px solid var(--outline);
+        display: grid;
+        gap: 12px;
+      }
+      .card.selected {
+        border: 3px solid var(--accent);
+        background: var(--selected);
+      }
+      .card p {
+        margin: 0;
+        font-size: 0.875em;
+      }
+      .card > button {
+        text-align: start;
+      }
+      .status {
+        margin-block: auto;
+        display: grid;
+        gap: 16px;
+      }
+      .dialog {
+        padding: 24px;
+        border: 2px solid var(--outline);
+        background: var(--surface);
+        margin-block: auto;
+      }
+      .dialog h3 {
+        margin-top: 0;
+      }
+      .work {
+        background: #2f9e62;
+        color: #0b0e11;
+      }
+      .prepare {
+        background: #d69e2e;
+        color: #0b0e11;
+      }
+      .countdown {
+        background: #ef7d22;
+        color: #0b0e11;
+      }
+      .rest {
+        background: #b83b3b;
+        color: #f7f8fa;
+      }
+      .paused {
+        background: #66717c;
+        color: #f7f8fa;
+      }
+      .completed {
+        background: #7656a8;
+        color: #f7f8fa;
+      }
+      .note {
+        font-size: 0.8em;
+        margin: 0;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        button:active {
+          transform: none;
+        }
+      }
+      @media (max-width: 400px) {
+        body {
+          padding: 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="intro">
+      <h1>TimerGratis — UI review</h1>
+      <p>
+        Draft concepts for P-008-05. These are design fixtures, not the running
+        app. Content buttons are inert. View controls change only this preview.
+        Browser rendering, native Dynamic Type, VoiceOver, and device fit remain
+        unverified.
+      </p>
+      <p>
+        Adaptive light and dark appearance is settled. These revised palettes
+        and layouts remain unapproved. Visible Skip and current language
+        location are comparison baselines; the Dynamic Type ceiling and
+        alternate-layout policy are explicitly deferred. The 135% text sample
+        does not settle that policy.
+        <a href="p008-review.md">Audit and decision options</a>.
+      </p>
+    </header>
+    <form class="tools" onsubmit="return false;" aria-label="Preview controls">
+      <label
+        >Appearance
+        <select id="appearance">
+          <option value="system">System</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select></label
+      >
+      <label
+        >Language
+        <select id="locale">
+          <option value="en">English</option>
+          <option value="es">Español</option>
+        </select></label
+      >
+      <label
+        >Text sample
+        <select id="scale">
+          <option value="1">Standard</option>
+          <option value="1.35">Large (135% simulation)</option>
+        </select></label
+      >
+      <label
+        >Surface width
+        <select id="width">
+          <option>320</option>
+          <option>375</option>
+          <option selected>390</option>
+          <option>768</option>
+          <option>1024</option>
+          <option>1440</option>
+        </select></label
+      >
+    </form>
+    <p id="appearance-status" role="status"></p>
+    <main id="matrix"></main>
+    <script>
+      const copy = {
+        en: {
+          ready: 'Ready',
+          prepare: 'PREPARE',
+          work: 'WORK',
+          rest: 'REST',
+          paused: 'Paused',
+          completed: 'Workout complete',
+          start: 'Start workout',
+          pause: 'Pause workout',
+          resume: 'Resume workout',
+          skip: 'Skip phase',
+          reset: 'Reset workout',
+          end: 'End workout',
+          done: 'Done',
+          round: 'Round 3 of 8',
+          set: 'Set 1 of 2',
+          next: 'Next: Round 1 of 8 · Set 2 of 2',
+          finished: '8 rounds finished',
+          quote: 'finished as expected',
+          language: 'Language',
+          configure: 'Configure workout',
+          presets: 'Saved presets',
+          back: 'Back',
+          add: 'Add preset',
+          edit: 'Edit workout',
+          create: 'New preset',
+          save: 'Save preset',
+          cancel: 'Cancel',
+          name: 'Workout name',
+          fields: [
+            'Preparation seconds',
+            'Work seconds',
+            'Rest seconds',
+            'Rounds per set',
+            'Number of sets',
+            'Rest between sets seconds',
+          ],
+          invalid: 'Work must be between 1 and 3600 seconds',
+          summary: '20s work · 10s rest · 8 rounds · 2 sets',
+          selected: 'Selected',
+          editAction: 'Edit',
+          deleteAction: 'Delete',
+          custom: 'Strength intervals',
+          classicOnly:
+            'Classic is ready. Add a preset to save another workout.',
+          loading: 'Loading workout…',
+          unavailable: 'Workout unavailable',
+          failed: 'Unable to load selection',
+          retry: 'Try again',
+          resetTitle: 'Reset workout?',
+          resetBody:
+            'Your current progress will be cleared and the timer will return to ready.',
+          endTitle: 'End workout?',
+          endBody:
+            'This workout will end before all planned rounds are complete.',
+          deleteTitle: 'Delete Strength intervals?',
+          deleteBody: 'This saved preset cannot be recovered.',
+          presetsLoading: 'Loading presets…',
+          presetsError: 'Presets unavailable',
+          configLoading: 'Preparing editor…',
+          configError: 'Configuration unavailable',
+        },
+        es: {
+          ready: 'Listo',
+          prepare: 'PREPARA',
+          work: 'TRABAJO',
+          rest: 'DESCANSO',
+          paused: 'En pausa',
+          completed: 'Entrenamiento completado',
+          start: 'Iniciar entrenamiento',
+          pause: 'Pausar entrenamiento',
+          resume: 'Reanudar entrenamiento',
+          skip: 'Saltar fase',
+          reset: 'Reiniciar entrenamiento',
+          end: 'Terminar entrenamiento',
+          done: 'Hecho',
+          round: 'Ronda 3 de 8',
+          set: 'Serie 1 de 2',
+          next: 'Siguiente: ronda 1 de 8 · Serie 2 de 2',
+          finished: '8 rondas terminadas',
+          quote: 'enhorabuena',
+          language: 'Idioma',
+          configure: 'Configurar entrenamiento',
+          presets: 'Preajustes guardados',
+          back: 'Volver',
+          add: 'Añadir preajuste',
+          edit: 'Editar entrenamiento',
+          create: 'Nuevo preajuste',
+          save: 'Guardar preajuste',
+          cancel: 'Cancelar',
+          name: 'Nombre del entrenamiento',
+          fields: [
+            'Segundos de preparación',
+            'Segundos de trabajo',
+            'Segundos de descanso',
+            'Rondas por serie',
+            'Número de series',
+            'Segundos de descanso entre series',
+          ],
+          invalid: 'Trabajo debe estar entre 1 y 3600 segundos',
+          summary: '20 s trabajo · 10 s descanso · 8 rondas · 2 series',
+          selected: 'Seleccionado',
+          editAction: 'Editar',
+          deleteAction: 'Eliminar',
+          custom: 'Strength intervals',
+          classicOnly:
+            'Classic está listo. Añade un preajuste para guardar otro entrenamiento.',
+          loading: 'Cargando entrenamiento…',
+          unavailable: 'Entrenamiento no disponible',
+          failed: 'No se pudo cargar la selección',
+          retry: 'Reintentar',
+          resetTitle: '¿Reiniciar entrenamiento?',
+          resetBody:
+            'Se borrará el progreso actual y el temporizador volverá al estado listo.',
+          endTitle: '¿Terminar entrenamiento?',
+          endBody:
+            'Este entrenamiento terminará antes de completar todas las rondas previstas.',
+          deleteTitle: '¿Eliminar Strength intervals?',
+          deleteBody: 'Este preajuste guardado no se puede recuperar.',
+          presetsLoading: 'Cargando preajustes…',
+          presetsError: 'Preajustes no disponibles',
+          configLoading: 'Preparando editor…',
+          configError: 'Configuración no disponible',
+        },
+      };
+      const matrix = document.getElementById('matrix');
+      const systemAppearance = window.matchMedia(
+        '(prefers-color-scheme: dark)',
+      );
+      const button = (text, type = '') =>
+        `<button type="button" tabindex="-1" class="${type}">${text}</button>`;
+      function render() {
+        const appearance = document.getElementById('appearance').value;
+        const resolvedAppearance =
+          appearance === 'system'
+            ? systemAppearance.matches
+              ? 'dark'
+              : 'light'
+            : appearance;
+        document.documentElement.dataset.appearance = resolvedAppearance;
+        document.getElementById('appearance-status').textContent =
+          `Preview: ${resolvedAppearance}${appearance === 'system' ? ' (system)' : ''}. Visual design remains unapproved.`;
+        const locale = document.getElementById('locale').value;
+        const t = copy[locale];
+        const scale = document.getElementById('scale').value;
+        const width = document.getElementById('width').value;
+        matrix.classList.toggle('wide', Number(width) > 390);
+        const frames = [];
+        const frame = (title, content, style = '') =>
+          frames.push(
+            `<article><h2>${title}</h2><div class="frame"><section lang="${locale}" class="phone ${style}" style="--phone-width:${width}px;--scale:${scale}"><div class="safe"></div><div class="content">${content}</div></section></div></article>`,
+          );
+        const navigation = (title) =>
+          `<nav class="navigation" aria-label="${t.back}">${button('← ' + t.back)}<strong>${title}</strong></nav>`;
+        const progress = `<div class="progress">${t.round}<br>${t.set}</div>`;
+        const controls = (primary) =>
+          `<div class="actions">${button(primary, 'primary')}${button(t.skip)}<div class="secondary">${button(t.reset)}${button(t.end, 'danger')}</div></div>`;
+        const language = `<div class="language" role="radiogroup" aria-label="${t.language}"><span>${t.language}</span><div><button type="button" tabindex="-1" role="radio" aria-label="English" aria-checked="${locale === 'en'}">EN</button> <button type="button" tabindex="-1" role="radio" aria-label="Español" aria-checked="${locale === 'es'}">ES</button></div></div>`;
+        const timer = (phase, time) =>
+          `<p class="name">Classic</p><div class="readout"><h3 class="phase">${phase}</h3><div class="time">${time}</div></div>`;
+        frame(
+          'Idle home',
+          timer(t.ready, '00:10') +
+            progress +
+            `<div class="actions">${button(t.start, 'primary')}${language}${button(t.configure)}${button(t.presets)}</div>`,
+          'active',
+        );
+        for (const [key, time] of [
+          ['prepare', '00:10'],
+          ['work', '00:20'],
+          ['rest', '00:10'],
+          ['countdown', '00:03'],
+        ]) {
+          frame(
+            key === 'countdown' ? 'Stable final countdown' : key,
+            timer(t[key === 'countdown' ? 'rest' : key], time) +
+              progress +
+              controls(t.pause),
+            'active ' + key,
+          );
+        }
+        frame(
+          'Between-set rest',
+          timer(t.rest, '00:30') +
+            `<div class="progress">${t.next}</div>` +
+            controls(t.pause),
+          'active rest',
+        );
+        frame(
+          'Paused',
+          timer(t.paused, '00:13') +
+            `<div class="progress">${t.work}<br>${t.round}<br>${t.set}</div>` +
+            controls(t.resume),
+          'active paused',
+        );
+        frame(
+          'Completed',
+          timer(t.completed, '00:00') +
+            `<div class="progress">${t.finished}<p>${t.quote}</p></div>` +
+            button(t.done, 'primary'),
+          'active completed',
+        );
+        const form = (error = false) =>
+          `<label class="field">${t.name}<input readonly tabindex="-1" value="Classic"></label>` +
+          t.fields
+            .map(
+              (label, index) =>
+                `<label class="field">${label}<input readonly tabindex="-1" value="${error && index === 1 ? '0' : [10, 20, 10, 8, 2, 30][index]}">${error && index === 1 ? `<span class="error">${t.invalid}</span>` : ''}</label>`,
+            )
+            .join('') +
+          `<div class="actions">${button(t.save, 'primary')}${button(t.cancel)}</div>`;
+        frame('Configure selected workout', navigation(t.edit) + form());
+        frame(
+          'Configuration errors',
+          navigation(t.edit) + `<p class="error">${t.invalid}</p>` + form(true),
+        );
+        frame('Create preset', navigation(t.create) + form());
+        const card = (name, selected = false, classic = false) =>
+          `<div class="card ${selected ? 'selected' : ''}">${button((selected ? '✓ ' : '') + name)}<p>${t.summary}</p><div class="secondary">${button(t.editAction)}${classic ? '' : button(t.deleteAction, 'danger')}</div></div>`;
+        frame(
+          'Presets: selected and unselected',
+          navigation(t.presets) +
+            button(t.add, 'primary') +
+            card('Classic', true, true) +
+            card(t.custom),
+        );
+        frame(
+          'Presets: Classic only',
+          navigation(t.presets) +
+            button(t.add, 'primary') +
+            `<p>${t.classicOnly}</p>` +
+            card('Classic', true, true),
+        );
+        frame('Preset edit', navigation(t.edit) + form());
+        for (const [title, loading, error] of [
+          ['Home', t.loading, t.unavailable],
+          ['Configure', t.configLoading, t.configError],
+          ['Presets', t.presetsLoading, t.presetsError],
+        ]) {
+          frame(
+            title + ': loading',
+            `<div class="status"><p role="status">${loading}</p><button type="button" disabled>${t.save}</button></div>`,
+          );
+          frame(
+            title + ': load error',
+            `<div class="status"><h3>${error}</h3><p>${t.failed}</p>${button(t.retry, 'primary')}</div>`,
+          );
+        }
+        for (const kind of ['reset', 'end', 'delete']) {
+          frame(
+            kind + ': confirmation concept',
+            `<div class="dialog"><h3>${t[kind + 'Title']}</h3><p>${t[kind + 'Body']}</p><div class="actions">${button(t.cancel)}${button(t[kind === 'delete' ? 'deleteAction' : kind], 'danger')}</div></div>`,
+          );
+        }
+        matrix.innerHTML = frames.join('');
+      }
+      for (const id of ['appearance', 'locale', 'scale', 'width'])
+        document.getElementById(id).addEventListener('change', render);
+      systemAppearance.addEventListener('change', () => {
+        if (document.getElementById('appearance').value === 'system') render();
+      });
+      render();
+    </script>
+  </body>
+</html>

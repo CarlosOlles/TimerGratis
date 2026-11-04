@@ -1,10 +1,17 @@
-# Tabata Gym Timer design contract
+# TimerGratis design contract
 
-Last reviewed: 2026-10-27
+Last reviewed: 2026-11-04
 
 This contract records the implemented, non-controversial interface rules for
 P-008. It does not settle the open product decisions listed in
 `backlog/P-008-05-refine-phase-label-and-language-control.md`.
+
+The current [P-008-05 review package](docs/design/p008-review.md) and linked
+bilingual mockups are draft proposals awaiting product review. They do not
+replace these implemented rules or approve any open design decision.
+On 2026-11-04 the product owner requested revisions before implementation and
+settled adaptive light and dark appearance. The revised palettes and layouts
+remain unapproved; production UI implementation remains blocked.
 
 ## Priorities
 
@@ -59,7 +66,15 @@ points on wide surfaces.
 
 ## Open decisions
 
-The product owner must still approve permanent Skip placement, dark-only versus
-adaptive appearance, the largest supported Dynamic Type category/fallback, and
-the final product name. Physical iPhone and VoiceOver results are release gates,
-not assumptions this document can close.
+The product name is settled as **TimerGratis** in `memory.md`. Adaptive light
+and dark appearance is settled by the 2026-11-04 product decision and must be
+coherent across navigation, feature surfaces, controls, and states. The preview
+follows the system by default, matching the product policy, and offers explicit
+light/dark comparison; these
+preview controls do not approve an in-app appearance setting.
+
+Permanent Skip placement and language-control placement remain unapproved.
+The product owner explicitly deferred the supported Dynamic Type ceiling and
+alternate-layout policy and instructed that UI implementation stay blocked.
+The 135% preview remains a stress sample only. Physical iPhone and VoiceOver
+results are release gates, not assumptions this document can close.

@@ -1,6 +1,6 @@
 # P-008-04 — Show localized motivation after workout completion
 
-**Status:** In progress
+**Status:** Blocked
 **Parent:** [P-008](P-008-accessibility-localization-polish.md)
 **Depends on:** P-003-03, P-008-03
 
@@ -62,4 +62,8 @@ The initial catalogs intentionally contain only these test messages:
 ## Implementation note
 
 Implemented and covered by deterministic English, Spanish, stability, fallback, and Unicode tests on 2026-10-27. Physical-iPhone checks for both languages, emoji, large text, and completed-state layout remain required before marking this ticket Done.
+
+2026-11-03 orchestration review: no remaining repository implementation was
+identified. Unblock by recording the specified completion, accessibility,
+Unicode, and Done-action checks on an identified physical-iPhone build.
 

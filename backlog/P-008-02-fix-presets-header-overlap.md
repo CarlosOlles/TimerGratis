@@ -1,6 +1,6 @@
 # P-008-02 — Fix the presets header and safe-area overlap
 
-**Status:** In progress
+**Status:** Blocked
 **Parent:** [P-008](P-008-accessibility-localization-polish.md)
 **Depends on:** P-006-03
 
@@ -90,4 +90,10 @@ On 2026-10-28, both affected root scroll views were updated to use Expo SDK
 Stack header, with regression coverage for the required property. Physical
 iPhone verification in English and Spanish at standard and large text sizes is
 still required before changing this ticket to Done.
+
+2026-11-03 orchestration review: the inset fix and regression coverage are
+present. Unblock by reproducing the original Spanish header/form scenario on
+an identified physical-iPhone build, then recording English/Spanish,
+standard/large-text, back-navigation, and safe-area results. Browser or source
+inspection cannot establish the native transparent-header result.
 

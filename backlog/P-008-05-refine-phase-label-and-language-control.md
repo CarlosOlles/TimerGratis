@@ -1,6 +1,6 @@
 # P-008-05 — Audit and refine the complete application UI/UX
 
-**Status:** In progress
+**Status:** Blocked
 **Parent:** [P-008](P-008-accessibility-localization-polish.md)
 **Depends on:** P-003-01, P-006-01, P-006-03, P-008-03
 **Blocks:** P-008 completion and P-009 physical-device UI validation
@@ -260,7 +260,8 @@ design contract and narrow-iPhone mockups. Define:
   disabled, and selected states.
 - Input, card, header, loading, error, empty, dialog, and status patterns.
 - Phase palette with measured contrast and non-color indicators.
-- A coherent adaptive or approved dark-only appearance policy.
+- The settled adaptive light/dark appearance policy, implemented coherently
+  after visual-design approval and resolution of the deferred text policy.
 - Reduced-motion countdown and navigation behavior.
 - VoiceOver order, focus transitions, and announcement policy.
 
@@ -275,8 +276,10 @@ Mockup matrix:
 | Presets list + edit/delete | Yes | Yes | Yes | Yes | Yes |
 
 Review and approve the mockups before coding. Record approved decisions here or
-in a linked artifact. Do not silently choose language location, Skip placement,
-appearance policy, or the large-text fallback.
+in a linked artifact. Adaptive light/dark appearance is settled on 2026-11-04.
+Do not silently choose language location, Skip placement, or the large-text
+fallback. The product owner explicitly deferred the text policy and instructed
+that production UI implementation remain blocked.
 
 ## Optional implementation skills
 
@@ -406,8 +409,10 @@ own final device execution, but incomplete checks must be explicitly handed off.
 - Do not weaken language accessibility to make its control smaller.
 - Do not add a styling/design dependency solely for this work.
 - Do not implement or refine workout history; P-011-02 owns removal.
-- Do not silently settle Skip placement, appearance policy, or the largest
-  supported Dynamic Type category; record those decisions after mockup review.
+- Preserve the settled adaptive light/dark policy. Do not silently settle Skip
+  placement, language placement, or the largest supported Dynamic Type
+  category/fallback; the text policy is explicitly deferred and production UI
+  implementation remains blocked.
 - Do not copy another timer's proprietary layout, branding, text, or assets.
 
 ## Files likely touched
@@ -437,8 +442,69 @@ a centered web/tablet content width. The Expo Router header remains the single
 presets page header. Focused automated tests cover the language and timer
 behavior.
 
-This ticket remains In progress. The product owner has not yet approved the
-open Skip-placement, appearance, extreme Dynamic Type, or product-name
-decisions; and the required full
-browser matrix, approved visual mockups, VoiceOver run, contrast measurements,
-and physical-iPhone checks remain.
+The product name is settled as TimerGratis in `memory.md`; the earlier
+product-name approval blocker is superseded. At the 2026-11-03 review, Skip
+placement, appearance, and extreme Dynamic Type behavior still required
+explicit decisions. The 2026-11-04 decisions below supersede that historical
+appearance blocker.
+
+## Review package and blockers (2026-11-03)
+
+The [source-backed audit and candidate contract](../docs/design/p008-review.md)
+records prioritized findings, calculated source-token contrast, decision
+alternatives, and the browser/device matrix. The
+[standalone bilingual mockup](../docs/design/p008-mockups.html) contains all
+critical state concepts with six widths and standard/135% text controls.
+These are unapproved design fixtures, not production UI or an iOS text-size
+conformance result. Production components and timer behavior were unchanged.
+
+Calculated current-token failures include text on preparation (2.25:1), text
+on countdown orange (2.59:1), and identifying default/danger outlines in several
+contexts. The report proposes preserving the approved phase backgrounds while
+changing foreground treatment after mockup review. The active phase label
+currently lacks fit-to-width properties; only the timer digits have them, so
+the earlier broad claim about one-line fitting did not establish `DESCANSO` fit.
+
+At the 2026-11-03 handoff, eligible source-audit and review-artifact work was
+complete. The remaining runtime/device actions still apply; the design action
+below incorporates the 2026-11-04 responses. Unblock by:
+
+1. Completing the requested mockup revisions and obtaining visual-design
+   approval; resolving Skip/language placement and the explicitly deferred
+   supported Dynamic Type ceiling/fallback. Appearance direction is settled
+   as adaptive light/dark. Keep production UI implementation blocked while
+   the text policy is deferred and visuals remain unapproved.
+2. Restoring a browser automation host, then running the production web export
+   through the full width/locale/state, keyboard/focus, accessibility-tree,
+   console, screenshot, and computed-contrast matrix. Chrome DevTools MCP is
+   unconfigured; the attempted CUA fallback returned `The browser access host
+   is unavailable`. No browser pass is claimed.
+3. Executing the physical-iPhone/VoiceOver checklist through P-009 and recording
+   build, device, iOS, locale, text size, appearance, and observed results.
+
+The UI-skills category CLI also failed with registry `EACCES`; installed skill
+instructions were read directly. No dependencies, native configuration, or
+timer-domain rules were changed by this review.
+
+## Requested revision and settled direction (2026-11-04)
+
+The product owner selected **Revise before implementation**; the mockups are
+not approved. **Adaptive light and dark appearance** is the settled policy.
+For the supported-Dynamic-Type/alternate-layout decision, the product owner
+selected **Defer this policy and keep UI implementation blocked**. Skip and
+language-control placement remain unapproved.
+
+The revised standalone mockup offers System, Light, and Dark review modes.
+System follows browser preference changes. Both palettes cover all 23 state
+concepts while preserving settled phase backgrounds and explicit readable
+phase foregrounds. The 135% preview remains a stress sample, not a supported
+text-category ceiling or approved fallback. These controls are review tools;
+they do not authorize a new in-app appearance preference.
+
+Structural verification covers 96 mode/system-preference/locale/width/text
+combinations, plus system preference changes and explicit-override behavior.
+Formatting and whitespace checks apply to the owned artifacts. A single CUA
+availability retry still reported the browser access host unavailable, so no
+rendered, keyboard, accessibility-tree, VoiceOver, or physical-device pass is
+claimed. No production source, native configuration, or dependencies changed.
+This ticket remains **Blocked**.

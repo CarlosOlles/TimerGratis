@@ -1,6 +1,6 @@
 # P-008 — Complete accessibility, localization, and whole-app UI/UX polish
 
-**Status:** In progress
+**Status:** Blocked
 **Depends on:** P-003, P-005, P-006
 **Enables:** P-009
 
@@ -32,8 +32,8 @@ not only a fix for the rest label and language control.
 - Verify safe areas, touch targets, contrast, Dynamic Type, reflow, keyboard
   operation, and non-color status indicators.
 - Respect reduced motion and avoid unnecessary active-timer animation.
-- Establish a coherent dark-only or adaptive appearance policy; do not mix a
-  system-themed navigator with unrelated fixed-dark page styling.
+- Implement the selected adaptive light/dark appearance policy consistently
+  across navigation and feature surfaces after the revised design is approved.
 - Preserve an active timer that requires no scrolling at standard text size.
 - Support narrow iPhones first and constrain content sensibly on web/tablet.
 
@@ -124,9 +124,8 @@ documentation, or this ticket's acceptance and verification requirements.
 
 ## Product decisions still requiring approval
 
-- Final product name before release localization.
+- Final product name is settled as TimerGratis in `memory.md`; do not reopen it.
 - Permanent Skip-control placement.
-- Dark-only versus adaptive light/dark appearance.
 - Largest supported Dynamic Type category and the approved active-screen
   fallback at extreme sizes.
 
@@ -135,10 +134,25 @@ Do not settle these implicitly during implementation.
 ## Child tickets
 
 - [P-008-01 — Strengthen the active rest visual](P-008-01-strengthen-rest-visual.md) — Done
-- [P-008-02 — Fix the presets header and safe-area overlap](P-008-02-fix-presets-header-overlap.md) — In progress
-- [P-008-03 — Add English and Spanish language selection](P-008-03-add-english-spanish-language-control.md) — In progress
-- [P-008-04 — Show localized motivation after workout completion](P-008-04-show-localized-completion-motivation.md) — In progress
-- [P-008-05 — Audit and refine the complete application UI/UX](P-008-05-refine-phase-label-and-language-control.md) — Ready
+- [P-008-02 — Fix the presets header and safe-area overlap](P-008-02-fix-presets-header-overlap.md) — Blocked (native retest)
+- [P-008-03 — Add English and Spanish language selection](P-008-03-add-english-spanish-language-control.md) — Blocked (device/accessibility acceptance)
+- [P-008-04 — Show localized motivation after workout completion](P-008-04-show-localized-completion-motivation.md) — Blocked (device acceptance)
+- [P-008-05 — Audit and refine the complete application UI/UX](P-008-05-refine-phase-label-and-language-control.md) — Blocked (mockup decisions and browser/device checks)
+- [P-008-06 — Set the neon stopwatch artwork as the app icon](P-008-06-set-neon-stopwatch-app-icon.md) — Blocked (integrated; rights and installed-iPhone acceptance)
+
+2026-11-03 review artifacts and the remaining gate evidence are linked from
+the [orchestration handoff](../docs/testing/backlog-orchestration-2026-11-03.md).
+No production UI approval or physical-iPhone pass is inferred from this batch.
+
+## Product review response — 2026-11-04
+
+The owner requested revisions before implementation and selected adaptive
+light/dark appearance. Appearance policy is settled; revised visual designs
+still require approval. The largest supported Dynamic Type category and
+extreme-size fallback are explicitly deferred, with production UI work to
+remain Blocked. Skip placement and language-control location remain unapproved.
+The P-008-05 review package is being revised without production changes.
 
 P-008 cannot be marked Done until P-008-05's whole-app acceptance criteria and
-verification are complete, in addition to the earlier child-ticket outcomes.
+verification are complete, in addition to all other child-ticket outcomes,
+including P-008-06's app-icon integration.

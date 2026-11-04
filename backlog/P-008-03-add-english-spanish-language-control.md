@@ -1,6 +1,6 @@
 # P-008-03 — Add English and Spanish language selection
 
-**Status:** In progress
+**Status:** Blocked
 **Parent:** [P-008](P-008-accessibility-localization-polish.md)
 **Depends on:** P-001, P-003, P-006
 
@@ -64,4 +64,8 @@ language and persists across relaunches.
 ## Implementation note
 
 Implemented with `expo-localization`, centralized typed catalogs, and a version-one AsyncStorage preference on 2026-10-27. Narrow-iPhone, large-text, and VoiceOver checks remain required before marking this ticket Done.
+
+2026-11-03 orchestration review: no remaining repository implementation was
+identified. Unblock by recording both languages, narrow-iPhone layout,
+large-text, and VoiceOver results against an identified physical build.
 
