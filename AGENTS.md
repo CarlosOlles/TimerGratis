@@ -8,9 +8,10 @@ Tabata Gym Timer is an iPhone-first interval timer built with Expo SDK 58, React
 
 Current implementation state:
 
-- `src/app/` contains the Router shell and placeholder screens.
+- `src/app/` contains the Router layout and the home (timer), configure, and presets routes.
 - `src/domain/timer/` contains the implemented deterministic timer state machine.
-- `backlog/` defines delivery order, acceptance criteria, and unresolved decisions.
+- `src/features/` and `src/services/` implement the timer UI, preset editing, language settings, AsyncStorage persistence, active-session recovery, and audio/haptic cues.
+- `backlog/` defines delivery order, acceptance criteria, and unresolved decisions; `backlog/index.md` records which tickets are blocked on device, approval, or licensing gates.
 - `memory.md` is the durable source for product constraints, architecture, domain rules, and testing expectations.
 
 Before starting a change, read `memory.md`, `backlog/index.md`, and the relevant backlog ticket. Do not silently resolve an item those documents identify as an open product decision.
@@ -21,7 +22,7 @@ When documentation conflicts, use this order and call out the conflict:
 
 1. The user's current request and explicit decisions.
 2. This `AGENTS.md` for repository working rules.
-3. Accepted decisions in `docs/decisions/`, once present.
+3. Accepted decisions in `docs/decisions/`.
 4. Settled decisions and invariants in `memory.md`.
 5. The relevant backlog ticket and `backlog/index.md`.
 6. Existing implementation and tests.
@@ -99,8 +100,10 @@ src/
   localization/         translation resources and helpers (add as needed)
 assets/                 committed images and later licensed audio/font assets
 backlog/                outcome tickets and dependency/status index
-docs/decisions/         architecture decision records (create when first needed)
+docs/decisions/         architecture decision records (ADR-001 to ADR-004)
 ```
+
+Screen-level component tests live in `src/__tests__/`; other tests sit beside the module they cover.
 
 Every file in `src/app/` becomes part of the route graph. Keep components, hooks, tests, domain code, services, and utilities outside it. Use the `@/` alias for modules below `src/` and `@/assets/` for assets.
 
@@ -145,14 +148,14 @@ The React Compiler experiment is enabled. Keep components and hooks pure, obey t
 
 ## Persistence, lifecycle, and cues
 
-These capabilities are not fully implemented yet. When adding them:
+These capabilities are implemented (see ADR-001, ADR-002, and ADR-004 in `docs/decisions/`), but their physical-iPhone acceptance is still pending. When changing them:
 
 - Version stored data from the first schema and test migrations.
 - Persist reconstructable state (phase, deadline, progress, and configuration snapshot), never an interval callback.
 - Reconcile from timestamps before rendering resumed state or emitting new cues.
 - Do not replay every missed countdown cue after a long suspension.
-- Keep sound and haptic settings independent; preload short, original or properly licensed sounds.
-- Decide and document silent-mode, headphones, music-ducking, and interruption behavior before release.
+- Sound and haptic cues are mandatory, not user settings (see `memory.md`). Keep their services independent so a failure in one never suppresses the other or alters timer state. Preload short, original or properly licensed sounds.
+- Silent-mode, output-route, music-mixing, and interruption behavior is settled in ADR-004. Change it only through a new decision record.
 - Do not assume JavaScript timers continue in the background. Validate lock-screen and lifecycle behavior on a physical iPhone.
 
 ## Testing strategy
@@ -227,6 +230,19 @@ A change is complete only when:
 - No secrets, generated native projects, build output, or unrelated edits entered the diff.
 - Relevant documentation, backlog status, and decision records are current.
 - The handoff states what changed, what was verified, and any remaining risk or follow-up.
+
+## Agent configuration
+
+This file holds the repository rules for every coding agent. Agent-specific configuration lives beside it and must stay equivalent:
+
+| Purpose              | Claude Code                        | Codex                               |
+| -------------------- | ---------------------------------- | ----------------------------------- |
+| Entry point          | `CLAUDE.md` (imports this file)    | this file                           |
+| Single-ticket worker | `.claude/agents/backlog-worker.md` | `.codex/agents/backlog-worker.toml` |
+| Project skills       | `.claude/skills/`                  | `.agents/skills/`                   |
+| Settings             | `.claude/settings.json`            | `.codex/config.toml`                |
+
+The backlog orchestrator runs at most three workers at once. Change a skill or agent's behavior in both sets in the same change.
 
 ## Official references
 

@@ -4,7 +4,7 @@
 
 This file is the durable project context for humans and coding agents. Read it before planning or changing the application. Keep it current when product requirements, architecture, tooling, or important constraints change.
 
-Last updated: 2026-11-04
+Last updated: 2026-12-11
 
 Implementation status: P-001, P-002, and P-003 are complete on Expo SDK 58 (`expo` 58.0.20), React 19.3, React Native 0.88, and TypeScript 6.0. P-006's functional preset work and selected-card label cleanup are implemented. P-004 recovery code is complete pending its physical-iPhone lifecycle checkpoint. P-005 now has independent haptic, keep-awake, and original audio cue implementations; its controlled physical-iPhone cue matrix remains. The app provides deterministic workout controls, confirmed reset and abandonment, editable and versioned local presets, last-selection restoration, direct Classic editing, immutable active configuration snapshots, timestamp-based recovery across foregrounding and relaunch, and failure-isolated workout cues. English/Spanish localization, the single-header presets layout, localized completion motivation, compact accessible language controls, and initial responsive UI constraints are implemented pending the remaining P-008 design approvals, browser audit, and physical-iPhone accessibility/layout checks. P-011 implements deterministic countdown replay, louder cues with an approved bell remaster, selected-workout editing, return-home selection, stable orange countdowns, and complete removal of workout-history UI and types. Repository checks and physical-device handoff are recorded in docs/testing/p011-verification.md; device and listening acceptance remain pending. Physical-iPhone UI, lifecycle, and cue checks remain assigned to P-009.
 
@@ -226,7 +226,9 @@ The static semantic pass exhausted its configured heap while parsing the minifie
 
 - Accounts or cloud synchronization
 - Social features
-- Advertising or affiliate links
+- Affiliate links
+- Advertising and the Remove Ads purchase, until the gated P-010 tickets are
+  approved (the free-app/Remove Ads direction itself is settled; see above)
 - Subscription billing
 - Android release
 - Web application
@@ -310,41 +312,34 @@ Initial proposed limits:
 
 These are product decisions, not facts inherited from the reference site. Revisit them after real gym use.
 
-## Proposed application structure
+## Application structure
 
 ```text
-app/
-  _layout.tsx
-  index.tsx                 # Timer/home screen
-  configure.tsx
-  presets.tsx
 src/
-  domain/
-    timer/
-      model.ts
-      reducer.ts
-      transitions.ts
-      selectors.ts
-      events.ts
-      validation.ts
-      *.test.ts
+  app/                      # Expo Router routes only
+    _layout.tsx
+    index.tsx               # Timer/home screen
+    configure.tsx
+    presets.tsx
+  __tests__/                # screen-level component tests
+  domain/timer/             # model, engine, selectors, validation + tests
   features/
-    timer/
-    configuration/
+    timer/                  # timer screen, recovery reconciliation, keep-awake
+    configuration/          # preset editors
     presets/
+    settings/               # language selector
   services/
-    audio/
-    haptics/
-    persistence/
-    lifecycle/
-  components/
-  design/
+    cues/                   # sound/haptic cue services and dispatcher
+    persistence/            # preset and active-session repositories
+  components/ui/
+  design/tokens.ts
   localization/
 assets/
-  audio/
-  images/
+  audio/                    # cue sounds; provenance in assets/audio/README.md
+  images/                   # icons; provenance in assets/images/APP-ICONS.md
 docs/
-  decisions/
+  decisions/                # ADR-001 to ADR-004
+  testing/
 ```
 
 Keep domain code platform-independent so it can be tested on Windows without an emulator or device.
@@ -402,9 +397,8 @@ production UI or inferring approval of other design decisions.
 - Audio cues play through the iOS silent switch, remain governed by media
   volume, follow the system output route, and mix with other audio without
   ducking. Interruptions may suppress a cue but never affect or rewind the
-  timer. This 2026-10-27 product decision supersedes ADR-003's earlier
-  respect-silent-mode behavior; the ADR must be superseded during
-  implementation.
+  timer. This 2026-10-27 product decision is recorded in ADR-004, which
+  supersedes ADR-003's earlier respect-silent-mode behavior.
 - Cue asset mapping is countdown `beep_v2.mp3`, work start `transition.wav`,
   rest/between-set-rest start `completion.wav`, and workout completion
   `bell.mp3`. Every player uses Expo Audio's documented maximum volume. Assets
@@ -517,7 +511,8 @@ Before the first public release:
 
 ## Bootstrap plan
 
-Do not run these commands automatically without confirming that the workspace is ready to become the application root.
+The bootstrap is complete (P-001). The steps below are kept as historical
+context. Use `README.md` and `AGENTS.md` for current commands.
 
 Prerequisites on Windows:
 

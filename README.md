@@ -46,10 +46,15 @@ Never add Apple credentials to GitHub Actions or the repository.
 ## Project layout
 
 - `src/app/` — Expo Router routes only
-- `src/components/` — shared presentation components
-- `src/domain/` — platform-independent domain logic (introduced by P-002)
+- `src/domain/timer/` — platform-independent timer engine, selectors, and validation
+- `src/features/` — timer, configuration, presets, and settings UI
+- `src/services/` — persistence and audio/haptic cue adapters
+- `src/localization/` — English and Spanish catalogs
+- `src/components/`, `src/design/` — shared presentation components and tokens
 - `backlog/` — outcome-oriented delivery backlog
+- `docs/decisions/` — architecture decision records
 - `memory.md` — durable product, architecture, and testing context
+- `AGENTS.md` — working rules for contributors and coding agents (Claude Code and Codex)
 
 Do not put tests or non-route modules in `src/app/`; Expo Router treats every file there as a route. Keep timer logic free of React Native, navigation, storage, cues, and wall-clock implementations.
 
