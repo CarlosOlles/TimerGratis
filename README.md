@@ -122,9 +122,28 @@ rules.
 | [`assets/audio/README.md`](assets/audio/README.md)         | Sound provenance and processing                  |
 | [`assets/images/APP-ICONS.md`](assets/images/APP-ICONS.md) | Icon provenance and preparation                  |
 
-The repository is set up for [Claude Code](https://claude.com/claude-code):
-`CLAUDE.md` imports `AGENTS.md`, which holds the working rules for any coding
-agent. SonarCloud issues are listed with `scripts/sonar-issues.cjs`.
+## Built with AI agents and skills
+
+TimerGratis was built with coding agents (OpenAI Codex, then
+[Claude Code](https://claude.com/claude-code)) working from the rules in
+[`AGENTS.md`](AGENTS.md), which `CLAUDE.md` imports. Most of the agent skills
+come from Addy Osmani's
+[agent-skills](https://github.com/addyosmani/agent-skills) (MIT).
+
+The repository records the use of these skills:
+
+| Skill                                                                  | Source                                                                                                        | What it produced                                                                                  |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `reverse-engineer-anything`                                            | [REA](https://github.com/morluto/rea)                                                                         | Behavior analysis of the reference timer and the defects to avoid ([`memory.md`](memory.md))      |
+| `spec-driven-development`                                              | [agent-skills](https://github.com/addyosmani/agent-skills)                                                    | [Capability map](CAPABILITY-MAP-audio-and-preset-polish.md) for cue and preset polish             |
+| `planning-and-task-breakdown`                                          | [agent-skills](https://github.com/addyosmani/agent-skills)                                                    | [Implementation plan](tasks/plan.md) for the same initiative                                      |
+| `backlog-orchestrator` with `backlog-worker` agents                    | Author's own                                                                                                  | Parallel delivery of backlog tickets ([report](docs/testing/backlog-orchestration-2026-11-03.md)) |
+| `code-review-and-quality`                                              | [agent-skills](https://github.com/addyosmani/agent-skills)                                                    | Review of the workers' changes in that orchestration run                                          |
+| `frontend-ui-engineering`, `ui-skills-root`                            | [agent-skills](https://github.com/addyosmani/agent-skills), [UI Skills](https://github.com/ibelick/ui-skills) | [UI audit and mockups](docs/design/p008-review.md)                                                |
+| `imagegen`, `source-driven-development`, `git-workflow-and-versioning` | Codex built-in, [agent-skills](https://github.com/addyosmani/agent-skills)                                    | [App icon](assets/images/APP-ICONS.md) preparation and integration                                |
+
+SonarCloud issues are listed with `scripts/sonar-issues.cjs` and can be fixed through
+the same backlog workflow (`sonar-remediation` skill).
 
 ## License
 
