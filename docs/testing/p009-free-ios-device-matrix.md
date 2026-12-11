@@ -15,7 +15,7 @@ Do not mark a row passed without observed evidence from the target iPhone. Attac
 | Xcode / Node / npm / CocoaPods         | Xcode 26.4.1 (17E202) / Node 22.23.2 / npm 10.9.8 / CocoaPods 1.17.0                                                                      |
 | Sideloadly version / source URL        | Pending                                                                                                                                   |
 | iPhone model / iOS version             | Pending                                                                                                                                   |
-| Requested bundle identifier            | `com.colles.timergratis`                                                                                                                   |
+| Requested bundle identifier            | `com.colles.timergratis`                                                                                                                  |
 | Effective signed identifier            | Pending                                                                                                                                   |
 | Entitlements before / after signing    | Pending                                                                                                                                   |
 
