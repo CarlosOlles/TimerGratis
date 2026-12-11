@@ -1,6 +1,7 @@
 {
   "name": "timer-gratis",
   "version": "1.0.0",
+  "license": "Apache-2.0",
   "main": "expo-router/entry",
   "dependencies": {
     "@expo/ui": "~58.0.27",
@@ -49,7 +50,6 @@
   },
   "scripts": {
     "start": "expo start",
-    "reset-project": "node ./scripts/reset-project.js",
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
