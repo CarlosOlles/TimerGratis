@@ -42,3 +42,6 @@ example
 # generated native folders
 /ios
 /android
+
+# offline tools (FFmpeg for scripts/process-audio-cues.cjs)
+.tools/

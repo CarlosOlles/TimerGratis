@@ -37,6 +37,7 @@ Last reviewed: 2026-11-04
 | --- | --- | --- | --- |
 | SQ-001 | [Sanitize terminal output in the SonarCloud issue lister](SQ-001-sonar-issues-script.md) | Done | `scripts/sonar-issues.cjs` |
 | SQ-002 | [Disable npm lifecycle scripts in the unsigned iOS workflow](SQ-002-build-unsigned-ios-workflow.md) | Done | `.github/workflows/build-unsigned-ios.yml` |
+| SQ-003 | [Remove command-line and PATH execution from the audio remaster script](SQ-003-process-audio-cues-script.md) | Done | `scripts/process-audio-cues.cjs` |
 
 ## Dependency overview
 

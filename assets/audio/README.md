@@ -39,14 +39,23 @@ Processor: FFmpeg 6.1.1 essentials build (Gyan), acquired with the offline
 ships with the app. Original provenance/usage authorization above is unchanged;
 no external samples were added.
 
-Reproduce from repository root with the FFmpeg executable path:
+To reproduce, unpack the FFmpeg 6.1.1 essentials build (Gyan; for example
+`ffmpeg-6.1.1-essentials_build.zip` from the `GyanD/codexffmpeg` 6.1.1 release)
+so that `.tools/ffmpeg-6.1.1/bin/ffmpeg.exe` exists (`.tools/` is git-ignored),
+then run from repository root:
 
 ```powershell
-node scripts/process-audio-cues.cjs C:/tools/ffmpeg/bin/ffmpeg.exe
+node scripts/process-audio-cues.cjs
 ```
 
-The script reads original assets from Git revision
-`a491951abb26fba2250c092f2f2f24975c7ad6ff`, so repeated runs do not compound gain.
+The script takes no arguments. Since SQ-003 (2026-12-11) it runs FFmpeg only
+from that fixed location and stops unless `ffmpeg -version` reports the recorded
+build, so no command-line input selects the executable. It also no longer
+calls `git`: it reads the original pre-P-011 cues from
+[`masters/`](masters/). They are byte-identical copies of Git revision
+`a491951abb26fba2250c092f2f2f24975c7ad6ff`, and the script checks their SHA-256
+before processing. They are not bundled with the app, and repeated runs do not
+compound gain.
 It records exact FFmpeg commands, source/output SHA-256, decoded peaks/RMS,
 4x-oversampled peaks and sample counts in
 [`docs/testing/p011-audio-analysis.json`](../../docs/testing/p011-audio-analysis.json).

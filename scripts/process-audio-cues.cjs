@@ -1,15 +1,28 @@
-// Offline only: node scripts/process-audio-cues.cjs <path-to-ffmpeg.exe>
-// Always reads the pre-P-011 revision, so reruns never compound the gain.
+// Offline only: node scripts/process-audio-cues.cjs
+// Remasters the P-011 cues from the committed pre-P-011 masters, so reruns
+// never compound the gain. Needs the recorded FFmpeg build unpacked at
+// .tools/ffmpeg-6.1.1/ (git-ignored); see assets/audio/README.md.
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { createHash } = require('node:crypto');
 
-const ffmpeg = process.argv[2];
-if (!ffmpeg) throw new Error('Supply the path to FFmpeg 6.1.1');
 const root = path.resolve(__dirname, '..');
+// A fixed, absolute location: no command-line input picks the executable and
+// no PATH lookup happens.
+const ffmpeg = path.join(root, '.tools', 'ffmpeg-6.1.1', 'bin', process.platform === 'win32' ? 'ffmpeg.exe' : 'ffmpeg');
+const expectedProcessor = 'ffmpeg version 6.1.1-essentials_build-www.gyan.dev Copyright (c) 2000-2023 the FFmpeg developers';
 const sourceRevision = 'a491951abb26fba2250c092f2f2f24975c7ad6ff';
+const masters = path.join(root, 'assets', 'audio', 'masters');
+// SHA-256 of each master as it exists at sourceRevision.
+const masterSha256 = {
+  'transition.wav': '5425b98556aba53af81318e47836bcc6b68106f9c97e6b43c7ce42453ab0777c',
+  'completion.wav': '0d7ea6adbe214fbfaa8d2c4c99fdd900d2fac3291e1bae24e0bb046d54d3a981',
+  'bell.mp3': '59f014e197957636c208a2e89beba7a302758bd1658fedb26d6998be2d8344a6',
+};
+
+if (!fs.existsSync(ffmpeg)) throw new Error(`Unpack FFmpeg 6.1.1 essentials so that ${ffmpeg} exists`);
 const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'p011-audio-'));
 const run = (args) => execFileSync(ffmpeg, args, { maxBuffer: 32 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'] });
 const hash = (data) => createHash('sha256').update(data).digest('hex');
@@ -29,15 +42,21 @@ function measure(file, oversample = false) {
   return { peakDbfs: db(peak), rmsDbfs: db(Math.sqrt(power / (pcm.length / 4))), samples: pcm.length / 4, clippedSamples };
 }
 
+const processor = run(['-version']).toString().split(/\r?\n/)[0];
+if (processor !== expectedProcessor) {
+  throw new Error(`Expected "${expectedProcessor}" for identical encoded checksums, found "${processor}"`);
+}
+
 const report = {
   sourceRevision,
-  processor: run(['-version']).toString().split(/\r?\n/)[0],
+  processor,
   decision: '2026-10-30: product owner approved bell remaster with peak control after +20% exceeded full scale.',
   assets: [],
 };
 
-for (const name of ['transition.wav', 'completion.wav', 'bell.mp3']) {
-  const source = execFileSync('git', ['show', `${sourceRevision}:assets/audio/${name}`], { cwd: root });
+for (const [name, expectedSha256] of Object.entries(masterSha256)) {
+  const source = fs.readFileSync(path.join(masters, name));
+  if (hash(source) !== expectedSha256) throw new Error(`${name}: master does not match ${sourceRevision}`);
   const input = path.join(temporary, `source-${name}`);
   const output = path.join(temporary, name);
   fs.writeFileSync(input, source);
