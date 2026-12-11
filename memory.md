@@ -180,7 +180,7 @@ Relevant REA evidence:
 - Static JavaScript parent evidence: `ev_8e50b7bd449bda4a7cb23a680530bd077846d5a8ce867ac0a0c77535d387db87`
 - Static summary view: `ev_3a76352aa53c7543ed18497770a5272cd17f79e3eeab6edb61c8a5ce4012f0ea`
 
-The static semantic pass exhausted its configured heap while parsing the minified bundle. Exact timer transitions were subsequently checked directly in the formatted bundle at `main.b0025a05.js`. Treat the REA whole-bundle graph as partial, not as proof of complete source coverage.
+The static semantic pass exhausted its configured heap while parsing the minified bundle. Exact timer transitions were subsequently checked directly in a locally formatted copy of the bundle; that third-party file is not redistributed in this repository. Treat the REA whole-bundle graph as partial, not as proof of complete source coverage.
 
 ## Problems in the reference implementation to avoid
 

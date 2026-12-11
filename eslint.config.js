@@ -6,6 +6,6 @@ module.exports = defineConfig([
   expoConfig,
   eslintPluginPrettierRecommended,
   {
-    ignores: ['dist/*', 'coverage/*', 'main.b0025a05.js'],
+    ignores: ['dist/*', 'coverage/*'],
   },
 ]);
