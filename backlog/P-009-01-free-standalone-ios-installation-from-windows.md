@@ -397,6 +397,12 @@ successful IPA does not verify later code or icon changes; build a new explicit
 source commit before testing those changes. No additional build or device
 result is claimed.
 
+2026-12-11: SQ-002 changed the workflow install step to
+`npm ci --ignore-scripts`, so dependency lifecycle scripts no longer run in CI.
+The next step, `npx expo install --check`, already fails on `master` because
+newer SDK 58 patch releases are available; new builds stop there until the
+dependencies are aligned in a separate change.
+
 ## References and relevant documentation
 
 - [Expo SDK 58 reference](https://docs.expo.dev/versions/v58.0.0/)

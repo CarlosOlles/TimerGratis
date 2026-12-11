@@ -65,7 +65,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          npm ci
+          npm ci --ignore-scripts
           npx expo install --check
           node -e "const c=require('./app.json'); if(c.expo.ios.bundleIdentifier!==process.env.IOS_BUNDLE_IDENTIFIER) process.exit(1)"
 

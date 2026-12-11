@@ -36,6 +36,7 @@ Last reviewed: 2026-11-04
 | ID | Ticket | Status | File |
 | --- | --- | --- | --- |
 | SQ-001 | [Sanitize terminal output in the SonarCloud issue lister](SQ-001-sonar-issues-script.md) | Done | `scripts/sonar-issues.cjs` |
+| SQ-002 | [Disable npm lifecycle scripts in the unsigned iOS workflow](SQ-002-build-unsigned-ios-workflow.md) | Done | `.github/workflows/build-unsigned-ios.yml` |
 
 ## Dependency overview
 
