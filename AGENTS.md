@@ -233,14 +233,12 @@ A change is complete only when:
 
 ## Agent configuration
 
-This file holds the repository rules for every coding agent. The project uses Claude Code; its configuration lives beside this file:
+This file holds the repository rules for every coding agent. The project uses Claude Code. Skills and subagents (`backlog-orchestrator`, `backlog-worker`, `sonar-remediation`) are installed globally in `~/.claude/`; only project configuration lives in the repository:
 
-| Purpose              | Path                               |
-| -------------------- | ---------------------------------- |
-| Entry point          | `CLAUDE.md` (imports this file)    |
-| Single-ticket worker | `.claude/agents/backlog-worker.md` |
-| Project skills       | `.claude/skills/`                  |
-| Settings             | `.claude/settings.json`            |
+| Purpose     | Path                            |
+| ----------- | ------------------------------- |
+| Entry point | `CLAUDE.md` (imports this file) |
+| Settings    | `.claude/settings.json`         |
 
 The backlog orchestrator runs at most three workers at once.
 

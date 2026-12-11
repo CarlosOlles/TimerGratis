@@ -123,8 +123,8 @@ rules.
 | [`assets/images/APP-ICONS.md`](assets/images/APP-ICONS.md) | Icon provenance and preparation                  |
 
 The repository is set up for [Claude Code](https://claude.com/claude-code):
-`CLAUDE.md` imports `AGENTS.md`, and `.claude/` holds a backlog orchestrator,
-a single-ticket worker agent, and a SonarCloud remediation skill.
+`CLAUDE.md` imports `AGENTS.md`, which holds the working rules for any coding
+agent. SonarCloud issues are listed with `scripts/sonar-issues.cjs`.
 
 ## License
 

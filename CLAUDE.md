@@ -7,11 +7,10 @@ rules there rather than duplicating them here.
 
 ## Claude Code specifics
 
-- Project subagent: `.claude/agents/backlog-worker.md` implements exactly one
-  assigned backlog ticket.
-- Project skills: `.claude/skills/` (`backlog-orchestrator`,
-  `sonar-remediation`). The orchestrator delegates to `backlog-worker` with at
-  most three concurrent workers; `sonar-remediation` turns open SonarCloud
-  issues into backlog tickets and runs the orchestrator over them.
+- Skills and subagents are installed globally (`~/.claude/`), not in this
+  repository. The workflows used here are `backlog-orchestrator` (delegates
+  tickets to the `backlog-worker` subagent, at most three at once) and
+  `sonar-remediation` (files SonarCloud issues as backlog tickets and runs the
+  orchestrator over them, using `scripts/sonar-issues.cjs`).
 - In the Bash tool, `npm`/`npx` work directly; the `.cmd` launchers in
   `AGENTS.md` are for PowerShell.
