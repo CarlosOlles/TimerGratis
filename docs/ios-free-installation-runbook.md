@@ -63,7 +63,7 @@ If the profile has expired, reconnect by USB and repeat the same process. Do not
 
 - **GitHub job will not start:** `macos-26` availability and private-repository macOS minutes are account-specific. Check Actions billing/usage and runner availability.
 - **Toolchain check fails:** GitHub changed the mutable runner image. Review the official image inventory and update the pinned Xcode path deliberately; do not silently fall back to `macos-latest`.
-- **Dependency check fails:** run `npx.cmd expo-doctor` and `npx.cmd expo install --check` locally. Review changes before using `expo install --fix`. As of 2026-12-11 this step fails on `master` because newer SDK 58 patch releases are available; builds stop there until the dependencies are aligned in a separate change.
+- **Dependency check fails:** run `npx.cmd expo-doctor` and `npx.cmd expo install --check` locally. Review changes before using `expo install --fix`. New SDK 58 patch releases make this step fail even when nothing in the repository changed; the dependencies were last aligned on 2026-12-11.
 - **CocoaPods/build fails:** retain the GitHub log, source SHA, tool versions, generated `Podfile.lock` details visible in the log, and failing target. Never commit or hand-edit the generated `ios/` directory.
 - **No device appears:** reconnect USB, unlock and trust the iPhone, open iTunes, confirm Apple Mobile Device support, and retry. For Wi-Fi, confirm the same network and iTunes Wi-Fi sync.
 - **Developer Mode prompt:** enable it only through iOS settings, restart, and retry launch.

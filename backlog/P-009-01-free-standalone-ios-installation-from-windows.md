@@ -399,9 +399,12 @@ result is claimed.
 
 2026-12-11: SQ-002 changed the workflow install step to
 `npm ci --ignore-scripts`, so dependency lifecycle scripts no longer run in CI.
-The next step, `npx expo install --check`, already fails on `master` because
-newer SDK 58 patch releases are available; new builds stop there until the
-dependencies are aligned in a separate change.
+The next step, `npx expo install --check`, was failing on `master` because
+newer SDK 58 patch releases were available. The same day, `expo install --fix`
+aligned them (`expo` ~58.1.2, `react-native` 0.88.2, and 18 others), and the
+check passes again. This changes native modules, so no earlier IPA verifies it;
+the next `workflow_dispatch` build and physical-iPhone pass must use a commit
+that includes the alignment.
 
 ## References and relevant documentation
 
