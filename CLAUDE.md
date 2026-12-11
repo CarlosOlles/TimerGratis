@@ -9,8 +9,9 @@ rules there rather than duplicating them here.
 
 - Project subagent: `.claude/agents/backlog-worker.md` implements exactly one
   assigned backlog ticket.
-- Project skills: `.claude/skills/` (`backlog-orchestrator`, `apple-design`,
-  `frontend-design`). The orchestrator delegates to `backlog-worker` with at
-  most three concurrent workers.
+- Project skills: `.claude/skills/` (`backlog-orchestrator`,
+  `sonar-remediation`). The orchestrator delegates to `backlog-worker` with at
+  most three concurrent workers; `sonar-remediation` turns open SonarCloud
+  issues into backlog tickets and runs the orchestrator over them.
 - In the Bash tool, `npm`/`npx` work directly; the `.cmd` launchers in
   `AGENTS.md` are for PowerShell.
