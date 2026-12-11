@@ -1,71 +1,135 @@
 # TimerGratis
 
-An iPhone-first interval timer built with Expo, React Native, Expo Router, and strict TypeScript. Development is supported on Windows; iOS builds are produced with EAS and exercised on a physical iPhone.
+[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=CarlosOlles_TimerGratis&metric=alert_status)](https://sonarcloud.io/summary/overall?id=CarlosOlles_TimerGratis&branch=master)
 
-## Prerequisites
+A free, iPhone-first Tabata and interval timer for the gym: readable at a
+distance, with sound and haptic cues you cannot miss, and timing that does not
+drift. Built with Expo, React Native, Expo Router, and strict TypeScript.
 
-- Current Node.js LTS
-- npm (installed with Node.js)
-- Expo Go for the initial JavaScript-only shell, or an Expo development build after native modules are added
-- An Expo account and Apple Developer Program membership before signed iOS builds
+> **Status:** in development. Not yet on the App Store. Core features are
+> implemented and covered by automated tests; physical-iPhone acceptance is
+> still in progress (see [`backlog/index.md`](backlog/index.md)).
 
-PowerShell may block the `npm.ps1` shim under a restrictive execution policy. The commands below use the equivalent Windows `.cmd` launchers and do not require changing that policy.
+## Features
 
-## Install and run
+- Configurable preparation, work, rest, rounds, sets, and rest between sets
+- Full-screen phase colors (green work, red rest, orange final countdown) with
+  text labels, so color is never the only signal
+- Countdown beeps for the last three seconds, distinct work/rest/completion
+  sounds, and haptics
+- Saved, editable workout presets
+- Recovers an active workout after the app is backgrounded or relaunched
+- English and Spanish interface
+- Keeps the screen awake during a workout
+- No account, no backend, no analytics: all data stays on the device
 
-```powershell
-npm.cmd install
-npx.cmd expo start
+## Tech stack
+
+| Area       | Choice                                                    |
+| ---------- | --------------------------------------------------------- |
+| Framework  | Expo SDK 58, React Native 0.88, React 19 (React Compiler) |
+| Navigation | Expo Router with typed routes                             |
+| Language   | TypeScript (strict)                                       |
+| Storage    | AsyncStorage, versioned schemas                           |
+| Cues       | `expo-audio`, `expo-haptics`, `expo-keep-awake`           |
+| Tests      | Jest (`jest-expo`) and React Native Testing Library       |
+| Quality    | ESLint, Prettier, SonarCloud                              |
+
+## Getting started
+
+**Prerequisites:** Node.js 22 LTS and npm. To try the app on a phone, install
+[Expo Go](https://expo.dev/go) on the device.
+
+```bash
+npm install
+npx expo start
 ```
 
-Scan the QR code with a supported development client on the same network. Windows cannot run the iOS Simulator; use a physical iPhone for iOS behavior.
+Scan the QR code from the phone (same network). Press `w` to open the web
+build. Windows cannot run the iOS Simulator, so iOS behavior is checked on a
+physical iPhone.
 
-## Quality commands
+> On Windows PowerShell with a restrictive execution policy, use `npm.cmd` and
+> `npx.cmd` instead of `npm` and `npx`.
 
-```powershell
-npm.cmd test
-npm.cmd run typecheck
-npm.cmd run lint
-npm.cmd run format:check
-npx.cmd expo-doctor
+## Scripts
+
+| Command                          | Purpose                               |
+| -------------------------------- | ------------------------------------- |
+| `npm start`                      | Start the Metro dev server            |
+| `npm run web`                    | Open the web target                   |
+| `npm test`                       | Run the Jest suite                    |
+| `npm run typecheck`              | Strict TypeScript check               |
+| `npm run lint`                   | ESLint (Expo config + Prettier rules) |
+| `npm run format:check`           | Check formatting                      |
+| `npm run format`                 | Format the repository                 |
+| `npx expo-doctor`                | Check Expo config and dependencies    |
+| `npx expo export --platform web` | Production web bundle in `dist/`      |
+| `node scripts/sonar-issues.cjs`  | List open SonarCloud issues by file   |
+
+`test`, `typecheck`, `lint`, and `format:check` must pass before a change is
+merged.
+
+## Installing on an iPhone
+
+- **Supported path:** EAS Build and TestFlight (requires an Apple Developer
+  Program membership).
+- **Experimental free path:** a manually triggered GitHub Actions workflow
+  builds an unsigned IPA that you sign on Windows with a free Apple Account.
+  The install expires after seven days. Follow the
+  [runbook](docs/ios-free-installation-runbook.md).
+
+Never add Apple or Expo credentials to the repository or to GitHub Actions.
+
+## Project structure
+
+```text
+src/
+  app/            Expo Router routes only (every file here becomes a route)
+  domain/timer/   pure, deterministic timer engine, selectors, validation
+  features/       timer, configuration, presets, and settings UI
+  services/       persistence and audio/haptic cue adapters
+  localization/   English and Spanish catalogs
+  design/         shared design tokens
+  __tests__/      screen-level tests
+assets/           app icons and cue sounds, with provenance notes
+docs/decisions/   architecture decision records
+backlog/          delivery tickets and status index
+scripts/          offline asset tooling and the SonarCloud helper
 ```
 
-Create a local production-style web bundle with `npx.cmd expo export --platform web`. The generated `dist/` directory is ignored by Git.
+Native `ios/` and `android/` projects are generated (Continuous Native
+Generation) and never committed. Native configuration lives in `app.json`.
 
-## Experimental free personal iOS installation
+## How the timer stays accurate
 
-P-009-01 includes a manually dispatched GitHub Actions proof workflow that
-builds an unsigned standalone iOS IPA for later signing on Windows. This is an
-experimental personal-device path with seven-day free-profile expiry, not the
-supported App Store pipeline. Follow
-[`docs/ios-free-installation-runbook.md`](docs/ios-free-installation-runbook.md)
-and record results in
-[`docs/testing/p009-free-ios-device-matrix.md`](docs/testing/p009-free-ios-device-matrix.md).
-Never add Apple credentials to GitHub Actions or the repository.
+The timer engine in `src/domain/timer/` is plain TypeScript with no React,
+Expo, storage, or clock dependencies. Each running phase stores an absolute
+deadline, and remaining time is always computed from the current time rather
+than by counting ticks. After a delay or app resume, the engine advances
+through every phase that expired, so the display never drifts. See
+[`memory.md`](memory.md) and [`docs/decisions/`](docs/decisions/) for the full
+rules.
 
-## Project layout
+## Documentation
 
-- `src/app/` — Expo Router routes only
-- `src/domain/timer/` — platform-independent timer engine, selectors, and validation
-- `src/features/` — timer, configuration, presets, and settings UI
-- `src/services/` — persistence and audio/haptic cue adapters
-- `src/localization/` — English and Spanish catalogs
-- `src/components/`, `src/design/` — shared presentation components and tokens
-- `backlog/` — outcome-oriented delivery backlog
-- `docs/decisions/` — architecture decision records
-- `memory.md` — durable product, architecture, and testing context
-- `AGENTS.md` — working rules for contributors and coding agents
+| File                                                       | Contents                                         |
+| ---------------------------------------------------------- | ------------------------------------------------ |
+| [`memory.md`](memory.md)                                   | Product context, architecture, and invariants    |
+| [`backlog/index.md`](backlog/index.md)                     | Ticket status and dependencies                   |
+| [`docs/decisions/`](docs/decisions/)                       | Architecture decision records                    |
+| [`AGENTS.md`](AGENTS.md)                                   | Working rules for contributors and coding agents |
+| [`assets/audio/README.md`](assets/audio/README.md)         | Sound provenance and processing                  |
+| [`assets/images/APP-ICONS.md`](assets/images/APP-ICONS.md) | Icon provenance and preparation                  |
 
-Do not put tests or non-route modules in `src/app/`; Expo Router treats every file there as a route. Keep timer logic free of React Native, navigation, storage, cues, and wall-clock implementations.
+The repository is set up for [Claude Code](https://claude.com/claude-code):
+`CLAUDE.md` imports `AGENTS.md`, and `.claude/` holds a backlog orchestrator,
+a single-ticket worker agent, and a SonarCloud remediation skill.
 
-## Dependency policy
+## License
 
-Use `npx.cmd expo install <package>` for SDK-aware package versions. Do not commit `.env` files, credentials, signing certificates, provisioning profiles, generated native projects, or build output. Native dependencies require an Expo development build and physical-device validation.
+Copyright 2026 Carlos Ollés. Licensed under the [Apache License 2.0](LICENSE).
 
-## Official references
-
-- [Create an Expo app](https://docs.expo.dev/tutorial/create-your-first-app/)
-- [Expo Router](https://docs.expo.dev/router/introduction/)
-- [Unit testing with Jest](https://docs.expo.dev/develop/unit-testing/)
-- [ESLint and Prettier](https://docs.expo.dev/guides/using-eslint/)
-- [Developing iOS apps on Windows](https://docs.expo.dev/faq/)
+You may use, modify, and redistribute this code, including commercially. Any
+copy or derivative work must keep the copyright and license notices and include
+the attribution in [`NOTICE`](NOTICE).
