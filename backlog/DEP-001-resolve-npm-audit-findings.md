@@ -1,6 +1,6 @@
 # DEP-001 — Resolve npm audit findings
 
-**Status:** Ready
+**Status:** Done
 **Source:** `npm audit` on `0a524b7` (2026-12-11): 30 findings — 1 critical,
 1 high, 28 moderate
 **File ownership:** `package.json`, `package-lock.json`
@@ -57,3 +57,99 @@ reported only because they depend on `minimatch` or `glob`.
 - `npm ls cross-spawn ws` shows only patched versions.
 - Because Metro, `ws`, and the Expo CLI are involved, start `npx expo start`
   once and confirm the dev server and a web reload work.
+
+## Resolution (2026-12-11)
+
+### Changes
+
+`npm audit fix` (no `--force`) changed only `package-lock.json`;
+`package.json` is unchanged and no `overrides` entry was added. Every bump is
+inside an existing semver range:
+
+| Package | Before | After |
+| --- | --- | --- |
+| `cross-spawn` | 7.0.6 | 7.1.2 |
+| `ws` (root) | 8.22.0 | 8.23.2 |
+| `ws` (under `metro`, `react-native`, `react-devtools-core`) | 7.5.13 | 7.5.15 |
+| `terser` | 5.51.2 | 5.51.4 |
+| `@typescript-eslint/*` | 8.72.1 | 8.75.0 (nested `minimatch` 11.0.12) |
+| `glob` (root, used by Jest) | 13.0.6 | 13.0.7 |
+| `@react-native/js-polyfills` | 0.88.1 + nested 0.88.2 copies | 0.88.2 (deduplicated) |
+| `@react-native/jest-preset` | 0.88.1 | 0.88.2 |
+| `@isaacs/nonrecursive-glob-match` | absent | 1.1.0 (new dependency of `@typescript-eslint/typescript-estree`) |
+
+`expo`, `jest`, `jest-expo`, `react-native`, and every SDK-coupled package
+keep their versions.
+
+### Audit summaries
+
+- Before: 30 findings: 1 critical, 1 high, 28 moderate.
+- After: 22 findings: 0 critical, 0 high, 22 moderate.
+
+`npm ls cross-spawn ws` now resolves only `cross-spawn@7.1.2`, `ws@7.5.15`,
+and `ws@8.23.2`.
+
+### Residual moderate findings
+
+Two root advisories remain. The other 20 entries (`expo`, `@expo/fingerprint`,
+`jest`, `jest-expo`, `jest-cli`, `jest-config`, `jest-circus`, `jest-runner`,
+`jest-runtime`, `jest-snapshot`, `jest-resolve-dependencies`, `@jest/core`,
+`@jest/expect`, `@jest/globals`, `@jest/reporters`, `@jest/transform`,
+`babel-jest`, `babel-plugin-istanbul`, `test-exclude`,
+`@react-native/jest-preset`) are reported only because they depend on them.
+npm's only proposed fix for them is the downgrade from step 2.
+
+| Advisory | Vulnerable copy | Upstream blocker | Why it is not exploitable here |
+| --- | --- | --- | --- |
+| `minimatch` [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249) (globparts amplification DoS), [GHSA-c859-jr93-m5j4](https://github.com/advisories/GHSA-c859-jr93-m5j4) (`escape()` mismatch) | 10.2.6 (`@expo/fingerprint` → `expo`, `test-exclude`, `glob` 13), 9.0.9 (`glob` 10 under `test-exclude`) | Fixed only in `minimatch` 11.0.8+. The latest `@expo/fingerprint` (0.22.0 and `next` 0.23.0), `test-exclude` (7.0.2 and 8.0.0), and `glob` 13 all still require `^10`. | The tools apply only patterns written by developers in repository config (fingerprint ignore paths, Jest/coverage globs), never untrusted input. The worst case is a slow local tool run. None of these consumers calls `minimatch.escape()`. |
+| `glob` [GHSA-3g3m-2fjr-6pw4](https://github.com/advisories/GHSA-3g3m-2fjr-6pw4), [GHSA-qxr8-q827-836c](https://github.com/advisories/GHSA-qxr8-q827-836c), [GHSA-c6wh-w8c3-cv3g](https://github.com/advisories/GHSA-c6wh-w8c3-cv3g) | 10.5.0 (`test-exclude`), 13.0.7 (`jest-config`, `jest-runtime`, `@jest/reporters`) | Fixed only in `glob` 14.0.6+. The latest `jest-config`/`jest-runtime`/`@jest/reporters` (30.5.2) require `^13.0.6`. `babel-plugin-istanbul` 8.0.0 (latest) requires `test-exclude` `^7`, which requires `glob` `^10`. | Jest and coverage call `glob` with patterns from repository config, on the local checkout only. No consumer passes an `AbortSignal`, which GHSA-3g3m needs. The `ignore`-pattern issues can at most change which files coverage excludes, and the repository paths contain no braces. |
+
+### Why no `overrides`
+
+Step 3 allows overrides only if they are API-compatible, and these are not:
+
+- `minimatch` 11 removes `makeRe()`, `Minimatch#regexp`, and `matchOne()`, and
+  changes `Minimatch.set` entries from `RegExp` to `Matcher` objects. The
+  installed `glob` 10 and 13 depend on those internals
+  (`Pattern#isRegExp()`, `Processor#testRegExp()`). Overriding `minimatch`
+  without also overriding `glob` would break Jest and coverage.
+- `glob` 14 renames those methods, makes `walk()`/`walkSync()` return arrays,
+  and changes how `ignore` patterns that start with `/` are anchored. Forcing it
+  under Jest 30 (`^13.0.6`) and `test-exclude` 7 (`^10.4.1`) would run a combination
+  that upstream has not tested.
+- `minimatch` 11 also changes matching semantics: empty path portions, and
+  Windows `..` with drive letters and UNC paths. Forcing it into
+  `@expo/fingerprint` could change fingerprint hashes, against Expo's tested
+  configuration.
+
+Recheck when `@expo/fingerprint`, Jest, or `test-exclude`/`babel-plugin-istanbul`
+release versions that depend on `minimatch` 11.0.8+ and `glob` 14.0.6+. Run
+`npx expo install --check` and `npm audit` after each SDK 58 patch alignment.
+
+### Validation
+
+| Command | Result |
+| --- | --- |
+| `npx expo install --check` | Dependencies are up to date |
+| `npm test` | 23 suites, 148 tests passed |
+| `npm run typecheck` | Passed (exit 0) |
+| `npm run lint` (also `npx expo lint --no-cache`) | Passed (exit 0) |
+| `npm run format:check` | All matched files use Prettier code style |
+| `npx expo-doctor` | 20/20 checks passed |
+| `npx expo export --platform web` | Exported to ignored `dist/` (33 files) |
+| `npx expo start --web --port 8099` (CI mode) | Metro started. `/status` returned `packager-status:running`. The client bundle `expo-router/entry.bundle?platform=web` returned 200 (4.4 MB JavaScript). The `ws` 8.23.2 client opened Metro's `/hot` WebSocket. |
+
+Dev-server caveat: requesting the HTML route `/` returned HTTP 500 with
+`Metro error: Audio is not defined`. `app.json` sets `web.output: "server"`, so
+the dev server renders routes in Node. `src/services/cues/device-sound-cue-service.ts`
+calls `createAudioPlayer` at module scope, and `expo-audio`'s web player
+needs the browser `Audio` global. This change did not cause it: `expo-audio`,
+`expo-router`, and `@expo/router-server` have the same versions in the
+lockfile before and after. It is outside this ticket's file ownership and is
+left as a follow-up; no backlog ticket tracks it yet. No real browser reload was done (none
+was available to the worker), so the web-reload check is covered only by the
+HTTP and WebSocket checks above.
+
+`npm audit fix` also printed that `@parcel/watcher` and `unrs-resolver`
+install scripts are blocked by npm's `allowScripts` policy. That is a warning
+only, and lint, tests, and Metro work without them.

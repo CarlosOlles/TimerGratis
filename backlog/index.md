@@ -43,7 +43,7 @@ Last reviewed: 2026-11-04
 
 | ID | Ticket | Status | Files |
 | --- | --- | --- | --- |
-| DEP-001 | [Resolve npm audit findings](DEP-001-resolve-npm-audit-findings.md) | Ready | `package.json`, `package-lock.json` |
+| DEP-001 | [Resolve npm audit findings](DEP-001-resolve-npm-audit-findings.md) | Done | `package.json`, `package-lock.json` |
 
 ## Dependency overview
 
