@@ -39,6 +39,12 @@ Last reviewed: 2026-11-04
 | SQ-002 | [Disable npm lifecycle scripts in the unsigned iOS workflow](SQ-002-build-unsigned-ios-workflow.md) | Done | `.github/workflows/build-unsigned-ios.yml` |
 | SQ-003 | [Remove command-line and PATH execution from the audio remaster script](SQ-003-process-audio-cues-script.md) | Done | `scripts/process-audio-cues.cjs` |
 
+## Dependency maintenance tickets
+
+| ID | Ticket | Status | Files |
+| --- | --- | --- | --- |
+| DEP-001 | [Resolve npm audit findings](DEP-001-resolve-npm-audit-findings.md) | Ready | `package.json`, `package-lock.json` |
+
 ## Dependency overview
 
 ```text
