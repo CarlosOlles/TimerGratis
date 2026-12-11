@@ -31,6 +31,12 @@ Last reviewed: 2026-11-04
 | P-010 | [Prepare the first public release](P-010-public-release-readiness.md) | Blocked | P-009 | — |
 | P-011 | [Address physical-iPhone workout test findings](P-011-address-physical-iphone-test-findings.md) | Blocked | P-003, P-005, P-006 | P-009, P-010 |
 
+## SonarCloud tickets
+
+| ID | Ticket | Status | File |
+| --- | --- | --- | --- |
+| SQ-001 | [Sanitize terminal output in the SonarCloud issue lister](SQ-001-sonar-issues-script.md) | Done | `scripts/sonar-issues.cjs` |
+
 ## Dependency overview
 
 ```text

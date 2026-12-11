@@ -18,6 +18,15 @@ const asJson = args.includes('--json');
 const waitIndex = args.indexOf('--wait-for');
 const waitFor = waitIndex === -1 ? undefined : args[waitIndex + 1];
 
+// Strips C0/C1 control characters (CR, LF, ESC, ...) so environment variables
+// and API values cannot inject lines or ANSI escape sequences into the summary.
+function clean(value) {
+  return Array.from(String(value), (char) => {
+    const code = char.codePointAt(0);
+    return code <= 0x1f || (code >= 0x7f && code <= 0x9f) ? '' : char;
+  }).join('');
+}
+
 async function get(path, params) {
   const url = `${API}/${path}?${new URLSearchParams(params)}`;
   const response = await fetch(url);
@@ -79,11 +88,14 @@ async function main() {
     console.log(JSON.stringify({ project: PROJECT, branch: BRANCH, revision, total, files }, null, 2));
     return;
   }
-  console.log(`${PROJECT}@${BRANCH} analysed revision ${revision}: ${total} open issue(s)`);
+  console.log(
+    `${clean(PROJECT)}@${clean(BRANCH)} analysed revision ${clean(revision)}: ${total} open issue(s)`,
+  );
   for (const { file, issues } of files) {
-    console.log(`\n${file}`);
+    console.log(`\n${clean(file)}`);
     for (const issue of issues) {
-      console.log(`  ${issue.severity} ${issue.type} ${issue.rule} L${issue.line ?? '-'}: ${issue.message}`);
+      const where = `${clean(issue.severity)} ${clean(issue.type)} ${clean(issue.rule)}`;
+      console.log(`  ${where} L${clean(issue.line ?? '-')}: ${clean(issue.message)}`);
     }
   }
 }
