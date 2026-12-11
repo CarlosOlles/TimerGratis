@@ -233,16 +233,16 @@ A change is complete only when:
 
 ## Agent configuration
 
-This file holds the repository rules for every coding agent. Agent-specific configuration lives beside it and must stay equivalent:
+This file holds the repository rules for every coding agent. The project uses Claude Code; its configuration lives beside this file:
 
-| Purpose              | Claude Code                        | Codex                               |
-| -------------------- | ---------------------------------- | ----------------------------------- |
-| Entry point          | `CLAUDE.md` (imports this file)    | this file                           |
-| Single-ticket worker | `.claude/agents/backlog-worker.md` | `.codex/agents/backlog-worker.toml` |
-| Project skills       | `.claude/skills/`                  | `.agents/skills/`                   |
-| Settings             | `.claude/settings.json`            | `.codex/config.toml`                |
+| Purpose              | Path                               |
+| -------------------- | ---------------------------------- |
+| Entry point          | `CLAUDE.md` (imports this file)    |
+| Single-ticket worker | `.claude/agents/backlog-worker.md` |
+| Project skills       | `.claude/skills/`                  |
+| Settings             | `.claude/settings.json`            |
 
-The backlog orchestrator runs at most three workers at once. Change a skill or agent's behavior in both sets in the same change.
+The backlog orchestrator runs at most three workers at once.
 
 ## Official references
 

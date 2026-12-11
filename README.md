@@ -54,7 +54,7 @@ Never add Apple credentials to GitHub Actions or the repository.
 - `backlog/` — outcome-oriented delivery backlog
 - `docs/decisions/` — architecture decision records
 - `memory.md` — durable product, architecture, and testing context
-- `AGENTS.md` — working rules for contributors and coding agents (Claude Code and Codex)
+- `AGENTS.md` — working rules for contributors and coding agents
 
 Do not put tests or non-route modules in `src/app/`; Expo Router treats every file there as a route. Keep timer logic free of React Native, navigation, storage, cues, and wall-clock implementations.
 
