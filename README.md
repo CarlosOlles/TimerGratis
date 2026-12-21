@@ -10,6 +10,19 @@ drift. Built with Expo, React Native, Expo Router, and strict TypeScript.
 > implemented and covered by automated tests; physical-iPhone acceptance is
 > still in progress (see [`backlog/index.md`](backlog/index.md)).
 
+## Screenshots
+
+<p align="center">
+  <img src="docs/screenshots/home.webp" width="180" alt="Home screen ready to start the Classic Tabata workout" />
+  <img src="docs/screenshots/prepare.webp" width="180" alt="Preparation phase with ten seconds remaining" />
+  <img src="docs/screenshots/work.webp" width="180" alt="Work phase in green with round and set progress" />
+  <img src="docs/screenshots/configure.webp" width="180" alt="Workout configuration form" />
+  <img src="docs/screenshots/presets.webp" width="180" alt="Saved presets list with edit and delete actions" />
+</p>
+
+_Home, preparation, work, configuration, and presets, shown with the Spanish
+interface on an iPhone._
+
 ## Features
 
 - Configurable preparation, work, rest, rounds, sets, and rest between sets
@@ -22,6 +35,39 @@ drift. Built with Expo, React Native, Expo Router, and strict TypeScript.
 - English and Spanish interface
 - Keeps the screen awake during a workout
 - No account, no backend, no analytics: all data stays on the device
+
+## Installing on an iPhone
+
+### Experimental free path (no developer account)
+
+You only need a Windows PC or a Mac, a USB cable, and a free Apple Account.
+
+1. Download **`timer-gratis-unsigned.ipa`** from the
+   [latest release](https://github.com/CarlosOlles/TimerGratis/releases/latest).
+2. Install [Sideloadly](https://sideloadly.io/). On Windows, also install the
+   desktop (non-Microsoft Store) versions of iTunes and iCloud.
+3. Connect the iPhone by USB, unlock it, and tap **Trust This Computer**.
+4. Open Sideloadly, drag the IPA onto it, enter your Apple Account, and press
+   **Start**. Leave the bundle ID, name, and icon unchanged.
+5. On the iPhone, if asked, enable **Settings > Privacy & Security > Developer
+   Mode**, restart, and trust the developer under **Settings > General > VPN &
+   Device Management**.
+
+A free Apple Account signature expires after **seven days**. Install the same
+IPA again with the same Apple Account before then (or enable Sideloadly's
+automatic refresh) to keep your presets. Uninstalling the app deletes its
+data. Sideloadly is a third-party tool that handles your Apple Account
+credentials; read its documentation before using it.
+
+The [runbook](docs/ios-free-installation-runbook.md) covers checksum
+verification, building the IPA yourself with the manual GitHub Actions
+workflow, refresh, and troubleshooting.
+
+### Supported path
+
+EAS Build and TestFlight (requires an Apple Developer Program membership).
+
+Never add Apple or Expo credentials to the repository or to GitHub Actions.
 
 ## Tech stack
 
@@ -69,17 +115,6 @@ physical iPhone.
 
 `test`, `typecheck`, `lint`, and `format:check` must pass before a change is
 merged.
-
-## Installing on an iPhone
-
-- **Supported path:** EAS Build and TestFlight (requires an Apple Developer
-  Program membership).
-- **Experimental free path:** a manually triggered GitHub Actions workflow
-  builds an unsigned IPA that you sign on Windows with a free Apple Account.
-  The install expires after seven days. Follow the
-  [runbook](docs/ios-free-installation-runbook.md).
-
-Never add Apple or Expo credentials to the repository or to GitHub Actions.
 
 ## Project structure
 
